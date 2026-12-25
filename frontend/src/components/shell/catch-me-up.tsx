@@ -35,7 +35,7 @@ function Issues({
 
 /**
  * "For you": a few sentences about what happened since the last visit, with links. Counted from the issues
- * (your open saman, what got finished, new comments, mentions), not written by a model.
+ * (your open work, what got finished, new comments, mentions), not written by a model.
  */
 function CatchMeUpPanel({ workspaceId }: { workspaceId: string }) {
   const t = useTranslations('workspace');

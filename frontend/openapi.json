@@ -20653,7 +20653,7 @@
         "tags": [
           "ai"
         ],
-        "summary": "\"Since you were last here\": the caller's open saman, what got finished, new comments and mentions.",
+        "summary": "\"Since you were last here\": the caller's open work, what got finished, new comments and mentions.",
         "operationId": "catchUp",
         "parameters": [
           {
@@ -37027,7 +37027,7 @@
           },
           "key_prefix": {
             "type": "string",
-            "description": "Prefix of issue keys, e.g. `SAMAN` for `WORK-12`."
+            "description": "Prefix of issue keys, e.g. `WORK` for `WORK-12`."
           },
           "name": {
             "type": "string"

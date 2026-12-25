@@ -100,7 +100,7 @@ test('profile, password change and account deletion', async ({ page }) => {
   await dialog.getByLabel('Current password').fill(next);
   await dialog.getByRole('button', { name: 'Delete account' }).click();
   await expect(page).toHaveURL(/\/login/);
-  // The account is gone: the old credentials no longer saman.
+  // The account is gone: the old credentials no longer work.
   await page.getByLabel('Email', { exact: true }).fill(u.email);
   await page.getByLabel('Password', { exact: true }).fill(next);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();

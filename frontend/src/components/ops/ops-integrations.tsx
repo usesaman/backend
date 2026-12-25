@@ -38,7 +38,7 @@ function apiUrl(): string {
 
 /**
  * Monitoring tools that raise alerts: each has an API key (shown once) and, when the instance has
- * a mail domain, an address. The API speaks Opsgenie's, so tools with an Opsgenie integration saman
+ * a mail domain, an address. The API speaks Opsgenie's, so tools with an Opsgenie integration work
  * by changing its URL.
  */
 export function IntegrationSettings({ workspaceId }: { workspaceId: string }) {
