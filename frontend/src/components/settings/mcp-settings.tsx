@@ -37,11 +37,11 @@ export function McpSettings() {
   );
   const url = `${origin}/api/v1/mcp`;
   // `<token>` is a placeholder: the person pastes their own token, created above.
-  const command = `claude mcp add --transport http work ${url} --header "Authorization: Bearer <token>"`;
+  const command = `claude mcp add --transport http saman ${url} --header "Authorization: Bearer <token>"`;
   const config = JSON.stringify(
     {
       mcpServers: {
-        work: {
+        saman: {
           type: 'http',
           url,
           headers: { Authorization: 'Bearer <token>' },

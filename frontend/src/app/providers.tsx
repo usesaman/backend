@@ -6,6 +6,10 @@ import { ThemeProvider } from 'next-themes';
 import { ApiError } from '../api/fetcher';
 import { ConfirmBarHost } from '../components/ui/confirm-bar';
 import { useState } from 'react';
+import { adoptOldStorage } from '../lib/legacy-storage';
+
+// Before any component reads what it kept.
+if (typeof window !== 'undefined') adoptOldStorage();
 
 export function Providers({
   children,

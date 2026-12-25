@@ -5,7 +5,7 @@ import { useSyncExternalStore } from 'react';
  * settings). Kept in this browser; switching workspaces sets it and every reader follows at once.
  */
 const KEY = 'work.lastWorkspace';
-const EVENT = 'work:workspace';
+const EVENT = 'saman:workspace';
 
 export function readRememberedWorkspace(): string | undefined {
   try {

@@ -213,7 +213,7 @@ export function Backups() {
           <input
             ref={fileRef}
             type="file"
-            accept=".workbackup"
+            accept=".samanbackup,.workbackup"
             className="hidden"
             data-testid="backup-file-input"
             onChange={(e) => {

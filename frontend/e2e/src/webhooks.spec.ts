@@ -87,7 +87,7 @@ test('incoming webhook creates an issue; rotating the URL invalidates the old on
   expect((await call(rotated.pathname, { title: 'new' })).status()).toBe(202);
 });
 
-// Needs a backend that may call back into the test host (WORK_WEBHOOK_ALLOW_PRIVATE/HTTP=true, same network).
+// Needs a backend that may call back into the test host (SAMAN_WEBHOOK_ALLOW_PRIVATE/HTTP=true, same network).
 // Against the hardened Docker stack the SSRF guard rightly refuses the target, so skip it there.
 test('outgoing webhook is signed with a key the admin can read', async ({
   page,
@@ -136,7 +136,7 @@ test('outgoing webhook is signed with a key the admin can read', async ({
     const hit = hits[0];
     const payload = JSON.parse(hit.body);
     expect(JSON.stringify(payload)).toContain(`${workspaceKey(page)}-1`);
-    expect(hit.headers['x-work-event']).toBe('automation.run');
+    expect(hit.headers['x-saman-event']).toBe('automation.run');
 
     // Read the signing secret in the UI and verify the signature like a receiver would.
     await page.getByTestId('workspace-settings-link').click();
@@ -145,7 +145,7 @@ test('outgoing webhook is signed with a key the admin can read', async ({
     await page.getByTestId('signing-secret-Notify chat').click();
     const secret = await page.getByTestId('secret-value').inputValue();
     const expected = `sha256=${createHmac('sha256', Buffer.from(secret, 'hex')).update(hit.body).digest('hex')}`;
-    expect(hit.headers['x-work-signature']).toBe(expected);
+    expect(hit.headers['x-saman-signature']).toBe(expected);
   } finally {
     server.close();
   }

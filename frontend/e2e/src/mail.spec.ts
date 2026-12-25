@@ -92,7 +92,7 @@ test('forgot password: e-mail link, single use, old sessions are signed out', as
 
   // New password works; the other browser's session is gone.
   await login(page, { email: u.email, password: next });
-  await expect(page.getByText('Welcome to work')).toBeVisible();
+  await expect(page.getByText('Welcome to saman')).toBeVisible();
   await other.reload();
   await expect(other).toHaveURL(/\/login/);
 });

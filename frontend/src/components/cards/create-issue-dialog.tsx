@@ -57,7 +57,7 @@ export function CreateIssueDialog({
   const [listId, setListId] = useState<string | null>(() => {
     if (initialList) return initialList;
     try {
-      return localStorage.getItem('work.lastList') ?? ctx.lists[0]?.id ?? null;
+      return localStorage.getItem('saman.lastList') ?? ctx.lists[0]?.id ?? null;
     } catch {
       return ctx.lists[0]?.id ?? null;
     }
@@ -118,7 +118,7 @@ export function CreateIssueDialog({
           sprint_id: sprintId,
         });
       try {
-        localStorage.setItem('work.lastList', listId);
+        localStorage.setItem('saman.lastList', listId);
       } catch {
         /* ignore */
       }

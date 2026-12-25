@@ -20,7 +20,7 @@ import { ServicePanel } from './service-panel';
 
 /**
  * The settings of an app: for one with its own server where it is, its secrets (never shown again), and
- * whether work may reach it on an internal address ("Connect" tells the app its signing secret); for an
+ * whether saman may reach it on an internal address ("Connect" tells the app its signing secret); for an
  * app that runs in the instance only its values and secrets.
  */
 export function AppSettings({

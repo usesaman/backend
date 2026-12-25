@@ -55,9 +55,9 @@ export default async function RootLayout({
         <DemoFlag nonce={nonce} />
         <NextIntlClientProvider locale={locale}>
           <BrandingProvider branding={branding}>
-            {/* Read on the server per request: the image sets WORK_VERSION from its release. */}
+            {/* Read on the server per request: the image sets SAMAN_VERSION from its release. */}
             <VersionProvider
-              version={frontendVersion(process.env.WORK_VERSION)}
+              version={frontendVersion(process.env.SAMAN_VERSION)}
             >
               <Providers nonce={nonce}>{children}</Providers>
             </VersionProvider>

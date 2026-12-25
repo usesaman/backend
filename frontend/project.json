@@ -35,7 +35,7 @@
         "file": "{workspaceRoot}/packages/docker/next.Dockerfile",
         "build-args": ["APP_NAME=frontend"],
         "metadata": {
-          "images": ["work-frontend"],
+          "images": ["saman-frontend"],
           "load": "true",
           "tags": ["latest"]
         }
@@ -45,12 +45,10 @@
       "options": {
         "file": "{workspaceRoot}/packages/docker/next.Dockerfile",
         "platforms": ["linux/amd64", "linux/arm64"],
-        "cache-from": ["type=registry,ref=${EVERSIT_WORK_FRONTEND}:buildcache"],
-        "cache-to": [
-          "type=registry,ref=${EVERSIT_WORK_FRONTEND}:buildcache,mode=max"
-        ],
+        "cache-from": ["type=registry,ref=${SAMAN_FRONTEND}:buildcache"],
+        "cache-to": ["type=registry,ref=${SAMAN_FRONTEND}:buildcache,mode=max"],
         "metadata": {
-          "images": ["${EVERSIT_WORK_FRONTEND}"],
+          "images": ["${SAMAN_FRONTEND}"],
           "tags": [
             "type=schedule",
             "type=schedule,pattern=nightly-{{date 'YYYYMMDD'}}",
@@ -62,7 +60,7 @@
           ]
         },
         "engine": "docker",
-        "build-args": ["APP_NAME=frontend", "VERSION=${WORK_VERSION}"]
+        "build-args": ["APP_NAME=frontend", "VERSION=${SAMAN_VERSION}"]
       },
       "executor": "@nx-tools/nx-container:build",
       "dependsOn": ["build"]

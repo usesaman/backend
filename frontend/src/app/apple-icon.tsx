@@ -15,15 +15,31 @@ export default function AppleIcon() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'linear-gradient(135deg, #0C66E4, #1D7AFC)',
+        background: 'linear-gradient(135deg, #0B6B53, #14996F)',
       }}
     >
-      <svg width="120" height="120" viewBox="0 0 64 64">
+      <svg width="180" height="180" viewBox="0 0 64 64">
         <path
-          d="M12 22l9.5 24 10.5-17 10.5 17L52 22"
+          d="M44 17H26A7.5 7.5 0 0 0 26 32H38"
           fill="none"
-          stroke="#fff"
-          strokeWidth="6.5"
+          stroke="#FFFFFF"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M20 47H38A7.5 7.5 0 0 0 38 32H26"
+          fill="none"
+          stroke="#4FD1A5"
+          strokeWidth="9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M26 32H38"
+          fill="none"
+          stroke="#C4F1DF"
+          strokeWidth="9"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

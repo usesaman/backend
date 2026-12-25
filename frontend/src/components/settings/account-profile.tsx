@@ -105,7 +105,7 @@ export function AccountProfile({ me }: { me: Me }) {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `work-my-data-${new Date().toISOString().slice(0, 10)}.json`;
+                a.download = `saman-my-data-${new Date().toISOString().slice(0, 10)}.json`;
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(url), 10_000);
               } catch (err) {

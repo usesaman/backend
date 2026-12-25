@@ -19,7 +19,7 @@ const COLOR = {
 } as const;
 
 /**
- * The tokens work gets for an app from a service and renews itself. Nothing here is ever a token: only
+ * The tokens saman gets for an app from a service and renews itself. Nothing here is ever a token: only
  * where each stands. For a sign-in in the browser the administrator is sent to the service and comes back
  * to this page; the other kinds are checked from here.
  */

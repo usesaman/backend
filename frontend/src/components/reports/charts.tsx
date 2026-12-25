@@ -397,7 +397,7 @@ const layerColor = (i: number, count: number) =>
 
 /**
  * A cumulative flow diagram: one stacked layer per status over time. Bands that widen show
- * work piling up in that status.
+ * saman piling up in that status.
  */
 export function StackedAreas({
   label,

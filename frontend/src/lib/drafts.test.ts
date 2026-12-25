@@ -13,7 +13,7 @@ describe('drafts', () => {
   });
 
   it('takes a broken entry for no draft', () => {
-    window.localStorage.setItem('work.draft.a', '{');
+    window.localStorage.setItem('saman.draft.a', '{');
     expect(readDraft('a')).toBeNull();
   });
 });

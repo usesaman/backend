@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "work API",
+    "title": "saman API",
     "description": "Served by the backend and consumed by the frontend through orval. Reached through the frontend's /api/v1 proxy.",
     "license": {
       "name": "MIT",
@@ -108,7 +108,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:comment",
           "write:comment"
         ]
@@ -186,7 +186,7 @@
         "tags": [
           "ai"
         ],
-        "summary": "Removes the setting. The AI features then follow the environment: on if `WORK_AI_MODEL_URL` is\nset, off otherwise.",
+        "summary": "Removes the setting. The AI features then follow the environment: on if `SAMAN_AI_MODEL_URL` is\nset, off otherwise.",
         "operationId": "removeAiSettings",
         "responses": {
           "200": {
@@ -1044,7 +1044,7 @@
           {
             "name": "delete_data",
             "in": "query",
-            "description": "Also delete what the app kept in work's storage (`storage.*`, for everyone who used it). It cannot\nbe undone. Left out, the data stays and a reinstall finds it again.",
+            "description": "Also delete what the app kept in saman's storage (`storage.*`, for everyone who used it). It cannot\nbe undone. Left out, the data stays and a reinstall finds it again.",
             "required": false,
             "schema": {
               "type": "boolean"
@@ -1078,7 +1078,7 @@
         "tags": [
           "extensions"
         ],
-        "summary": "Calls the app's `installed` endpoint and hands it the secret. From then on work calls the app.",
+        "summary": "Calls the app's `installed` endpoint and hands it the secret. From then on saman calls the app.",
         "operationId": "connectApp",
         "parameters": [
           {
@@ -1780,7 +1780,7 @@
         "tags": [
           "extensions"
         ],
-        "summary": "What removed apps left in work's storage, because their data was kept when they were removed.",
+        "summary": "What removed apps left in saman's storage, because their data was kept when they were removed.",
         "operationId": "listExtensionLeftovers",
         "responses": {
           "200": {
@@ -3835,7 +3835,7 @@
         "tags": [
           "extensions"
         ],
-        "summary": "Calls work's API as the signed-in person, narrowed to what the administrator granted the app. The\noperation must be listed (`x-work-scope`) and the app must hold every scope listed for it; the\noperation itself then still applies the person's own rights.",
+        "summary": "Calls saman's API as the signed-in person, narrowed to what the administrator granted the app. The\noperation must be listed (`x-saman-scope`) and the app must hold every scope listed for it; the\noperation itself then still applies the person's own rights.",
         "operationId": "appApiRequest",
         "parameters": [
           {
@@ -3894,7 +3894,7 @@
         "tags": [
           "extensions"
         ],
-        "summary": "Asks the app's own server something on behalf of the signed-in person. work sends one signed POST\nto the server: the method, query and body of the call and the person are inside the signed body,\nso the server can trust who is asking. The server's answer is passed back, at most 1 MiB.\nAn app of runtime `wasm` has no server: its module is run for the call instead (a fresh instance,\nthe same envelope with the `path` in it) and answers `{status, body}` the same way. 502 if the\nmodule failed or did not answer in time, 503 if all slots for modules are busy.",
+        "summary": "Asks the app's own server something on behalf of the signed-in person. saman sends one signed POST\nto the server: the method, query and body of the call and the person are inside the signed body,\nso the server can trust who is asking. The server's answer is passed back, at most 1 MiB.\nAn app of runtime `wasm` has no server: its module is run for the call instead (a fresh instance,\nthe same envelope with the `path` in it) and answers `{status, body}` the same way. 502 if the\nmodule failed or did not answer in time, 503 if all slots for modules are busy.",
         "operationId": "appCall",
         "parameters": [
           {
@@ -4335,7 +4335,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       },
@@ -4431,7 +4431,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset",
           "write:asset"
         ]
@@ -4516,7 +4516,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       },
@@ -4818,7 +4818,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       },
@@ -5023,7 +5023,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       },
@@ -5140,7 +5140,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset",
           "write:asset"
         ]
@@ -6186,7 +6186,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       },
@@ -6282,7 +6282,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue",
           "write:issue"
         ]
@@ -6336,7 +6336,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue",
           "read:comment"
         ]
@@ -6393,7 +6393,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue",
           "read:comment",
           "write:comment"
@@ -6931,7 +6931,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       },
@@ -7081,7 +7081,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       },
@@ -7179,7 +7179,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -7489,7 +7489,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       },
@@ -7548,7 +7548,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue",
           "write:issue"
         ]
@@ -7667,7 +7667,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue",
           "write:issue"
         ]
@@ -9876,7 +9876,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -9918,7 +9918,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       },
@@ -10287,7 +10287,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue",
           "write:issue"
         ]
@@ -14943,7 +14943,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       },
@@ -15044,7 +15044,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki",
           "write:wiki"
         ]
@@ -15386,7 +15386,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       },
@@ -15445,7 +15445,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki",
           "write:wiki"
         ]
@@ -16782,7 +16782,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:project"
         ]
       },
@@ -16860,7 +16860,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:project"
         ]
       },
@@ -16950,7 +16950,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       }
@@ -17005,7 +17005,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       }
@@ -17047,7 +17047,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       }
@@ -17099,7 +17099,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       }
@@ -17144,7 +17144,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       },
@@ -17250,7 +17250,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:asset"
         ]
       }
@@ -17569,7 +17569,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -17611,7 +17611,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -17663,7 +17663,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -17761,7 +17761,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:project",
           "read:user"
         ]
@@ -17978,7 +17978,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       },
@@ -19602,7 +19602,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       },
@@ -19965,7 +19965,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       },
@@ -20021,7 +20021,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki",
           "write:wiki"
         ]
@@ -20074,7 +20074,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       }
@@ -20408,7 +20408,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       }
@@ -20450,7 +20450,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       },
@@ -20653,7 +20653,7 @@
         "tags": [
           "ai"
         ],
-        "summary": "\"Since you were last here\": the caller's open work, what got finished, new comments and mentions.",
+        "summary": "\"Since you were last here\": the caller's open saman, what got finished, new comments and mentions.",
         "operationId": "catchUp",
         "parameters": [
           {
@@ -20838,7 +20838,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       },
@@ -20939,7 +20939,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -21001,7 +21001,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -21346,7 +21346,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       },
@@ -21548,7 +21548,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:issue"
         ]
       }
@@ -21598,7 +21598,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       }
@@ -22726,7 +22726,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:workspace"
         ]
       }
@@ -22822,7 +22822,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       }
@@ -22868,7 +22868,7 @@
             "bearer": []
           }
         ],
-        "x-work-scope": [
+        "x-saman-scope": [
           "read:wiki"
         ]
       },
@@ -23412,7 +23412,7 @@
           },
           "source": {
             "type": "string",
-            "description": "`settings` (entered in the app), `environment` (WORK_AI_MODEL_URL) or `none`."
+            "description": "`settings` (entered in the app), `environment` (SAMAN_AI_MODEL_URL) or `none`."
           }
         }
       },
@@ -23959,7 +23959,7 @@
           },
           "path": {
             "type": "string",
-            "description": "Relative to `/api/v1`, for example `/issues/WORK-12`. Only the operations that carry\n`x-work-scope` in the API description are reachable."
+            "description": "Relative to `/api/v1`, for example `/issues/WORK-12`. Only the operations that carry\n`x-saman-scope` in the API description are reachable."
           },
           "query": {
             "type": "object"
@@ -23979,7 +23979,7 @@
           "status": {
             "type": "integer",
             "format": "int32",
-            "description": "What work answered; an error of work arrives here as well, not as an error of this route.",
+            "description": "What saman answered; an error of saman arrives here as well, not as an error of this route.",
             "minimum": 0
           }
         }
@@ -24047,7 +24047,7 @@
           "entries": {
             "type": "integer",
             "format": "int64",
-            "description": "Entries it left in work's storage, and their size in bytes."
+            "description": "Entries it left in saman's storage, and their size in bytes."
           },
           "ext_id": {
             "type": "string",
@@ -24164,7 +24164,7 @@
           "stored_entries": {
             "type": "integer",
             "format": "int64",
-            "description": "What the app keeps in work's storage: entries and bytes. Removing the app keeps them unless the\nadministrator says to delete them."
+            "description": "What the app keeps in saman's storage: entries and bytes. Removing the app keeps them unless the\nadministrator says to delete them."
           },
           "tells_on_uninstall": {
             "type": "boolean",
@@ -24239,7 +24239,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "A secret can have a time after which work stops using it. Not secret itself."
+            "description": "A secret can have a time after which saman stops using it. Not secret itself."
           },
           "help": {
             "type": "object"
@@ -24293,7 +24293,7 @@
               "object",
               "null"
             ],
-            "description": "For secrets: the time after which work stops using the secret, or `null` for none. Only a secret\nthat is set can have one. Putting in a new value takes the old time away unless a new one comes\nwith it, because the time belonged to the old value."
+            "description": "For secrets: the time after which saman stops using the secret, or `null` for none. Only a secret\nthat is set can have one. Putting in a new value takes the old time away unless a new one comes\nwith it, because the time belonged to the old value."
           },
           "values": {
             "type": "object",
@@ -24328,7 +24328,7 @@
             "items": {
               "$ref": "#/components/schemas/CredentialOut"
             },
-            "description": "Tokens work gets for the app and renews itself, and where each stands."
+            "description": "Tokens saman gets for the app and renews itself, and where each stands."
           },
           "fields": {
             "type": "array",
@@ -25338,7 +25338,7 @@
           },
           "encrypted": {
             "type": "boolean",
-            "description": "Archives are encrypted (`WORK_BACKUP_KEY` is set)."
+            "description": "Archives are encrypted (`SAMAN_BACKUP_KEY` is set)."
           },
           "next_run_at": {
             "type": [
@@ -25355,11 +25355,11 @@
           },
           "scheduler": {
             "type": "boolean",
-            "description": "The scheduler runs in this process (`WORK_SCHEDULER`)."
+            "description": "The scheduler runs in this process (`SAMAN_SCHEDULER`)."
           },
           "secrets_available": {
             "type": "boolean",
-            "description": "Access keys of targets can be stored (`WORK_ENCRYPTION_KEY` is set)."
+            "description": "Access keys of targets can be stored (`SAMAN_ENCRYPTION_KEY` is set)."
           },
           "targets": {
             "type": "array",
@@ -26113,7 +26113,7 @@
               "string",
               "null"
             ],
-            "description": "The release that would be installed: the newest stable one that fits this version of work."
+            "description": "The release that would be installed: the newest stable one that fits this version of saman."
           }
         }
       },
@@ -26682,7 +26682,7 @@
           },
           "runtime": {
             "type": "string",
-            "description": "`ui`, `http` or `wasm`: whether the app has a server work can ask (`app.call`)."
+            "description": "`ui`, `http` or `wasm`: whether the app has a server saman can ask (`app.call`)."
           },
           "scopes": {
             "type": "array",
@@ -26952,7 +26952,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "When the access token in hand runs out. Work renews it when it is used."
+            "description": "When the access token in hand runs out. Saman renews it when it is used."
           },
           "grant": {
             "type": "string",
@@ -27215,7 +27215,7 @@
           },
           "files_encrypted": {
             "type": "boolean",
-            "description": "New files are stored encrypted (`WORK_ENCRYPTION_KEY` is set)."
+            "description": "New files are stored encrypted (`SAMAN_ENCRYPTION_KEY` is set)."
           },
           "mfa_available": {
             "type": "boolean"
@@ -27350,7 +27350,7 @@
           },
           "mailboxes_available": {
             "type": "boolean",
-            "description": "Mailboxes of the customer's own mail server can be connected (needs `WORK_ENCRYPTION_KEY`)."
+            "description": "Mailboxes of the customer's own mail server can be connected (needs `SAMAN_ENCRYPTION_KEY`)."
           },
           "portal_access": {
             "type": "string",
@@ -30457,7 +30457,7 @@
           },
           "compatible": {
             "type": "boolean",
-            "description": "It suits this version of work."
+            "description": "It suits this version of saman."
           },
           "published": {
             "type": "string",
@@ -30716,7 +30716,7 @@
           },
           "can_create_workspaces": {
             "type": "boolean",
-            "description": "May start organisations and workspaces (see `WORK_WORKSPACE_CREATION`)."
+            "description": "May start organisations and workspaces (see `SAMAN_WORKSPACE_CREATION`)."
           },
           "email": {
             "type": "string"
@@ -32161,7 +32161,7 @@
           },
           "registration_enabled_default": {
             "type": "boolean",
-            "description": "What applies when the panel has not set it: the instance's `WORK_REGISTRATION_ENABLED`."
+            "description": "What applies when the panel has not set it: the instance's `SAMAN_REGISTRATION_ENABLED`."
           },
           "registration_enabled_set": {
             "type": "boolean",
@@ -32173,7 +32173,7 @@
           },
           "workspace_creation_default": {
             "type": "string",
-            "description": "What applies when the panel has not set it: the instance's `WORK_WORKSPACE_CREATION`."
+            "description": "What applies when the panel has not set it: the instance's `SAMAN_WORKSPACE_CREATION`."
           },
           "workspace_creation_set": {
             "type": "boolean",
@@ -34572,7 +34572,7 @@
         "properties": {
           "secret": {
             "type": "string",
-            "description": "Hex key. Outbound webhooks carry `X-Work-Signature: sha256=HMAC_SHA256(key, raw body)`."
+            "description": "Hex key. Outbound webhooks carry `X-Saman-Signature: sha256=HMAC_SHA256(key, raw body)`."
           }
         }
       },
@@ -35742,7 +35742,7 @@
           },
           "mfa_available": {
             "type": "boolean",
-            "description": "Two-factor authentication can be enabled (needs `WORK_ENCRYPTION_KEY`)."
+            "description": "Two-factor authentication can be enabled (needs `SAMAN_ENCRYPTION_KEY`)."
           },
           "passkeys_available": {
             "type": "boolean",
@@ -37027,7 +37027,7 @@
           },
           "key_prefix": {
             "type": "string",
-            "description": "Prefix of issue keys, e.g. `WORK` for `WORK-12`."
+            "description": "Prefix of issue keys, e.g. `SAMAN` for `WORK-12`."
           },
           "name": {
             "type": "string"

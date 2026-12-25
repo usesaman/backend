@@ -16,7 +16,7 @@ import {
 import { formatDate } from '../../../lib/format';
 
 /**
- * A picture from work's own address, which needs the person's sign-in, so it cannot be an `<img src>`:
+ * A picture from saman's own address, which needs the person's sign-in, so it cannot be an `<img src>`:
  * it is fetched with the token and shown from memory. `null` while it loads or if there is none.
  */
 export function useImage(url: string | null): string | null {

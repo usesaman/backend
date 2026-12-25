@@ -9,9 +9,9 @@
       "dir": "Backup-Verzeichnis auf dem Server: {dir}",
       "encrypted": "Verschlüsselt",
       "plain": "Nicht verschlüsselt",
-      "keyHint": "Archive werden mit WORK_BACKUP_KEY verschlüsselt. Bewahre den Schlüssel sicher und getrennt von den Backups auf: ohne ihn lassen sie sich nicht wiederherstellen.",
-      "plainHint": "Archive sind nicht verschlüsselt. Sie enthalten alle Daten, auch Passwort-Hashes. Setze WORK_BACKUP_KEY (openssl rand -base64 32), um sie zu verschlüsseln, und bewahre den Schlüssel sicher auf.",
-      "noScheduler": "Der Scheduler ist in diesem Prozess aus (WORK_SCHEDULER=false): geplante Backups laufen nur auf einer Instanz, auf der er an ist."
+      "keyHint": "Archive werden mit SAMAN_BACKUP_KEY verschlüsselt. Bewahre den Schlüssel sicher und getrennt von den Backups auf: ohne ihn lassen sie sich nicht wiederherstellen.",
+      "plainHint": "Archive sind nicht verschlüsselt. Sie enthalten alle Daten, auch Passwort-Hashes. Setze SAMAN_BACKUP_KEY (openssl rand -base64 32), um sie zu verschlüsseln, und bewahre den Schlüssel sicher auf.",
+      "noScheduler": "Der Scheduler ist in diesem Prozess aus (SAMAN_SCHEDULER=false): geplante Backups laufen nur auf einer Instanz, auf der er an ist."
     },
     "schedule": {
       "title": "Zeitplan",
@@ -60,7 +60,7 @@
       "secretStored": "gespeichert",
       "secretKeep": "Schlüssel sind gespeichert und werden nie angezeigt. Felder leer lassen, um sie zu behalten.",
       "secretOptional": "Ohne Schlüssel wird die Identität der Umgebung genutzt (Instanzrolle, Managed Identity).",
-      "noSecrets": "Zum Speichern von Zugangsschlüsseln braucht der Server WORK_ENCRYPTION_KEY. Ohne ihn geht nur die Identität der Umgebung.",
+      "noSecrets": "Zum Speichern von Zugangsschlüsseln braucht der Server SAMAN_ENCRYPTION_KEY. Ohne ihn geht nur die Identität der Umgebung.",
       "keep": "Aufzubewahrende Backups",
       "keepHelp": "Ältere werden nach einem erfolgreichen Backup gelöscht. 0 behält alle."
     },
@@ -74,7 +74,7 @@
     },
     "restore": {
       "fromFile": "Aus Datei wiederherstellen",
-      "fromFileHelp": "Lade eine .workbackup-Datei hoch, z. B. eine früher heruntergeladene, um sie wiederherzustellen.",
+      "fromFileHelp": "Lade eine .samanbackup-Datei hoch, z. B. eine früher heruntergeladene, um sie wiederherzustellen.",
       "chooseFile": "Datei wählen…",
       "title": "Backup wiederherstellen",
       "source": "Backup: {what}",
@@ -512,7 +512,7 @@
     "role": "Rolle: {role}",
     "signOut": "Abmelden",
     "loading": "Lädt…",
-    "welcome": "Willkommen bei work",
+    "welcome": "Willkommen bei saman",
     "createFirst": "Erstelle dein erstes Projekt, um loszulegen.",
     "workspaceName": "Name des Projekts",
     "createWorkspace": "Projekt erstellen",
@@ -1046,7 +1046,7 @@
     "save": "Speichern",
     "scope": "Geltungsbereich",
     "signingSecret": "Signaturschlüssel",
-    "signingSecretHint": "Ausgehende Webhooks tragen X-Work-Signature: sha256=HMAC-SHA256(Schlüssel, Body). Prüfe sie auf deinem Server.",
+    "signingSecretHint": "Ausgehende Webhooks tragen X-Saman-Signature: sha256=HMAC-SHA256(Schlüssel, Body). Prüfe sie auf deinem Server.",
     "stage": "Stufe",
     "step": "Aktion {n}",
     "subject": "Betreff",
@@ -1353,7 +1353,7 @@
     },
     "bodyModeHelp": {
       "issue": "Schickt das ganze Issue als JSON, genau so wie es ist, ohne Umschlag.",
-      "automation": "Packt die Daten in ein Ereignis mit der Lauf-ID und signiert es (x-work-signature). Der Standard für ältere Regeln.",
+      "automation": "Packt die Daten in ein Ereignis mit der Lauf-ID und signiert es (x-saman-signature). Der Standard für ältere Regeln.",
       "custom": "Schickt den Text unten genau so, wie er geschrieben ist: für Ziele mit eigenem Format wie Discord oder Slack."
     },
     "customData": "Eigene Daten",
@@ -1872,7 +1872,7 @@
         "not_connected": "Nicht verbunden",
         "needs_reconnect": "Muss neu verbunden werden"
       },
-      "validUntil": "Das vorhandene Token gilt bis {date}. work erneuert es, wenn die App es braucht.",
+      "validUntil": "Das vorhandene Token gilt bis {date}. saman erneuert es, wenn die App es braucht.",
       "refused": "Der Dienst hat es abgelehnt ({code}). Verbinde neu oder prüfe die Einstellungen oben.",
       "redirectHelp": "Trage diese Rückkehr-Adresse beim Dienst ein:",
       "fillIn": "Fülle zuerst die Einstellungen oben aus und speichere sie.",
@@ -1915,7 +1915,7 @@
       "deleteData": "Daten löschen",
       "deleteDataHelp": "Das lässt sich nicht rückgängig machen, und die Daten sind für alle weg, die die App benutzt haben.",
       "chooseData": "Wähle, was mit den Daten geschieht.",
-      "stored": "{count, plural, one {# Eintrag} other {# Einträge}} ({size} KiB) im Speicher von work.",
+      "stored": "{count, plural, one {# Eintrag} other {# Einträge}} ({size} KiB) im Speicher von saman.",
       "toldOnRemove": "Die App erfährt, dass sie entfernt wird und ob ihre Daten gelöscht werden, damit sie eigene Daten aufräumen kann.",
       "removed": "{name} wurde entfernt.",
       "details": "Details zu {name}",
@@ -1932,7 +1932,7 @@
       "help": "Diese Apps wurden entfernt, ihre Daten blieben. Sonst löscht sie nichts.",
       "what": "{count, plural, one {# Eintrag} other {# Einträge}}, {size} KiB, zuletzt geschrieben {date}",
       "delete": "Daten löschen",
-      "confirm": "Alles löschen, was {id} im Speicher von work hinterlassen hat? Das lässt sich nicht rückgängig machen.",
+      "confirm": "Alles löschen, was {id} im Speicher von saman hinterlassen hat? Das lässt sich nicht rückgängig machen.",
       "deleted": "Die Daten von {id} wurden gelöscht."
     },
     "settings": {
@@ -1943,12 +1943,12 @@
       "expires": "Läuft ab am (optional)",
       "expired": "Abgelaufen: die App bekommt dieses Secret nicht mehr, bis du ein neues einträgst.",
       "allowPrivate": "Server an einer internen Adresse erlauben",
-      "allowPrivateHelp": "work ruft dann Adressen in deinem Netz im Auftrag dieser App auf. Nur zustimmen, wenn du der App und dem Server vertraust.",
+      "allowPrivateHelp": "saman ruft dann Adressen in deinem Netz im Auftrag dieser App auf. Nur zustimmen, wenn du der App und dem Server vertraust.",
       "connected": "Verbunden",
       "notConnected": "Nicht verbunden",
       "connect": "Speichern und verbinden",
       "connectedToast": "Die App ist verbunden.",
-      "connectHelp": "Beim Verbinden erfährt die App ihr Geheimnis, mit dem jeder Aufruf von work signiert ist. Wiederhole es, wenn sich die Adresse geändert hat.",
+      "connectHelp": "Beim Verbinden erfährt die App ihr Geheimnis, mit dem jeder Aufruf von saman signiert ist. Wiederhole es, wenn sich die Adresse geändert hat.",
       "connectHelpModule": "Beim Verbinden wird der Einrichtungsaufruf der App ausgeführt. Sie gilt als verbunden, sobald sie ihn beantwortet hat. Wiederhole es, wenn du die Einstellungen geändert hast."
     },
     "repos": {
@@ -2008,7 +2008,7 @@
       "update": "Auf {version} aktualisieren",
       "installed": "Installiert",
       "install": "Installieren",
-      "noRelease": "Kein Release passt zu dieser Version von work"
+      "noRelease": "Kein Release passt zu dieser Version von saman"
     },
     "install": {
       "title": "{name} installieren",
@@ -2189,7 +2189,7 @@
       "remove": "Einstellung entfernen",
       "source": {
         "settings": "Hier eingetragen.",
-        "environment": "Aus der Server-Umgebung (WORK_AI_MODEL_URL). Eine hier gespeicherte Adresse ersetzt sie.",
+        "environment": "Aus der Server-Umgebung (SAMAN_AI_MODEL_URL). Eine hier gespeicherte Adresse ersetzt sie.",
         "none": "Kein Modell eingetragen: Die KI-Funktionen sind aus."
       },
       "environmentFallback": "Beim Entfernen gilt wieder die Server-Umgebung.",
@@ -2225,7 +2225,7 @@
       "registration": "Registrierung",
       "registrationHelp": "Ob neue Leute ein Konto anlegen dürfen, per E-Mail oder Single Sign-on. Eingeladene dürfen es immer.",
       "registrationOpen": "Neue Leute dürfen sich registrieren",
-      "registrationFromConfig": "Gilt aus der Konfiguration der Instanz (WORK_REGISTRATION_ENABLED).",
+      "registrationFromConfig": "Gilt aus der Konfiguration der Instanz (SAMAN_REGISTRATION_ENABLED).",
       "registrationSetHere": "Hier festgelegt; die Konfiguration sagt {value, select, true {offen} other {geschlossen}}.",
       "workspaceCreation": "Projekte anlegen",
       "workspaceCreationHelp": "Wer neue Projekte (und Organisationen) starten darf. Administratoren dürfen es immer.",
@@ -2243,7 +2243,7 @@
           "help": "Jedes Konto darf eigene Projekte anlegen."
         }
       },
-      "fromConfig": "Gilt aus der Konfiguration der Instanz (WORK_WORKSPACE_CREATION).",
+      "fromConfig": "Gilt aus der Konfiguration der Instanz (SAMAN_WORKSPACE_CREATION).",
       "setHere": "Hier festgelegt; die Konfiguration sagt „{mode}“.",
       "reset": "Auf Konfiguration zurücksetzen",
       "saved": "Gespeichert"
@@ -2331,7 +2331,7 @@
           "title": "Dateispeicher",
           "ok": "Speicher: {detail}, Dateien verschlüsselt.",
           "off": "",
-          "warn": "Speicher: {detail}, Dateien unverschlüsselt. Setze WORK_ENCRYPTION_KEY und führe einmal encrypt-files aus."
+          "warn": "Speicher: {detail}, Dateien unverschlüsselt. Setze SAMAN_ENCRYPTION_KEY und führe einmal encrypt-files aus."
         },
         "scheduler": {
           "title": "Zeitplaner",
@@ -2342,7 +2342,7 @@
         "mfa": {
           "title": "Zwei-Faktor",
           "ok": "Verschlüsselungsschlüssel gesetzt.",
-          "warn": "Kein WORK_ENCRYPTION_KEY: Zwei-Faktor nicht möglich.",
+          "warn": "Kein SAMAN_ENCRYPTION_KEY: Zwei-Faktor nicht möglich.",
           "off": ""
         },
         "sso": {
@@ -2393,7 +2393,7 @@
     "back": "Zurück zum Projekt",
     "group": {
       "workspace": "Projekt",
-      "work": "Vorgänge",
+      "saman": "Vorgänge",
       "structure": "Struktur",
       "automation": "Automatisierung"
     },
@@ -3083,7 +3083,7 @@
     "updates": "Updates",
     "newer": "{latest} verfügbar",
     "upToDate": "Aktuell",
-    "checkOff": "Nicht geprüft (WORK_UPDATE_CHECK=false)"
+    "checkOff": "Nicht geprüft (SAMAN_UPDATE_CHECK=false)"
   },
   "editor": {
     "moreTools": "Mehr Werkzeuge",
@@ -3421,7 +3421,7 @@
     "localPart": "Adresse",
     "receivesAt": "Empfängt Anfragen an",
     "noAddress": "Dieser Servicedesk hat keine eigene Adresse. Gib eine ein, um E-Mails zu empfangen.",
-    "noDomain": "Die Instanz hat keine Mail-Domain für Servicedesks. Ein Administrator kann <code>WORK_SERVICEDESK_MAIL_DOMAIN</code> und das Postfach <code>WORK_SERVICEDESK_IMAP_*</code> setzen. Bis dahin kannst du unten ein Postfach deines eigenen Mailservers verbinden.",
+    "noDomain": "Die Instanz hat keine Mail-Domain für Servicedesks. Ein Administrator kann <code>SAMAN_SERVICEDESK_MAIL_DOMAIN</code> und das Postfach <code>SAMAN_SERVICEDESK_IMAP_*</code> setzen. Bis dahin kannst du unten ein Postfach deines eigenen Mailservers verbinden.",
     "emailOpen": "E-Mails von allen annehmen",
     "emailOpenHelp": "Aus: Nur E-Mails von Benutzern, die das Portal nutzen dürfen (Kunden und Bearbeiter), eröffnen Anfragen; alles andere wird ignoriert.",
     "mailboxes": "Eigener Mailserver",
@@ -3429,7 +3429,7 @@
     "connectMailbox": "Postfach verbinden",
     "connect": "Verbinden",
     "connectHelp": "Die Verbindung wird vor dem Speichern getestet. Das Passwort wird verschlüsselt gespeichert.",
-    "noEncryptionKey": "Zum Verbinden von Postfächern braucht der Server <code>WORK_ENCRYPTION_KEY</code>, um das Passwort verschlüsselt zu speichern.",
+    "noEncryptionKey": "Zum Verbinden von Postfächern braucht der Server <code>SAMAN_ENCRYPTION_KEY</code>, um das Passwort verschlüsselt zu speichern.",
     "mailboxAddress": "E-Mail-Adresse",
     "imapHost": "IMAP-Server",
     "port": "Port",

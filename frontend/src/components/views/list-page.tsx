@@ -159,7 +159,7 @@ export function ListPage({
   useEffect(() => {
     try {
       localStorage.setItem('work.lastWorkspace', workspaceId);
-      if (list) localStorage.setItem('work.lastList', list.id);
+      if (list) localStorage.setItem('saman.lastList', list.id);
       if (list) rememberProject(workspaceId, list.slug);
     } catch {
       /* ignore */

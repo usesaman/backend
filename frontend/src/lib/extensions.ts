@@ -24,7 +24,7 @@ export function pickText(text: unknown, locale: string): string {
 /** `read:issue` is `read_issue` in the message files: a colon would read as part of a key path. */
 export const scopeKey = (scope: string) => scope.replace(/[^a-z]/g, '_');
 
-/** A scope that lets the app change something or reach outside work (shown with more weight). */
+/** A scope that lets the app change something or reach outside saman (shown with more weight). */
 export function isSensitiveScope(scope: string): boolean {
   return (
     scope.startsWith('write:') ||

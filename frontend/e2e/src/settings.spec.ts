@@ -100,7 +100,7 @@ test('profile, password change and account deletion', async ({ page }) => {
   await dialog.getByLabel('Current password').fill(next);
   await dialog.getByRole('button', { name: 'Delete account' }).click();
   await expect(page).toHaveURL(/\/login/);
-  // The account is gone: the old credentials no longer work.
+  // The account is gone: the old credentials no longer saman.
   await page.getByLabel('Email', { exact: true }).fill(u.email);
   await page.getByLabel('Password', { exact: true }).fill(next);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
@@ -121,6 +121,6 @@ test('security headers and no secrets in the browser storage', async ({
   );
   expect(storage).not.toMatch(/eyJ[A-Za-z0-9_-]{10,}\./); // no JWT in web storage
   expect(await page.evaluate(() => document.cookie)).not.toContain(
-    'work_refresh',
+    'saman_refresh',
   ); // HttpOnly: invisible to scripts
 });

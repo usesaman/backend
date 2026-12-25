@@ -160,8 +160,8 @@ const ACTION_GROUPS: { key: string; items: string[] }[] = [
 let keySeq = 0;
 const nextKey = () => `s${++keySeq}`;
 
-const STEP = 'application/x-work-step';
-const NEW_ACTION = 'application/x-work-action';
+const STEP = 'application/x-saman-step';
+const NEW_ACTION = 'application/x-saman-action';
 
 const blankStep = (action: string) => ({
   action_type: action,

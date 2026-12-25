@@ -278,7 +278,7 @@ function RailPages({
   );
 }
 
-const DRAG_TYPE = 'application/x-work-page';
+const DRAG_TYPE = 'application/x-saman-page';
 
 function Node({
   page,

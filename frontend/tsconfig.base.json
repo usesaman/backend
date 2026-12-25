@@ -16,7 +16,7 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@eversit-work/source"],
+    "customConditions": ["@usesaman/source"],
     "noUncheckedSideEffectImports": false,
     "types": ["*"]
   }

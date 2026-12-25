@@ -9,9 +9,9 @@
       "dir": "Server backup directory: {dir}",
       "encrypted": "Encrypted",
       "plain": "Not encrypted",
-      "keyHint": "Archives are encrypted with WORK_BACKUP_KEY. Keep that key safe and apart from the backups: without it, they cannot be restored.",
-      "plainHint": "Archives are not encrypted. They contain all data, including password hashes. Set WORK_BACKUP_KEY (openssl rand -base64 32) to encrypt them, and keep the key safe.",
-      "noScheduler": "The scheduler is off in this process (WORK_SCHEDULER=false): scheduled backups run only on an instance where it is on."
+      "keyHint": "Archives are encrypted with SAMAN_BACKUP_KEY. Keep that key safe and apart from the backups: without it, they cannot be restored.",
+      "plainHint": "Archives are not encrypted. They contain all data, including password hashes. Set SAMAN_BACKUP_KEY (openssl rand -base64 32) to encrypt them, and keep the key safe.",
+      "noScheduler": "The scheduler is off in this process (SAMAN_SCHEDULER=false): scheduled backups run only on an instance where it is on."
     },
     "schedule": {
       "title": "Schedule",
@@ -60,7 +60,7 @@
       "secretStored": "stored",
       "secretKeep": "Keys are stored and never shown. Leave the fields empty to keep them.",
       "secretOptional": "Without keys, the identity of the environment is used (instance role, managed identity).",
-      "noSecrets": "Storing access keys needs WORK_ENCRYPTION_KEY on the server. Without it, only the identity of the environment can be used.",
+      "noSecrets": "Storing access keys needs SAMAN_ENCRYPTION_KEY on the server. Without it, only the identity of the environment can be used.",
       "keep": "Backups to keep",
       "keepHelp": "Older ones are deleted after a successful backup. 0 keeps all."
     },
@@ -74,7 +74,7 @@
     },
     "restore": {
       "fromFile": "Restore from a file",
-      "fromFileHelp": "Upload a .workbackup file, for example one downloaded earlier, to restore it.",
+      "fromFileHelp": "Upload a .samanbackup file, for example one downloaded earlier, to restore it.",
       "chooseFile": "Choose file…",
       "title": "Restore backup",
       "source": "Backup: {what}",
@@ -512,7 +512,7 @@
     "role": "Role: {role}",
     "signOut": "Sign out",
     "loading": "Loading…",
-    "welcome": "Welcome to work",
+    "welcome": "Welcome to saman",
     "createFirst": "Create your first project to get started.",
     "workspaceName": "Project name",
     "createWorkspace": "Create project",
@@ -1046,7 +1046,7 @@
     "save": "Save",
     "scope": "Scope",
     "signingSecret": "Signing secret",
-    "signingSecretHint": "Outgoing webhooks carry X-Work-Signature: sha256=HMAC-SHA256(secret, body). Verify it on your server.",
+    "signingSecretHint": "Outgoing webhooks carry X-Saman-Signature: sha256=HMAC-SHA256(secret, body). Verify it on your server.",
     "stage": "Stage",
     "step": "Action {n}",
     "subject": "Subject",
@@ -1353,7 +1353,7 @@
     },
     "bodyModeHelp": {
       "issue": "Sends the whole issue as JSON, exactly as it is, without a wrapper.",
-      "automation": "Wraps the data in an event with the run id and signs it (x-work-signature). The default for rules made before.",
+      "automation": "Wraps the data in an event with the run id and signs it (x-saman-signature). The default for rules made before.",
       "custom": "Sends the text below exactly as written: for targets with their own format, such as Discord or Slack."
     },
     "customData": "Custom data",
@@ -1872,7 +1872,7 @@
         "not_connected": "Not connected",
         "needs_reconnect": "Needs to be connected again"
       },
-      "validUntil": "The token in hand is valid until {date}. work renews it when the app needs it.",
+      "validUntil": "The token in hand is valid until {date}. saman renews it when the app needs it.",
       "refused": "The service refused it ({code}). Connect again, or check the settings above.",
       "redirectHelp": "Register this return address at the service:",
       "fillIn": "Fill in and save the settings above first.",
@@ -1915,7 +1915,7 @@
       "deleteData": "Delete its data",
       "deleteDataHelp": "This cannot be undone, and it is gone for everyone who used the app.",
       "chooseData": "Choose what happens to the data.",
-      "stored": "{count, plural, one {# entry} other {# entries}} ({size} KiB) in work's storage.",
+      "stored": "{count, plural, one {# entry} other {# entries}} ({size} KiB) in saman's storage.",
       "toldOnRemove": "The app is told that it is removed, and whether its data goes, so it can clean up data of its own.",
       "removed": "{name} was removed.",
       "details": "Details of {name}",
@@ -1932,7 +1932,7 @@
       "help": "These apps were removed and their data was kept. Nothing else deletes it.",
       "what": "{count, plural, one {# entry} other {# entries}}, {size} KiB, last written {date}",
       "delete": "Delete data",
-      "confirm": "Delete everything {id} left in work's storage? This cannot be undone.",
+      "confirm": "Delete everything {id} left in saman's storage? This cannot be undone.",
       "deleted": "The data of {id} was deleted."
     },
     "settings": {
@@ -1943,12 +1943,12 @@
       "expires": "Expires (optional)",
       "expired": "Expired: the app is not given this secret until you enter a new one.",
       "allowPrivate": "Allow a server on an internal address",
-      "allowPrivateHelp": "work then calls addresses inside your network on behalf of this app. Only agree if you trust the app and the server.",
+      "allowPrivateHelp": "saman then calls addresses inside your network on behalf of this app. Only agree if you trust the app and the server.",
       "connected": "Connected",
       "notConnected": "Not connected",
       "connect": "Save and connect",
       "connectedToast": "The app is connected.",
-      "connectHelp": "Connecting tells the app its secret, which signs every call work makes to it. Do it again if the address changed.",
+      "connectHelp": "Connecting tells the app its secret, which signs every call saman makes to it. Do it again if the address changed.",
       "connectHelpModule": "Connecting runs the app's setup call. The app counts as connected once it has answered it. Do it again after you changed its settings."
     },
     "repos": {
@@ -2008,7 +2008,7 @@
       "update": "Update to {version}",
       "installed": "Installed",
       "install": "Install",
-      "noRelease": "No release fits this version of work"
+      "noRelease": "No release fits this version of saman"
     },
     "install": {
       "title": "Install {name}",
@@ -2189,7 +2189,7 @@
       "remove": "Remove setting",
       "source": {
         "settings": "Set here.",
-        "environment": "Taken from the server environment (WORK_AI_MODEL_URL). Saving an address here replaces it.",
+        "environment": "Taken from the server environment (SAMAN_AI_MODEL_URL). Saving an address here replaces it.",
         "none": "No model is set: the AI features are off."
       },
       "environmentFallback": "Removing it falls back to the server environment.",
@@ -2225,7 +2225,7 @@
       "registration": "Sign-ups",
       "registrationHelp": "Whether new people may create an account, by e-mail or single sign-on. Invited people always may.",
       "registrationOpen": "New people may sign up",
-      "registrationFromConfig": "Comes from the instance's configuration (WORK_REGISTRATION_ENABLED).",
+      "registrationFromConfig": "Comes from the instance's configuration (SAMAN_REGISTRATION_ENABLED).",
       "registrationSetHere": "Set here; the configuration says {value, select, true {open} other {closed}}.",
       "workspaceCreation": "Creating projects",
       "workspaceCreationHelp": "Who may start new projects (and organisations). Administrators always may.",
@@ -2243,7 +2243,7 @@
           "help": "Every account may create its own projects."
         }
       },
-      "fromConfig": "Comes from the instance's configuration (WORK_WORKSPACE_CREATION).",
+      "fromConfig": "Comes from the instance's configuration (SAMAN_WORKSPACE_CREATION).",
       "setHere": "Set here; the configuration says “{mode}”.",
       "reset": "Back to the configuration",
       "saved": "Saved"
@@ -2331,7 +2331,7 @@
           "title": "File storage",
           "ok": "Storage: {detail}, files encrypted.",
           "off": "",
-          "warn": "Storage: {detail}, files unencrypted. Set WORK_ENCRYPTION_KEY, then run encrypt-files once."
+          "warn": "Storage: {detail}, files unencrypted. Set SAMAN_ENCRYPTION_KEY, then run encrypt-files once."
         },
         "scheduler": {
           "title": "Scheduler",
@@ -2342,7 +2342,7 @@
         "mfa": {
           "title": "Two-factor",
           "ok": "Encryption key set.",
-          "warn": "No WORK_ENCRYPTION_KEY: two-factor is not possible.",
+          "warn": "No SAMAN_ENCRYPTION_KEY: two-factor is not possible.",
           "off": ""
         },
         "sso": {
@@ -3083,7 +3083,7 @@
     "updates": "Updates",
     "newer": "{latest} available",
     "upToDate": "Up to date",
-    "checkOff": "Not checked (WORK_UPDATE_CHECK=false)"
+    "checkOff": "Not checked (SAMAN_UPDATE_CHECK=false)"
   },
   "editor": {
     "moreTools": "More tools",
@@ -3421,7 +3421,7 @@
     "localPart": "Address",
     "receivesAt": "Receives requests at",
     "noAddress": "This desk has no address of its own. Enter one to receive e-mail.",
-    "noDomain": "The instance has no mail domain for service desks. An administrator can set <code>WORK_SERVICEDESK_MAIL_DOMAIN</code> and the <code>WORK_SERVICEDESK_IMAP_*</code> mailbox. Until then, connect a mailbox of your own mail server below.",
+    "noDomain": "The instance has no mail domain for service desks. An administrator can set <code>SAMAN_SERVICEDESK_MAIL_DOMAIN</code> and the <code>SAMAN_SERVICEDESK_IMAP_*</code> mailbox. Until then, connect a mailbox of your own mail server below.",
     "emailOpen": "Accept e-mail from anyone",
     "emailOpenHelp": "Off: only e-mail from users who may use the portal (customers and agents) opens requests; everything else is ignored.",
     "mailboxes": "Your own mail server",
@@ -3429,7 +3429,7 @@
     "connectMailbox": "Connect mailbox",
     "connect": "Connect",
     "connectHelp": "The connection is tried before it is saved. The password is stored encrypted.",
-    "noEncryptionKey": "Connecting mailboxes needs <code>WORK_ENCRYPTION_KEY</code> on the server, to store the password encrypted.",
+    "noEncryptionKey": "Connecting mailboxes needs <code>SAMAN_ENCRYPTION_KEY</code> on the server, to store the password encrypted.",
     "mailboxAddress": "E-mail address",
     "imapHost": "IMAP server",
     "port": "Port",
@@ -3782,7 +3782,7 @@
     "throughput": "Throughput per week",
     "throughputHelp": "How many issues were finished each week.",
     "issues": "issues",
-    "flow": "Open work",
+    "flow": "Open saman",
     "flowHelp": "Issues that were created and are not finished. If the line keeps rising, more arrives than gets done.",
     "open": "Open",
     "sprints": "Sprints",

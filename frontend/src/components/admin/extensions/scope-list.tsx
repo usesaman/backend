@@ -7,7 +7,7 @@ import { isSensitiveScope, pickText, scopeKey } from '../../../lib/extensions';
 
 /**
  * What an app may do, in plain words, each with the reason the app gives. Scopes that are new
- * with an update are marked, and those that change something or reach outside work are
+ * with an update are marked, and those that change something or reach outside saman are
  * highlighted: this list is what an administrator agrees to.
  */
 export function ScopeList({

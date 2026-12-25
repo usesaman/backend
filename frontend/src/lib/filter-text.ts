@@ -56,7 +56,7 @@ const ITEM_SYNONYMS: Record<string, string> = {
 const STOP = new Set(
   (
     'show me find list all the a an of in on with and that are is have has been issues issue tickets ticket items ' +
-    'work assigned to for by about from since who what which where my i please give get ' +
+    'saman assigned to for by about from since who what which where my i please give get ' +
     'zeige zeig mir alle die der das den dem und mit von für zu ist sind vorgänge vorgang ' +
     'finde suche über wo was welche bitte gib priorität prioritäten priority'
   ).split(' '),

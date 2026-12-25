@@ -18,7 +18,7 @@ export function adminRoutes(on: On) {
     status: 'completed',
     target_id: target.id,
     target_name: target.name,
-    object_key: `work-backup-${stamp()}.workbackup`,
+    object_key: `saman-backup-${stamp()}.samanbackup`,
     size_bytes: 2_480_000,
     tables: 83,
     files: 12,

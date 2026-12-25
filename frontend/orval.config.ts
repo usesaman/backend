@@ -1,7 +1,7 @@
 import { defineConfig } from 'orval';
 
 // The backend serves its OpenAPI document (`GET /api/v1/openapi.json`) and can also print it
-// without a database (`work-backend openapi`, the `backend:openapi` Nx target). The
+// without a database (`saman-backend openapi`, the `backend:openapi` Nx target). The
 // client is generated from that file, so request and response types never drift.
 export default defineConfig({
   api: {

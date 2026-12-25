@@ -139,7 +139,7 @@ const db = {
   preferences: [] as { channel: string; enabled: boolean; config: unknown }[],
   branding: {
     accent: '#0b66e4',
-    title: 'work',
+    title: 'saman',
     description: 'Demo instance',
     has_favicon: false,
     version: 1,

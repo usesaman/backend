@@ -2,7 +2,7 @@
  * What somebody has typed but not sent yet, kept in this browser so that looking at another issue
  * or reloading does not lose it. Keyed by person: a shared computer shows nobody another's words.
  */
-const PREFIX = 'work.draft.';
+const PREFIX = 'saman.draft.';
 
 export function readDraft<T>(key: string): T | null {
   try {

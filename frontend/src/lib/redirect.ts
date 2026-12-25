@@ -11,7 +11,7 @@ export function safeNext(value: string | null | undefined): string {
   return value;
 }
 
-const PENDING_NEXT = 'work.pendingNext';
+const PENDING_NEXT = 'saman.pendingNext';
 const PENDING_NEXT_TTL_MS = 24 * 60 * 60 * 1000; // as long as the confirmation link lives
 
 /**
