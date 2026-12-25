@@ -1,7 +1,7 @@
 //! Apps that run inside the instance (`runtime: wasm`).
 //!
 //! The module is a WebAssembly **component** with one export, `handle: func(request: string) -> string`
-//! (work-extension-sdk, `wit/work-app.wit`). Both strings are JSON: the request is the envelope an app
+//! (extension-sdk, `wit/saman-app.wit`). Both strings are JSON: the request is the envelope an app
 //! with its own server gets for `app.call` (`{event, method, path, query, body, user}`) and the answer is
 //! `{status, body}`, so pages and the bridge cannot tell the two kinds of app apart.
 //!
@@ -280,7 +280,7 @@ fn host_setting_call(
 }
 
 /// The host call `verify(request) -> answer` (`network:inbound`): is this the signature the secret makes
-/// of this message? A secret setting is named, never handed over: work computes the HMAC-SHA256 and
+/// of this message? A secret setting is named, never handed over: saman computes the HMAC-SHA256 and
 /// answers `{"valid": true|false}` and nothing else. For a module that takes calls from outside and has to
 /// check who sent them.
 fn host_verify_call(
@@ -903,7 +903,7 @@ mod tests {
             h.compile(&asks(host_call, q, 1))
                 .unwrap_or_else(|e| panic!("{host_call} is offered: {e}"));
         }
-        for other in ["socket", "wasi:cli/environment", "work:app/other"] {
+        for other in ["socket", "wasi:cli/environment", "saman:app/other"] {
             let e = h.compile(&asks(other, q, 1));
             assert!(matches!(e, Err(WasmError::Invalid(_))), "{other}");
         }

@@ -1,4 +1,4 @@
-//! Infrastructure and background work: mail, file storage, realtime fan-out, notifications, the
+//! Infrastructure and background saman: mail, file storage, realtime fan-out, notifications, the
 //! scheduler, live collaboration, third-party integrations and the one-off upstream import.
 
 pub mod ai;

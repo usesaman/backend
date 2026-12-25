@@ -800,7 +800,7 @@ async fn regenerate_webhook_token(
 
 #[derive(Serialize, ToSchema)]
 pub struct SigningSecretOut {
-    /// Hex key. Outbound webhooks carry `X-Work-Signature: sha256=HMAC_SHA256(key, raw body)`.
+    /// Hex key. Outbound webhooks carry `X-Saman-Signature: sha256=HMAC_SHA256(key, raw body)`.
     pub secret: String,
 }
 

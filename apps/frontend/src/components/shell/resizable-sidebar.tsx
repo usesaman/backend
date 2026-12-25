@@ -17,7 +17,7 @@ export const SIDEBAR_DEFAULT = 240;
 export const SIDEBAR_ICONS = 56;
 
 type Layout = { width: number; icons: boolean };
-const KEY = 'work.sidebar';
+const KEY = 'saman.sidebar';
 const DEFAULT: Layout = { width: SIDEBAR_DEFAULT, icons: false };
 
 export const clampWidth = (w: number) =>

@@ -16,7 +16,7 @@ Choose **Create** in the top bar, or **Create issue** in a column of the board o
 3. **Assign to me** fills the assignee with yourself.
 4. Choose **Create**. A message shows the key. Tick **Create another issue** to stay in the dialog.
 
-While you type the summary, work may suggest similar issues if the [AI assistant](/ai) is switched on. Issues created
+While you type the summary, saman may suggest similar issues if the [AI assistant](/ai) is switched on. Issues created
 from a column start in that column, and from a sprint of the backlog in that sprint.
 
 You need the **Member** role to create and edit issues; **Viewer**s see them but cannot change anything
@@ -122,7 +122,7 @@ reads **Stop watching**. What you receive, and by e-mail or in the app, is set i
 The three dots (**More actions**) hold **Delete**, which removes the issue and its child issues after a confirmation.
 **Copy link** is the link icon beside it.
 
-work has no bulk edit: issues are changed one at a time, or by [automations](/automations) and the [API](/api).
+saman has no bulk edit: issues are changed one at a time, or by [automations](/automations) and the [API](/api).
 
 ## Find issues
 

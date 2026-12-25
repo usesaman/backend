@@ -8,7 +8,7 @@ the same calls. This page covers signing in with a token, what to expect back an
 Every instance describes its own API as an OpenAPI document:
 
 ```text
-https://work.example.com/api/v1/openapi.json
+https://saman.example.com/api/v1/openapi.json
 ```
 
 It lists every endpoint with its parameters, bodies and answers, and always matches the version you run. Feed it
@@ -17,7 +17,7 @@ or `openapi-typescript`) to get a typed client in your language. The web app its
 way, so nothing the app can do is out of your reach.
 
 ::: tip Finding the call behind a screen
-Open your browser's developer tools on the **Network** tab, do the thing in work, and look at the `/api/v1/...` call
+Open your browser's developer tools on the **Network** tab, do the thing in saman, and look at the `/api/v1/...` call
 it made. The path and body are what you send from a script.
 :::
 
@@ -37,8 +37,8 @@ role in a project the token loses it too. Send it as a bearer token, or as the p
 e-mail address:
 
 ```sh
-curl -H "Authorization: Bearer wrk_…" https://work.example.com/api/v1/me
-curl -u you@example.com:wrk_… https://work.example.com/api/v1/projects
+curl -H "Authorization: Bearer wrk_…" https://saman.example.com/api/v1/me
+curl -u you@example.com:wrk_… https://saman.example.com/api/v1/projects
 ```
 
 Managing tokens, passwords, sessions and the account itself needs a browser session, so a leaked token cannot mint
@@ -57,7 +57,7 @@ Send JSON and the header `content-type: application/json`. To create an issue in
 curl -X POST \
   -H "Authorization: Bearer wrk_…" -H "content-type: application/json" \
   -d '{"data":{"title":"Created through the API"}}' \
-  https://work.example.com/api/v1/lists/<list-id>/cards
+  https://saman.example.com/api/v1/lists/<list-id>/cards
 ```
 
 The fields of an issue go in `data`, keyed by the field's slug (`title` above). Which fields an issue type has is
@@ -72,25 +72,25 @@ field:
 { "error": "not found" }
 ```
 
-| Status | Meaning                                                                                          |
-| ------ | ------------------------------------------------------------------------------------------------ |
-| `400`  | The request is not valid: the `error` says what is wrong.                                        |
-| `401`  | No valid sign-in: the token is missing, expired or revoked.                                      |
-| `403`  | You are known but not allowed: for example a `read` token used for a change.                     |
-| `404`  | Not found, **or not visible to you**. work does not tell the two apart, so ids cannot be probed. |
-| `409`  | The change conflicts with the current state.                                                     |
-| `429`  | Too many requests. Wait and try again.                                                           |
+| Status | Meaning                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------- |
+| `400`  | The request is not valid: the `error` says what is wrong.                                         |
+| `401`  | No valid sign-in: the token is missing, expired or revoked.                                       |
+| `403`  | You are known but not allowed: for example a `read` token used for a change.                      |
+| `404`  | Not found, **or not visible to you**. saman does not tell the two apart, so ids cannot be probed. |
+| `409`  | The change conflicts with the current state.                                                      |
+| `429`  | Too many requests. Wait and try again.                                                            |
 
 An API token may make 600 requests per minute. Sign-in attempts are limited separately and more strictly.
 
 ## AI agents and MCP
 
-work also speaks the Model Context Protocol, so an AI agent can search, read, create and comment on issues with the
+saman also speaks the Model Context Protocol, so an AI agent can search, read, create and comment on issues with the
 same token and the same permission checks. See [AI assistant and MCP](/ai).
 
 ## Apps
 
-An app that runs inside work has its own, narrower way in to this API: only what its administrator approved, and
+An app that runs inside saman has its own, narrower way in to this API: only what its administrator approved, and
 only for the person using it. See [Build an app](/build-apps).
 
 Next: [Your account](/account), [AI assistant and MCP](/ai), [Build an app](/build-apps).

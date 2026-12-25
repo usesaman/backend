@@ -8,7 +8,7 @@ Requirements: Node 24+, Rust through [rustup](https://rustup.rs) (the toolchain 
 ```sh
 npm ci
 cp packages/deploy/.env.example .env     # fill in the required values; there are no defaults for secrets
-npx nx run backend:serve        # the backend needs the WORK_* variables from .env in its environment
+npx nx run backend:serve        # the backend needs the SAMAN_* variables from .env in its environment
 npx nx run frontend:dev         # regenerates the API client first, then starts Next.js
 ```
 
@@ -31,16 +31,16 @@ Everything goes through Nx: `npx nx run <project>:<target>`. Useful targets: `ba
 The end-to-end tests marked `#[ignore]` need `DATABASE_URL`; `#[sqlx::test]` creates a throw-away database
 for each test. Some also use local emulators and **skip themselves** when they are not configured:
 
-| Emulator                               | Used by       | Start                                                                                                                                                                        | Variables                                                                  |
-| -------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [Mailpit](https://mailpit.axllent.org) | mail flows    | `docker run -d -p 1025:1025 -p 8025:8025 axllent/mailpit`                                                                                                                    | `TEST_SMTP_PORT=1025`, `TEST_MAILPIT_API=http://127.0.0.1:8025`            |
-| S3Mock                                 | S3 storage    | `docker run -d -p 9090:9090 -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=work-test adobe/s3mock`                                                                        | `TEST_S3_ENDPOINT=http://127.0.0.1:9090`, `TEST_S3_BUCKET=work-test`       |
-| Azurite                                | Azure storage | `docker run -d -p 10000:10000 -e AZURITE_ACCOUNTS="work:$KEY" mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0` with `KEY=$(openssl rand -base64 32)` | `TEST_AZURE_ENDPOINT=http://127.0.0.1:10000`, `TEST_AZURE_ACCESS_KEY=$KEY` |
+| Emulator                               | Used by       | Start                                                                                                                                                                         | Variables                                                                  |
+| -------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [Mailpit](https://mailpit.axllent.org) | mail flows    | `docker run -d -p 1025:1025 -p 8025:8025 axllent/mailpit`                                                                                                                     | `TEST_SMTP_PORT=1025`, `TEST_MAILPIT_API=http://127.0.0.1:8025`            |
+| S3Mock                                 | S3 storage    | `docker run -d -p 9090:9090 -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=saman-test adobe/s3mock`                                                                        | `TEST_S3_ENDPOINT=http://127.0.0.1:9090`, `TEST_S3_BUCKET=saman-test`      |
+| Azurite                                | Azure storage | `docker run -d -p 10000:10000 -e AZURITE_ACCOUNTS="saman:$KEY" mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0` with `KEY=$(openssl rand -base64 32)` | `TEST_AZURE_ENDPOINT=http://127.0.0.1:10000`, `TEST_AZURE_ACCESS_KEY=$KEY` |
 
 Test credentials are made up per run (`openssl rand`); never commit one.
 
 The browser tests expect a stack with SMTP (for confirmation mails; Mailpit's web API at `E2E_MAILPIT_API`,
-default `http://127.0.0.1:58025`) and `WORK_ENCRYPTION_KEY` (for two-factor authentication). Run against a
+default `http://127.0.0.1:58025`) and `SAMAN_ENCRYPTION_KEY` (for two-factor authentication). Run against a
 fresh database: the first account becomes the administrator, which `admin.spec.ts` relies on.
 
 ## Docs and the online demo
@@ -96,7 +96,7 @@ administrator's accent colour onto them.
 ## Running the whole stack in Docker
 
 ```sh
-npx nx run-many -t container:local                        # work-backend:latest, work-frontend:latest
+npx nx run-many -t container:local                        # saman-backend:latest, saman-frontend:latest
 cp packages/deploy/.env.example .env                               # fill in the required values
 docker compose -f packages/deploy/docker-compose.yml --env-file .env up
 ```
@@ -106,7 +106,7 @@ reverse proxy in front for production. `--profile dev` adds Mailpit.
 
 ## Releases and images
 
-Images are published to Docker Hub as `eversit/work-backend` and `eversit/work-frontend`. Releases are cut from
+Images are published to Docker Hub as `ghcr.io/usesaman/backend` and `ghcr.io/usesaman/frontend`. Releases are cut from
 `main` on a maintainer's machine: `npx nx release` derives the next version from the conventional commits, tags
 `vX.Y.Z`, pushes the tag and creates the GitHub release (it needs a personal `GITHUB_TOKEN` or `GH_TOKEN`; the first
 release needs `--first-release`). Publishing the release starts the **publish** workflow, which pushes the images as

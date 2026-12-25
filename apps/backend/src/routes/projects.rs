@@ -58,7 +58,7 @@ pub struct NameBody {
 }
 
 /// May this person start organisations and workspaces? Instance administrators always; others as
-/// the admin panel's policy says (by default the instance's `WORK_WORKSPACE_CREATION`).
+/// the admin panel's policy says (by default the instance's `SAMAN_WORKSPACE_CREATION`).
 pub(crate) async fn may_create_workspaces(s: &AppState, user_id: Uuid) -> ApiResult<bool> {
     let row: Option<(bool, bool, Option<String>)> = sqlx::query_as(
         "SELECT u.is_instance_admin, u.can_create_workspaces,

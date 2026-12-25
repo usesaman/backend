@@ -17,7 +17,7 @@ export function sinceLastVisit(
   const fallback = new Date(now.getTime() - DEFAULT_DAYS * 86_400_000);
   const floor = new Date(now.getTime() - MAX_DAYS * 86_400_000);
   if (!store) return fallback;
-  const key = (k: string) => `work.${k}.${workspace}`;
+  const key = (k: string) => `saman.${k}.${workspace}`;
   const read = (k: string) => {
     try {
       const t = Date.parse(store.getItem(key(k)) ?? '');

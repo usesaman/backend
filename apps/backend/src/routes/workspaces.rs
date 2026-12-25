@@ -29,7 +29,7 @@ pub struct WorkspaceOut {
     pub id: Uuid,
     pub project_id: Uuid,
     pub name: String,
-    /// Prefix of issue keys, e.g. `WORK` for `WORK-12`.
+    /// Prefix of issue keys, e.g. `SAMAN` for `WORK-12`.
     pub key_prefix: String,
     pub created_at: DateTime<Utc>,
 }
@@ -91,7 +91,7 @@ pub struct WorkspaceCreate {
 }
 
 /// `base` with a numeric suffix (`n` >= 2), shortened so the result stays within 10 characters:
-/// `WORK` -> `WORK2`, `ABCDEFGHIJ` -> `ABCDEFGHI2`. `n` = 1 is the key itself.
+/// `SAMAN` -> `WORK2`, `ABCDEFGHIJ` -> `ABCDEFGHI2`. `n` = 1 is the key itself.
 pub fn suffixed_key(base: &str, n: u32) -> String {
     if n <= 1 {
         return base.to_owned();
@@ -285,11 +285,11 @@ mod tests {
         assert_eq!(derive_key_prefix("work"), "WORK");
         assert_eq!(derive_key_prefix("1st"), "WRK");
         assert_eq!(derive_key_prefix("!!"), "WRK");
-        assert_eq!(suffixed_key("WORK", 1), "WORK");
-        assert_eq!(suffixed_key("WORK", 2), "WORK2");
+        assert_eq!(suffixed_key("SAMAN", 1), "SAMAN");
+        assert_eq!(suffixed_key("SAMAN", 2), "SAMAN2");
         assert_eq!(suffixed_key("ABCDEFGHIJ", 2), "ABCDEFGHI2");
         assert_eq!(suffixed_key("ABCDEFGHIJ", 12), "ABCDEFGH12");
-        assert!(check_key("WORK").is_ok() && check_key("W2").is_ok());
+        assert!(check_key("SAMAN").is_ok() && check_key("W2").is_ok());
         assert!(
             check_key("w").is_err()
                 && check_key("1AB").is_err()

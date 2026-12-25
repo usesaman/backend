@@ -26,7 +26,7 @@ pub const TOKEN_SECONDS: i64 = 10 * 60;
 /// The key for page tokens, derived so the server secret itself is never used for two purposes.
 fn key(secret: &[u8]) -> [u8; 32] {
     let mut mac = Hmac::<Sha256>::new_from_slice(secret).expect("any key length");
-    mac.update(b"work-app-ui-v1");
+    mac.update(b"saman-app-ui-v1");
     mac.finalize().into_bytes().into()
 }
 

@@ -14,44 +14,44 @@ use crate::{
 /// cards with a parent, a card in no list, and values the new model refuses.
 async fn source(db: &PgPool, old_hash: &str) {
     for stmt in [
-        "CREATE SCHEMA work_export",
-        "CREATE TABLE work_export.users (id bigint, email text, first_name text, last_name text, password_hash text, created_at timestamptz)",
-        "CREATE TABLE work_export.projects (id bigint, name text)",
-        "CREATE TABLE work_export.project_members (project_id bigint, user_id bigint, role text)",
-        "CREATE TABLE work_export.workspaces (id bigint, project_id bigint, name text, key_prefix text)",
-        "CREATE TABLE work_export.spaces (id bigint, workspace_id bigint, name text, is_private boolean)",
-        "CREATE TABLE work_export.lists (id bigint, space_id bigint, name text, methodology text)",
-        "CREATE TABLE work_export.stages (id bigint, list_id bigint, name text, sort_order int, is_completed boolean)",
-        "CREATE TABLE work_export.card_types (id bigint, workspace_id bigint, name text, layout text)",
-        "CREATE TABLE work_export.fields (id bigint, workspace_id bigint, card_type_id bigint, name text, slug text, type text, items jsonb, multiple boolean, required boolean)",
-        "CREATE TABLE work_export.cards (id bigint, workspace_id bigint, card_type_id bigint, parent_id bigint, data jsonb, created_by bigint, created_at timestamptz)",
-        "CREATE TABLE work_export.card_lists (card_id bigint, list_id bigint, stage_id bigint)",
-        "CREATE TABLE work_export.comments (id bigint, card_id bigint, user_id bigint, content text, created_at timestamptz)",
-        "INSERT INTO work_export.users VALUES
+        "CREATE SCHEMA saman_export",
+        "CREATE TABLE saman_export.users (id bigint, email text, first_name text, last_name text, password_hash text, created_at timestamptz)",
+        "CREATE TABLE saman_export.projects (id bigint, name text)",
+        "CREATE TABLE saman_export.project_members (project_id bigint, user_id bigint, role text)",
+        "CREATE TABLE saman_export.workspaces (id bigint, project_id bigint, name text, key_prefix text)",
+        "CREATE TABLE saman_export.spaces (id bigint, workspace_id bigint, name text, is_private boolean)",
+        "CREATE TABLE saman_export.lists (id bigint, space_id bigint, name text, methodology text)",
+        "CREATE TABLE saman_export.stages (id bigint, list_id bigint, name text, sort_order int, is_completed boolean)",
+        "CREATE TABLE saman_export.card_types (id bigint, workspace_id bigint, name text, layout text)",
+        "CREATE TABLE saman_export.fields (id bigint, workspace_id bigint, card_type_id bigint, name text, slug text, type text, items jsonb, multiple boolean, required boolean)",
+        "CREATE TABLE saman_export.cards (id bigint, workspace_id bigint, card_type_id bigint, parent_id bigint, data jsonb, created_by bigint, created_at timestamptz)",
+        "CREATE TABLE saman_export.card_lists (card_id bigint, list_id bigint, stage_id bigint)",
+        "CREATE TABLE saman_export.comments (id bigint, card_id bigint, user_id bigint, content text, created_at timestamptz)",
+        "INSERT INTO saman_export.users VALUES
             (1,'Alice@Upstream.test','Alice','Archer',$1,'2019-05-01T10:00:00Z'),
             (2,'bob@upstream.test','Bob','',  'plain-text-not-a-hash','2019-06-01T10:00:00Z'),
             (3,'carol@upstream.test','Carol','Cole',$1,'2019-07-01T10:00:00Z'),
             (4,'not-an-address','No','Mail',$1,'2019-08-01T10:00:00Z')",
-        "INSERT INTO work_export.projects VALUES (10,'Upstream Co'),(11,'Orphan project')",
-        "INSERT INTO work_export.project_members VALUES (10,1,'owner'),(10,2,'guest'),(10,3,'admin'),(10,4,'owner')",
-        "INSERT INTO work_export.workspaces VALUES (20,10,'Main','UPS'),(21,10,'Second','x!'),(22,11,'Lost','LST')",
-        "INSERT INTO work_export.spaces VALUES (30,20,'Team',false),(31,20,'Secret',true)",
-        "INSERT INTO work_export.card_types VALUES (40,20,'Task','default'),(41,20,'Contact','person')",
-        "INSERT INTO work_export.fields VALUES
+        "INSERT INTO saman_export.projects VALUES (10,'Upstream Co'),(11,'Orphan project')",
+        "INSERT INTO saman_export.project_members VALUES (10,1,'owner'),(10,2,'guest'),(10,3,'admin'),(10,4,'owner')",
+        "INSERT INTO saman_export.workspaces VALUES (20,10,'Main','UPS'),(21,10,'Second','x!'),(22,11,'Lost','LST')",
+        "INSERT INTO saman_export.spaces VALUES (30,20,'Team',false),(31,20,'Secret',true)",
+        "INSERT INTO saman_export.card_types VALUES (40,20,'Task','default'),(41,20,'Contact','person')",
+        "INSERT INTO saman_export.fields VALUES
             (50,20,NULL,'Customer','customer','dropdown','[\"Gold\",\"Silver\"]',false,false),
             (51,20,NULL,'Summary','title','text',NULL,false,true),
             (52,20,NULL,'Odd','oops','weird',NULL,false,false),
             (53,20,41,'Phone','phone','text',NULL,false,false)",
-        "INSERT INTO work_export.lists VALUES (60,30,'Backlog','kanban'),(61,30,'Sprints','scrum')",
-        "INSERT INTO work_export.stages VALUES (70,60,'Open',1,false),(71,60,'Review',2,false),(72,60,'Shipped',3,true)",
-        "INSERT INTO work_export.cards VALUES
+        "INSERT INTO saman_export.lists VALUES (60,30,'Backlog','kanban'),(61,30,'Sprints','scrum')",
+        "INSERT INTO saman_export.stages VALUES (70,60,'Open',1,false),(71,60,'Review',2,false),(72,60,'Shipped',3,true)",
+        "INSERT INTO saman_export.cards VALUES
             (80,20,40,NULL,'{\"title\":\"First\",\"customer\":\"Gold\",\"assignee\":[3,777]}',1,'2020-01-01T09:00:00Z'),
             (81,20,40,80,'{\"title\":\"Child\",\"made_up\":\"x\"}',2,'2020-01-02T09:00:00Z'),
             (82,20,40,NULL,'{\"title\":\"Odd value\",\"customer\":\"Platinum\"}',1,'2020-01-03T09:00:00Z'),
             (83,20,40,NULL,'{\"title\":\"Nowhere\"}',1,'2020-01-04T09:00:00Z'),
             (84,20,41,999,'{\"title\":\"Ada Lovelace\",\"phone\":\"123\"}',1,'2020-01-05T09:00:00Z')",
-        "INSERT INTO work_export.card_lists VALUES (80,60,71),(80,61,NULL),(81,60,70),(82,60,72),(84,60,NULL)",
-        "INSERT INTO work_export.comments VALUES
+        "INSERT INTO saman_export.card_lists VALUES (80,60,71),(80,61,NULL),(81,60,70),(82,60,72),(84,60,NULL)",
+        "INSERT INTO saman_export.comments VALUES
             (90,80,1,'Looks good','2020-02-02T08:00:00Z'),
             (91,80,2,'A viewer wrote this','2020-02-03T08:00:00Z'),
             (92,12345,1,'On a card that is gone','2020-02-04T08:00:00Z'),
@@ -65,7 +65,7 @@ async fn source(db: &PgPool, old_hash: &str) {
 
 fn opts(dry_run: bool) -> Options {
     Options {
-        schema: "work_export".into(),
+        schema: "saman_export".into(),
         dry_run,
     }
 }
@@ -362,11 +362,11 @@ async fn a_dry_run_writes_nothing_and_a_wrong_contract_is_explained(db: PgPool) 
         .unwrap();
     assert_eq!((users, mapped), (0, 0));
 
-    sqlx::query("ALTER TABLE work_export.cards DROP COLUMN parent_id")
+    sqlx::query("ALTER TABLE saman_export.cards DROP COLUMN parent_id")
         .execute(&db)
         .await
         .unwrap();
-    sqlx::query("DROP TABLE work_export.comments")
+    sqlx::query("DROP TABLE saman_export.comments")
         .execute(&db)
         .await
         .unwrap();
@@ -375,8 +375,8 @@ async fn a_dry_run_writes_nothing_and_a_wrong_contract_is_explained(db: PgPool) 
         .unwrap_err()
         .to_string();
     assert!(
-        err.contains("work_export.cards lacks column parent_id")
-            && err.contains("work_export.comments does not exist"),
+        err.contains("saman_export.cards lacks column parent_id")
+            && err.contains("saman_export.comments does not exist"),
         "{err}"
     );
     let err = migrate::check_contract(&db, "x; drop schema public")

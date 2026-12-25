@@ -28,11 +28,11 @@ behaviour that contradicts it, that is a bug worth reporting.
 
 ## Hardening a deployment
 
-- Serve the frontend over **https** only, behind a TLS-terminating reverse proxy, and set `WORK_FRONTEND_URL`
+- Serve the frontend over **https** only, behind a TLS-terminating reverse proxy, and set `SAMAN_FRONTEND_URL`
   to that address. Passkeys and the `Secure` cookies depend on it.
 - Generate every secret yourself (`openssl rand`), keep them out of images and repositories, and give the
   database account only what the application needs.
-- Set `WORK_ENCRYPTION_KEY` to enable two-factor authentication, and encourage passkeys or an authenticator app.
+- Set `SAMAN_ENCRYPTION_KEY` to enable two-factor authentication, and encourage passkeys or an authenticator app.
 - Keep the bucket or container for uploaded files **private**; files are served through the API only.
-- Set `WORK_REGISTRATION_ENABLED=false` once your people have accounts, or configure SSO.
-- Run more than one backend instance only with `WORK_RATE_LIMIT_BACKEND=postgres`.
+- Set `SAMAN_REGISTRATION_ENABLED=false` once your people have accounts, or configure SSO.
+- Run more than one backend instance only with `SAMAN_RATE_LIMIT_BACKEND=postgres`.

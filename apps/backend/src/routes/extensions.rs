@@ -333,7 +333,7 @@ pub struct CatalogItem {
     /// The app has an icon: `/admin/extensions/catalog/{repository_id}/{id}/media/icon`.
     pub has_icon: bool,
     pub categories: Vec<String>,
-    /// The release that would be installed: the newest stable one that fits this version of work.
+    /// The release that would be installed: the newest stable one that fits this version of saman.
     pub version: Option<String>,
     pub installed_version: Option<String>,
     /// Installed from this repository and a newer release is on offer.
@@ -416,7 +416,7 @@ pub struct AppOut {
     pub installed_at: DateTime<Utc>,
     /// What the uninstall dialog offers first: `ask` (the administrator has to choose), `delete` or `keep`.
     pub data_on_uninstall: String,
-    /// What the app keeps in work's storage: entries and bytes. Removing the app keeps them unless the
+    /// What the app keeps in saman's storage: entries and bytes. Removing the app keeps them unless the
     /// administrator says to delete them.
     pub stored_entries: i64,
     pub stored_bytes: i64,
@@ -693,7 +693,7 @@ async fn set_app_enabled(
 #[derive(Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 struct UninstallQuery {
-    /// Also delete what the app kept in work's storage (`storage.*`, for everyone who used it). It cannot
+    /// Also delete what the app kept in saman's storage (`storage.*`, for everyone who used it). It cannot
     /// be undone. Left out, the data stays and a reinstall finds it again.
     delete_data: Option<bool>,
 }
@@ -729,13 +729,13 @@ async fn uninstall_app(
 pub struct AppLeftoverOut {
     /// The id of an app that is no longer installed.
     pub ext_id: String,
-    /// Entries it left in work's storage, and their size in bytes.
+    /// Entries it left in saman's storage, and their size in bytes.
     pub entries: i64,
     pub bytes: i64,
     pub last_written: DateTime<Utc>,
 }
 
-/// What removed apps left in work's storage, because their data was kept when they were removed.
+/// What removed apps left in saman's storage, because their data was kept when they were removed.
 #[utoipa::path(get, operation_id = "listExtensionLeftovers", path = "/admin/extensions/leftovers", tag = "extensions",
     responses((status = 200, body = Vec<AppLeftoverOut>)), security(("bearer" = [])))]
 async fn list_leftovers(

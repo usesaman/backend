@@ -107,7 +107,7 @@ pub fn hint(token: &str) -> String {
 /// Encrypts the credentials, bound to the job (they cannot be moved to another job).
 pub fn seal(s: &AppState, job: Uuid, secret: &Secret) -> ApiResult<Vec<u8>> {
     let key = s.config.encryption_key.ok_or_else(|| {
-        ApiError::Unavailable("imports need WORK_ENCRYPTION_KEY to keep the credentials safe")
+        ApiError::Unavailable("imports need SAMAN_ENCRYPTION_KEY to keep the credentials safe")
     })?;
     let plain = serde_json::to_vec(secret).map_err(|e| ApiError::Internal(Box::new(e)))?;
     Ok(encrypt(&key, job.as_bytes(), &plain))

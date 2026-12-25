@@ -80,7 +80,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 pub struct AiSettingsOut {
     /// The AI features are on (a model is in use, from the setting or the environment).
     pub enabled: bool,
-    /// `settings` (entered in the app), `environment` (WORK_AI_MODEL_URL) or `none`.
+    /// `settings` (entered in the app), `environment` (SAMAN_AI_MODEL_URL) or `none`.
     pub source: String,
     pub model_url: Option<String>,
     pub model_name: Option<String>,
@@ -325,7 +325,7 @@ async fn admin_set(
     Ok(Json(settings_out(&s).await?))
 }
 
-/// Removes the setting. The AI features then follow the environment: on if `WORK_AI_MODEL_URL` is
+/// Removes the setting. The AI features then follow the environment: on if `SAMAN_AI_MODEL_URL` is
 /// set, off otherwise.
 #[utoipa::path(delete, operation_id = "removeAiSettings", path = "/admin/ai", tag = "ai",
     responses((status = 200, body = AiSettingsOut), (status = 404)), security(("bearer" = [])))]
@@ -939,7 +939,7 @@ fn related_out(rows: &[Row], h: intel::Hit) -> RelatedOut {
     }
 }
 
-/// CPU-bound work off the async threads.
+/// CPU-bound saman off the async threads.
 async fn blocking<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> ApiResult<T> {
     tokio::task::spawn_blocking(f)
         .await

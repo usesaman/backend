@@ -605,7 +605,7 @@ pub fn skeleton(description: &str, known: &Known) -> Skeleton {
             && d.get(*i..)
                 .and_then(|r| r.strip_prefix("log "))
                 .is_some_and(|r| {
-                    r.starts_with("work")
+                    r.starts_with("saman")
                         || r.starts_with("time")
                         || r.starts_with(|c: char| c.is_ascii_digit())
                 }))
@@ -2548,7 +2548,7 @@ mod tests {
     }
 
     #[test]
-    fn deleting_watching_and_logging_work_are_understood() {
+    fn deleting_watching_and_logging_saman_are_understood() {
         let kinds = |d: &DraftRule| {
             d.steps
                 .iter()

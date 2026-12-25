@@ -1,6 +1,6 @@
 [package]
 name = "backend"
-description = "work backend API"
+description = "saman backend API"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
@@ -8,7 +8,7 @@ rust-version.workspace = true
 publish = false
 
 [[bin]]
-name = "work-backend"
+name = "saman-backend"
 path = "src/main.rs"
 
 [dependencies]

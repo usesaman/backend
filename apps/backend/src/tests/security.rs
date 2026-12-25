@@ -212,7 +212,7 @@ async fn two_factor_enrolment_sign_in_replay_and_recovery(db: PgPool) {
     assert!(setup["otpauth_uri"]
         .as_str()
         .unwrap()
-        .starts_with("otpauth://totp/work:"));
+        .starts_with("otpauth://totp/saman:"));
     let secret = secret_of(&db, &user_id).await;
     assert_eq!(setup["secret"].as_str().unwrap(), totp::base32(&secret));
     let me = c.ok("GET", "/me", &token, None).await;
@@ -608,7 +608,7 @@ async fn sign_up_needs_a_confirmed_address_and_hides_existing_accounts(db: PgPoo
     let (st, again, _) = register(&email, "yet-another-passphrase").await;
     assert_eq!((st, &again), (StatusCode::OK, &body_of_pending()));
     let notice = mails_to(&api, &email, 4).await;
-    assert!(notice[3].0.contains("Your work account"), "{notice:?}");
+    assert!(notice[3].0.contains("Your saman account"), "{notice:?}");
     assert!(
         !notice[3].1.contains("token="),
         "the notice carries no sign-up link"

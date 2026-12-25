@@ -4,7 +4,7 @@
 //! own. It is **a role, not a login**:
 //! - its address is under `.invalid` (reserved, it can receive nothing) and its password hash is not a hash, so
 //!   no password, reset, sign-up, SSO or mail address leads to it;
-//! - it never gets a session or an API token; work vouches for it in process (`ServicePrincipal`) and checks on
+//! - it never gets a session or an API token; saman vouches for it in process (`ServicePrincipal`) and checks on
 //!   every call that the installation is on and the row is not switched off;
 //! - it is never an instance administrator (a constraint of the table);
 //! - it sees nothing until an administrator adds it to a project, and then only with the role it was given

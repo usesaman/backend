@@ -184,7 +184,7 @@ pub fn app(state: AppState) -> Router {
         .route("/api/v1/ready", axum::routing::get(ready))
         .with_state(state)
         .layer(sec("x-content-type-options", "nosniff"))
-        // Never framed, except the pages of apps, which work's own pages frame (they say so themselves).
+        // Never framed, except the pages of apps, which saman's own pages frame (they say so themselves).
         .layer(axum::middleware::map_response(frame_options))
         .layer(sec("referrer-policy", "no-referrer"))
         .layer(SetResponseHeaderLayer::if_not_present(
@@ -246,7 +246,7 @@ pub async fn serve(state: AppState, events: EventReceiver) {
     let listener = tokio::net::TcpListener::bind(bind)
         .await
         .expect("cannot bind");
-    tracing::info!(%bind, "work backend listening");
+    tracing::info!(%bind, "saman backend listening");
     axum::serve(
         listener,
         app(state).into_make_service_with_connect_info::<SocketAddr>(),
@@ -435,7 +435,7 @@ mod tests {
     }
 
     /// The global body limit applies to ordinary routes but must not cap uploads, which have
-    /// their own, larger limit (`WORK_MAX_UPLOAD_BYTES`).
+    /// their own, larger limit (`SAMAN_MAX_UPLOAD_BYTES`).
     #[tokio::test]
     async fn body_limit_is_global_but_uploads_have_their_own() {
         let mut config = Config::for_tests();

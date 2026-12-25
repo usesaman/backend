@@ -32,7 +32,7 @@ use crate::{
 };
 
 pub(super) fn tools() -> Vec<Value> {
-    let ws = json!({"type": "string", "description": "Workspace key prefix, e.g. WORK"});
+    let ws = json!({"type": "string", "description": "Workspace key prefix, e.g. SAMAN"});
     let key = json!({"type": "string", "description": "Issue key such as WORK-12"});
     let number = json!({"type": "integer", "description": "The number, as in #12"});
     let priority = json!({"type": "string", "description": "P1 (most urgent) to P5"});

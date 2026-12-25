@@ -228,7 +228,7 @@ pub(super) async fn create_alert(
             alias: b.alias,
             description: b.description.unwrap_or_default(),
             priority: b.priority,
-            source: "work".into(),
+            source: "saman".into(),
             entity: String::new(),
             tags: b.tags.unwrap_or_default(),
             details: Map::new(),

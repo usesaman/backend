@@ -101,13 +101,13 @@ async fn tool_json(c: &Client, token: &str, name: &str, args: Value) -> Value {
 
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs DATABASE_URL"]
-async fn an_agent_can_work_through_the_whole_cycle(db: PgPool) {
+async fn an_agent_can_saman_through_the_whole_cycle(db: PgPool) {
     let c = Client::new(db);
     let w = world(&c).await;
 
     let init = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}});
     let r = c.ok("POST", "/mcp", &w.write, Some(init)).await;
-    assert_eq!(r["result"]["serverInfo"]["name"], "work");
+    assert_eq!(r["result"]["serverInfo"]["name"], "saman");
 
     let projects = tool_json(&c, &w.write, "list_projects", json!({})).await;
     assert!(projects.to_string().contains(&w.ws_key), "{projects}");
@@ -547,7 +547,7 @@ async fn with_model(db: PgPool, answer: &'static str) -> Client {
     Client::new_with(db, |cfg| {
         cfg.ai = Some(AiConfig {
             model_url: url,
-            model_name: "work-assistant".into(),
+            model_name: "saman-assistant".into(),
             max_output_tokens: 256,
         });
     })
@@ -562,7 +562,7 @@ async fn the_local_model_rewrites_translates_and_proposes_child_issues(db: PgPoo
     let c = Client::new_with(db, |cfg| {
         cfg.ai = Some(AiConfig {
             model_url: url,
-            model_name: "work-assistant".into(),
+            model_name: "saman-assistant".into(),
             max_output_tokens: 256,
         });
     });
@@ -684,7 +684,7 @@ async fn the_language_model_drafts_checks_tone_and_proposes_replies(db: PgPool) 
     let c = Client::new_with(db, |cfg| {
         cfg.ai = Some(AiConfig {
             model_url: url,
-            model_name: "work-assistant".into(),
+            model_name: "saman-assistant".into(),
             max_output_tokens: 256,
         });
     });
@@ -1030,7 +1030,7 @@ async fn the_reports_count_a_board_a_sprint_a_backlog_and_a_day(db: PgPool) {
     );
     assert!(stale[0]["days"].as_i64().unwrap() >= 30);
 
-    // the day: my open work, what I finished, a comment and a mention by somebody else
+    // the day: my open saman, what I finished, a comment and a mention by somebody else
     let (other, _, other_id) = c.register("colleague@example.test").await;
     let _ = other;
     sqlx::query("INSERT INTO card_activities (id, card_id, type, content, created_by) VALUES (gen_random_uuid(), $1::uuid, 'comment', '{\"content\":\"ping\"}', $2::uuid)")
@@ -1372,7 +1372,7 @@ async fn the_answer_streams_word_by_word_and_ends_with_the_whole_document(db: Pg
     let c = Client::new_with(db, |cfg| {
         cfg.ai = Some(AiConfig {
             model_url: url,
-            model_name: "work-assistant".into(),
+            model_name: "saman-assistant".into(),
             max_output_tokens: 256,
         });
     });
@@ -1437,7 +1437,7 @@ async fn ask_answers_from_the_issues_the_caller_can_see_and_names_them(db: PgPoo
     let c = Client::new_with(db, |cfg| {
         cfg.ai = Some(AiConfig {
             model_url: url,
-            model_name: "work-assistant".into(),
+            model_name: "saman-assistant".into(),
             max_output_tokens: 256,
         });
     });

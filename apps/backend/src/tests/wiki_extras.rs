@@ -99,7 +99,7 @@ impl Fixture {
     }
 
     async fn upload(&self, who: &str, name: &str) -> String {
-        let boundary = "----work-test-boundary";
+        let boundary = "----saman-test-boundary";
         let mut body = format!(
             "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\nContent-Type: image/png\r\n\r\n"
         )

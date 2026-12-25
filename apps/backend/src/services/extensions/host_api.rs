@@ -35,7 +35,7 @@ pub struct Person {
     pub forwarded_for: Vec<HeaderValue>,
     pub peer: SocketAddr,
     /// The account of the app itself (`identity:service`), used where no person is present. There is then no
-    /// session to pass on: work vouches for the account in process.
+    /// session to pass on: saman vouches for the account in process.
     pub service: bool,
 }
 

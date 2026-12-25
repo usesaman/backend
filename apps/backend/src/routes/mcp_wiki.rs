@@ -30,7 +30,7 @@ const MAX_MARKDOWN: usize = 200_000;
 const PAGE_CHARS: usize = 20_000;
 
 pub(super) fn tools() -> Vec<Value> {
-    let ws = json!({"type": "string", "description": "Workspace key prefix, e.g. WORK"});
+    let ws = json!({"type": "string", "description": "Workspace key prefix, e.g. SAMAN"});
     let page =
         json!({"type": "string", "description": "Page id, from search_wiki or list_wiki_pages"});
     vec![

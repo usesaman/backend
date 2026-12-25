@@ -46,8 +46,8 @@ For a mailbox you enter the **E-mail address**, **IMAP server**, **Port**, **Use
 **Folder**. The connection is tried before it is saved and the password is stored encrypted. The mailbox is checked
 once a minute; **Read this mailbox** pauses it and **Disconnect mailbox** removes it.
 
-Administrators of the instance provide the own addresses: `WORK_SERVICEDESK_MAIL_DOMAIN` and the
-`WORK_SERVICEDESK_IMAP_*` mailbox. Connecting a mailbox needs `WORK_ENCRYPTION_KEY`. Without the domain the desk has
+Administrators of the instance provide the own addresses: `SAMAN_SERVICEDESK_MAIL_DOMAIN` and the
+`SAMAN_SERVICEDESK_IMAP_*` mailbox. Connecting a mailbox needs `SAMAN_ENCRYPTION_KEY`. Without the domain the desk has
 no address of its own until you connect a mailbox. To send mail to customers, the instance also needs SMTP; without
 it the settings warn that reporters will not be told about replies or status changes. All of these are in
 [Configuration](/CONFIGURATION).
@@ -68,7 +68,7 @@ request**:
 
 ![The service portal as a customer sees it](/screenshots/servicedesk-portal.png)
 
-Customers sign in to work like everyone else (the portal is not open to anonymous visitors), or write an e-mail.
+Customers sign in to saman like everyone else (the portal is not open to anonymous visitors), or write an e-mail.
 A person without an account can send e-mail if **Accept e-mail from anyone** is on; the answers then reach them by
 e-mail only.
 

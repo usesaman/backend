@@ -1,6 +1,6 @@
 # People and access
 
-work has three levels. Knowing which one a setting lives on explains where to find it.
+saman has three levels. Knowing which one a setting lives on explains where to find it.
 
 | Level         | What it is                                                           | Where its settings are                            |
 | ------------- | -------------------------------------------------------------------- | ------------------------------------------------- |

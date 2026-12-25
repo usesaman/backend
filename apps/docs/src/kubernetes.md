@@ -1,9 +1,9 @@
 # Run on Kubernetes
 
-work ships a Helm chart for running it on Kubernetes with several replicas. This page covers installing it,
+saman ships a Helm chart for running it on Kubernetes with several replicas. This page covers installing it,
 what is and is not highly available, and how to run it afterwards: upgrades, backups, scaling and what to watch.
 
-The chart lives in the repository at `packages/deploy/helm/work`. Clone the repository (or download a release
+The chart lives in the repository at `packages/deploy/helm/saman`. Clone the repository (or download a release
 archive) and install from that folder. It is not published to a chart repository yet.
 
 ::: tip Just trying it out?
@@ -48,8 +48,8 @@ You need:
 | What                                                       | Why                                                                                                        |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | Kubernetes 1.27 or newer, Helm 3 or 4                      | The chart uses `policy/v1` and `autoscaling/v2`.                                                           |
-| An ingress controller and a name for work                  | The address people open, for example `https://work.example.com`, with a certificate.                       |
-| **PostgreSQL 15 or newer, that you make highly available** | work keeps everything there. See [the database](#the-database).                                            |
+| An ingress controller and a name for saman                 | The address people open, for example `https://saman.example.com`, with a certificate.                      |
+| **PostgreSQL 15 or newer, that you make highly available** | saman keeps everything there. See [the database](#the-database).                                           |
 | **Object storage (S3 or Azure) for files**                 | Several pods cannot share a disk that only one node mounts. See [files](#files).                           |
 | A way to keep secrets                                      | The chart reads passwords and keys from a `Secret`. Use Sealed Secrets, External Secrets, SOPS or similar. |
 
@@ -58,13 +58,13 @@ You need:
 **1. Make the secrets.** Make them yourself and keep them in your secret store; the chart only reads them.
 
 ```sh
-kubectl create namespace work
+kubectl create namespace saman
 
-kubectl --namespace work create secret generic work-secrets \
+kubectl --namespace saman create secret generic saman-secrets \
   --from-literal=jwt-secret="$(openssl rand -base64 48)" \
   --from-literal=encryption-key="$(openssl rand -base64 32)" \
   --from-literal=backup-key="$(openssl rand -base64 32)" \
-  --from-literal=database-url='postgres://work:<password>@<host>:5432/work?sslmode=require'
+  --from-literal=database-url='postgres://saman:<password>@<host>:5432/saman?sslmode=require'
 ```
 
 | Key                                                         | Needed  | What it is                                                                                                                                                          |
@@ -81,15 +81,15 @@ kubectl --namespace work create secret generic work-secrets \
 image:
   tag: 1.0.0 # the release to run: pin it, so an upgrade is a decision
 
-externalUrl: https://work.example.com
+externalUrl: https://saman.example.com
 
 secrets:
-  existingSecret: work-secrets
+  existingSecret: saman-secrets
 
 ingress:
   enabled: true
   className: nginx
-  host: work.example.com
+  host: saman.example.com
   annotations:
     cert-manager.io/cluster-issuer: letsencrypt
     nginx.ingress.kubernetes.io/proxy-body-size: 25m # at least the largest upload
@@ -100,11 +100,11 @@ config:
   storage:
     type: s3
     s3:
-      bucket: work-files
+      bucket: saman-files
       region: eu-central-1
   smtp:
     host: smtp.example.com
-    from: work@example.com
+    from: saman@example.com
 
 backend:
   replicaCount: 3
@@ -113,29 +113,29 @@ frontend:
 
 serviceAccount:
   annotations:
-    eks.amazonaws.com/role-arn: arn:aws:iam::<account>:role/work # S3 access without keys
+    eks.amazonaws.com/role-arn: arn:aws:iam::<account>:role/saman # S3 access without keys
 ```
 
 **3. Install.**
 
 ```sh
-helm install work ./packages/deploy/helm/work --namespace work -f my-values.yaml
-kubectl --namespace work rollout status deployment/work-backend
-helm test work --namespace work
+helm install saman ./packages/deploy/helm/saman --namespace saman -f my-values.yaml
+kubectl --namespace saman rollout status deployment/saman-backend
+helm test saman --namespace saman
 ```
 
 The first person who signs up becomes the administrator. Register straight away, or set
 `config.registrationEnabled=false` and make an administrator from the command line:
 
 ```sh
-kubectl --namespace work exec deploy/work-backend -- /usr/local/bin/app make-admin you@example.com
+kubectl --namespace saman exec deploy/saman-backend -- /usr/local/bin/app make-admin you@example.com
 ```
 
 ::: details Try it out on a laptop (not highly available)
 For a quick look the chart can bring its own single PostgreSQL pod. Do not use this for anything you care about.
 
 ```sh
-helm install work ./packages/deploy/helm/work --namespace work --create-namespace \
+helm install saman ./packages/deploy/helm/saman --namespace saman --create-namespace \
   --set image.tag=1.0.0 \
   --set externalUrl=http://localhost:3000 \
   --set postgresql.enabled=true \
@@ -144,7 +144,7 @@ helm install work ./packages/deploy/helm/work --namespace work --create-namespac
   --set backend.replicaCount=1 --set frontend.replicaCount=1 \
   --set config.rateLimitBackend=memory
 
-kubectl --namespace work port-forward service/work-frontend 3000:3000
+kubectl --namespace saman port-forward service/saman-frontend 3000:3000
 ```
 
 :::
@@ -190,11 +190,11 @@ What the chart does for you, and what you must provide.
 - Use a **read-write service name** that follows the primary, not a pod address.
 - **Back it up as well** (see [Backups](#backups)). Replication is not a backup.
 
-`postgresql.enabled` exists to try work out. It is one pod with one volume: no failover, no backup.
+`postgresql.enabled` exists to try saman out. It is one pod with one volume: no failover, no backup.
 
 #### Files
 
-work stores attachments, images and wiki files in object storage or on a disk.
+saman stores attachments, images and wiki files in object storage or on a disk.
 
 - **Several backend pods: use S3 or Azure** (`config.storage.type`). The bucket must be private and exist already;
   files are only served through the API, after a permission check. Give the pods access with an IAM role or
@@ -221,17 +221,17 @@ The chart has the settings that most instances need under `config`; anything els
 ```yaml
 backend:
   extraEnv:
-    - name: WORK_SSO_GOOGLE_CLIENT_ID
+    - name: SAMAN_SSO_GOOGLE_CLIENT_ID
       value: <client id>
-    - name: WORK_SSO_GOOGLE_CLIENT_SECRET
+    - name: SAMAN_SSO_GOOGLE_CLIENT_SECRET
       valueFrom:
-        secretKeyRef: { name: work-sso, key: google-secret }
+        secretKeyRef: { name: saman-sso, key: google-secret }
 ```
 
 | Value                                           | Default    | Meaning                                                                                |
 | ----------------------------------------------- | ---------- | -------------------------------------------------------------------------------------- |
 | `image.tag`                                     | (required) | The release to run, for both parts. `image.backend.digest` pins one exact build.       |
-| `externalUrl`                                   | (required) | Where people open work.                                                                |
+| `externalUrl`                                   | (required) | Where people open saman.                                                               |
 | `backend.replicaCount`, `frontend.replicaCount` | `2`        | Replicas. With `autoscaling.enabled` they are scaled on CPU instead.                   |
 | `config.rateLimitBackend`                       | `postgres` | `memory` only with a single backend replica.                                           |
 | `config.trustedProxyHops`                       | `2`        | Proxies in front of the backend.                                                       |
@@ -242,20 +242,20 @@ backend:
 | `networkPolicy.enabled`                         | `false`    | Only the frontend may call the backend. Needs a CNI that enforces policies.            |
 | `persistence.backups.enabled`                   | `false`    | A volume for backups on the server's disk. Better: a backup target in S3 or Azure.     |
 
-All values are documented in `packages/deploy/helm/work/values.yaml`, and the chart checks them against a schema,
+All values are documented in `packages/deploy/helm/saman/values.yaml`, and the chart checks them against a schema,
 so a typo is an error and not a silent default.
 
 ## Running it
 
 ### Upgrade
 
-1. Read the [release notes](https://github.com/EversIT/work/releases) of every version you skip.
+1. Read the [release notes](https://github.com/usesaman/backend/releases) of every version you skip.
 2. **Back up** the database ([Backups](#backups)). Migrations only move forward; going back means restoring.
 3. Change `image.tag` and apply, for both parts together:
 
    ```sh
-   helm upgrade work ./packages/deploy/helm/work --namespace work -f my-values.yaml
-   kubectl --namespace work rollout status deployment/work-backend
+   helm upgrade saman ./packages/deploy/helm/saman --namespace saman -f my-values.yaml
+   kubectl --namespace saman rollout status deployment/saman-backend
    ```
 
 The first new backend pod runs the migrations while the old pods keep serving. A migration that the previous version
@@ -271,13 +271,13 @@ There are **three** things to keep, and a backup of only one is not enough:
 
 1. **The database.** Use your database's own backup with point-in-time recovery (the operator or the managed
    service). This is the backup that matters most.
-2. **work's backups** (Administration → Backups): a daily archive of the data, written to a target you set up. **Use an
+2. **saman's backups** (Administration → Backups): a daily archive of the data, written to a target you set up. **Use an
    S3 or Azure target**: a backup on the disk of a pod is lost with it. Archives are encrypted when `backup-key` is set.
 3. **The files** in your bucket (versioning, replication) and **the keys**: `jwt-secret`, `encryption-key` and
    `backup-key`. Without `encryption-key` what it encrypted cannot be read after a restore.
 
 **Test a restore** on another cluster before you need it. Restoring from the command line works inside a backend pod
-(`kubectl exec deploy/work-backend -- /usr/local/bin/app restore <file> --yes`) with a file that is inside the pod;
+(`kubectl exec deploy/saman-backend -- /usr/local/bin/app restore <file> --yes`) with a file that is inside the pod;
 restoring from a target in Administration → Backups needs no file transfer.
 
 ### Scale
@@ -294,12 +294,12 @@ at the CPU and memory of the pods under real use; the values in the chart are a 
 - **Administration → Overview** shows the versions of both parts and the system state.
 - Point your monitoring at `GET /api/v1/health` (alive) and `GET /api/v1/ready` (can reach the database). Neither
   tells anything about the instance, and neither needs a sign-in.
-- The audit log (Administration) records what administrators do and what work does on its own, such as mailing
+- The audit log (Administration) records what administrators do and what saman does on its own, such as mailing
   the administrators about a secret that runs out.
 
 ### Uninstall
 
-`helm uninstall work` removes the pods and Services. The volume claims for files and backups are **kept**
+`helm uninstall saman` removes the pods and Services. The volume claims for files and backups are **kept**
 (`helm.sh/resource-policy: keep`), as is the database.
 
 ## Troubleshooting
@@ -307,7 +307,7 @@ at the CPU and memory of the pods under real use; the values in the chart are a 
 | Symptom                                          | Look at                                                                                                                                      |
 | ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `helm install` stops with a message              | It says what to set: the chart refuses what cannot work (no tag, no `externalUrl`, `memory` with replicas, a one-node volume with replicas). |
-| The backend is never ready                       | `kubectl logs deploy/work-backend`. `/api/v1/ready` is 503 while the database cannot be reached.                                             |
+| The backend is never ready                       | `kubectl logs deploy/saman-backend`. `/api/v1/ready` is 503 while the database cannot be reached.                                            |
 | Backend: `migrations failed`                     | The database user must be allowed to create tables and the `citext` extension (on a managed database, allow that extension).                 |
 | Sign-in loops or lock-outs hit everybody at once | `config.trustedProxyHops` is too low: the backend sees one address for everyone.                                                             |
 | SSO sends people to the wrong address            | `externalUrl` must be the address people use, with `https://`.                                                                               |

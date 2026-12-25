@@ -6,7 +6,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 
 const form = reactive({
-  url: 'https://work.example.com',
+  url: 'https://saman.example.com',
   version: 'latest',
   encryption: true,
   backupKey: true,
@@ -16,7 +16,7 @@ const form = reactive({
   smtpPort: '587',
   smtpUser: '',
   smtpPass: '',
-  smtpFrom: 'work <noreply@example.com>',
+  smtpFrom: 'saman <noreply@example.com>',
   smtpTls: 'starttls',
 });
 
@@ -40,7 +40,7 @@ onMounted(async () => {
   // The newest release, so the tags are pinned from the start (see "Images and versions").
   try {
     const r = await fetch(
-      'https://api.github.com/repos/EversIT/work/releases/latest',
+      'https://api.github.com/repos/usesaman/backend/releases/latest',
       { headers: { Accept: 'application/vnd.github+json' } },
     );
     if (r.ok) {
@@ -56,7 +56,7 @@ onMounted(async () => {
 const url = computed(() => form.url.trim().replace(/\/+$/, ''));
 const urlProblem = computed(() => {
   if (!/^https?:\/\/[^/\s]+$/.test(url.value))
-    return 'Give the full address with https:// and no path, e.g. https://work.example.com';
+    return 'Give the full address with https:// and no path, e.g. https://saman.example.com';
   if (
     url.value.startsWith('http://') &&
     !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(url.value)
@@ -69,53 +69,53 @@ const env = computed(() => {
   if (!ready.value) return '';
   const v = form.version.trim() || 'latest';
   const lines = [
-    '# work: generated on the docs site. Keep this file private (chmod 600 .env).',
+    '# saman: generated on the docs site. Keep this file private (chmod 600 .env).',
     '',
-    `WORK_BACKEND_IMAGE=eversit/work-backend:${v}`,
-    `WORK_FRONTEND_IMAGE=eversit/work-frontend:${v}`,
+    `SAMAN_BACKEND_IMAGE=ghcr.io/usesaman/backend:${v}`,
+    `SAMAN_FRONTEND_IMAGE=ghcr.io/usesaman/frontend:${v}`,
     '',
-    'POSTGRES_USER=work',
-    'POSTGRES_DB=work',
+    'POSTGRES_USER=saman',
+    'POSTGRES_DB=saman',
     `POSTGRES_PASSWORD=${secrets.db}`,
     '',
-    `WORK_JWT_SECRET=${secrets.jwt}`,
-    `WORK_FRONTEND_URL=${url.value}`,
+    `SAMAN_JWT_SECRET=${secrets.jwt}`,
+    `SAMAN_FRONTEND_URL=${url.value}`,
   ];
   if (url.value.startsWith('http://') && !urlProblem.value) {
     lines.push(
       '',
       '# Trial without a reverse proxy: reachable from other machines.',
     );
-    lines.push('WORK_PUBLISH_ADDR=0.0.0.0');
+    lines.push('SAMAN_PUBLISH_ADDR=0.0.0.0');
   }
   if (form.closedRegistration)
     lines.push(
       '',
       '# Only invited people get an account.',
-      'WORK_REGISTRATION_ENABLED=false',
+      'SAMAN_REGISTRATION_ENABLED=false',
     );
   if (form.encryption)
     lines.push(
       '',
       '# Two-factor sign-in, Slack, encrypted files. Do not lose or change it.',
-      `WORK_ENCRYPTION_KEY=${secrets.enc}`,
+      `SAMAN_ENCRYPTION_KEY=${secrets.enc}`,
     );
   if (form.backupKey)
     lines.push(
       '',
       '# Encrypts backups. Keep a copy apart from the backups, or they cannot be restored.',
-      `WORK_BACKUP_KEY=${secrets.backup}`,
+      `SAMAN_BACKUP_KEY=${secrets.backup}`,
     );
   if (form.smtp)
     lines.push(
       '',
-      `WORK_SMTP_HOST=${form.smtpHost.trim()}`,
-      `WORK_SMTP_PORT=${form.smtpPort.trim()}`,
-      `WORK_SMTP_USER=${form.smtpUser.trim()}`,
+      `SAMAN_SMTP_HOST=${form.smtpHost.trim()}`,
+      `SAMAN_SMTP_PORT=${form.smtpPort.trim()}`,
+      `SAMAN_SMTP_USER=${form.smtpUser.trim()}`,
       // Single quotes: Compose reads `$` and `#` in them literally.
-      `WORK_SMTP_PASS=${form.smtpPass.includes("'") ? form.smtpPass : `'${form.smtpPass}'`}`,
-      `WORK_SMTP_FROM=${form.smtpFrom.trim()}`,
-      `WORK_SMTP_TLS=${form.smtpTls}`,
+      `SAMAN_SMTP_PASS=${form.smtpPass.includes("'") ? form.smtpPass : `'${form.smtpPass}'`}`,
+      `SAMAN_SMTP_FROM=${form.smtpFrom.trim()}`,
+      `SAMAN_SMTP_TLS=${form.smtpTls}`,
     );
   return lines.join('\n') + '\n';
 });
@@ -241,7 +241,7 @@ function download() {
       anywhere.
       <b>Copy as command</b> gives one command that writes the file and makes it
       private: paste it into the terminal on your server, in the
-      <code>work</code> folder.
+      <code>saman</code> folder.
     </p>
   </div>
 </template>

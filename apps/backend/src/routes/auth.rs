@@ -58,7 +58,7 @@ pub struct TokenPair {
     expires_in: i64,
 }
 
-const REFRESH_COOKIE: &str = "work_refresh";
+const REFRESH_COOKIE: &str = "saman_refresh";
 
 fn refresh_cookie(state: &AppState, value: &str, max_age: i64) -> HeaderValue {
     let secure = if state.config.frontend_url.starts_with("https://") {
@@ -214,7 +214,7 @@ pub(crate) async fn create_account(
 ) -> ApiResult<Uuid> {
     let user_id = Uuid::new_v4();
     let project_id = Uuid::new_v4();
-    // The first account of an instance administers it; `work-backend make-admin <e-mail>` adds more.
+    // The first account of an instance administers it; `saman-backend make-admin <e-mail>` adds more.
     crate::security::authz::lock_instance_admins(&mut *tx).await?;
     sqlx::query(
         "INSERT INTO users (id, email, password_hash, first_name, last_name, is_instance_admin)
@@ -332,7 +332,7 @@ async fn register_pending(state: &AppState, email: &str, first: &str, last: &str
             mailer::escape_html(first),
             mailer::escape_html(&format!("{}/forgot-password", state.config.frontend_url)),
         );
-        mailer::send(state, email.to_owned(), "Your work account".into(), html);
+        mailer::send(state, email.to_owned(), "Your saman account".into(), html);
         return Ok(());
     }
     let token = random_token();
@@ -359,7 +359,7 @@ async fn register_pending(state: &AppState, email: &str, first: &str, last: &str
     tx.commit().await?;
     let link = format!("{}/verify-email?token={}", state.config.frontend_url, token);
     let html = format!(
-        "<p>Hello {},</p><p>Confirm your e-mail address and choose your password to finish creating your work account (the link works for {} hours):</p><p><a href=\"{}\">Confirm and choose a password</a></p><p>If you did not sign up, you can ignore this e-mail; no account is created.</p>",
+        "<p>Hello {},</p><p>Confirm your e-mail address and choose your password to finish creating your saman account (the link works for {} hours):</p><p><a href=\"{}\">Confirm and choose a password</a></p><p>If you did not sign up, you can ignore this e-mail; no account is created.</p>",
         mailer::escape_html(first),
         VERIFY_TTL_HOURS,
         mailer::escape_html(&link)
@@ -367,7 +367,7 @@ async fn register_pending(state: &AppState, email: &str, first: &str, last: &str
     mailer::send(
         state,
         email.to_owned(),
-        "Confirm your work account".into(),
+        "Confirm your saman account".into(),
         html,
     );
     Ok(())
@@ -538,11 +538,11 @@ fn notify_locked(state: &AppState, user_id: Uuid) {
                 .flatten();
         if let Some((email, first)) = row {
             let html = format!(
-                "<p>Hello {},</p><p>There were several failed sign-in attempts for your work account, so it is locked for a while. If that was not you, consider <a href=\"{}\">changing your password</a> and turning on two-factor authentication.</p>",
+                "<p>Hello {},</p><p>There were several failed sign-in attempts for your saman account, so it is locked for a while. If that was not you, consider <a href=\"{}\">changing your password</a> and turning on two-factor authentication.</p>",
                 mailer::escape_html(&first),
                 mailer::escape_html(&format!("{}/forgot-password", state.config.frontend_url)),
             );
-            mailer::send(&state, email, "Your work account was locked".into(), html);
+            mailer::send(&state, email, "Your saman account was locked".into(), html);
         }
     });
 }
@@ -814,7 +814,7 @@ struct Me {
     /// How this request was authenticated: `session` or `api_token`.
     #[sqlx(skip)]
     auth_method: String,
-    /// May start organisations and workspaces (see `WORK_WORKSPACE_CREATION`).
+    /// May start organisations and workspaces (see `SAMAN_WORKSPACE_CREATION`).
     #[sqlx(skip)]
     can_create_workspaces: bool,
 }
@@ -847,7 +847,7 @@ mod tests {
         let mut h = HeaderMap::new();
         h.insert(
             COOKIE,
-            HeaderValue::from_static("a=1; work_refresh=abc_DEF-1; b=2"),
+            HeaderValue::from_static("a=1; saman_refresh=abc_DEF-1; b=2"),
         );
         assert_eq!(read_refresh_cookie(&h).as_deref(), Some("abc_DEF-1"));
         assert_eq!(read_refresh_cookie(&HeaderMap::new()), None);

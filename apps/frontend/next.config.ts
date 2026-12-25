@@ -42,7 +42,7 @@ async function headers() {
       value: 'max-age=63072000; includeSubDomains',
     },
   ];
-  // The pages of apps (see the bridge): the back end serves them with their own policy, and work's
+  // The pages of apps (see the bridge): the back end serves them with their own policy, and saman's
   // own pages frame them. Everything else must not be framed.
   const appPages = 'api/v1/apps/:installation/ui/:path*';
   return [

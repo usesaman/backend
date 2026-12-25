@@ -1,4 +1,4 @@
-//! What work tells the administrators about the apps on its own: mail, written once per event.
+//! What saman tells the administrators about the apps on its own: mail, written once per event.
 //!
 //! The texts carry only what an app's package says about itself (escaped) and dates; never a secret, a
 //! token or what a service answered.
@@ -114,12 +114,12 @@ pub async fn expiry(
             .unwrap_or_else(|_| ext_id.clone());
         let link = mailer::escape_html(&format!("{}/admin/apps", s.config.frontend_url));
         mails.push(Mail {
-            subject: subject(&format!("work: a secret of {name} runs out soon")),
+            subject: subject(&format!("saman: a secret of {name} runs out soon")),
             html: format!(
                 "<p>The app <strong>{}</strong> uses secrets that stop being valid:</p><ul>{}</ul>\
                  <p>When one has run out, the app can no longer use it. Enter a new value and a new time in the settings of the app before that.</p>\
                  <p><a href=\"{link}\">Open the apps</a></p>\
-                 <p>You get this e-mail because you administer this work instance. It is sent once for each time a secret is given.</p>",
+                 <p>You get this e-mail because you administer this saman instance. It is sent once for each time a secret is given.</p>",
                 mailer::escape_html(&name),
                 lines.concat()
             ),

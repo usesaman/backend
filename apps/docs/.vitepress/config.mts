@@ -28,7 +28,7 @@ const demoMissing = (root: string) => `(function () {
 
 /**
  * The pages are grouped by who reads them. A page is in one section and shows that section's sidebar, so a person
- * who uses work and a person who runs it each see a short list of what is theirs. The pages are flat files in
+ * who uses saman and a person who runs it each see a short list of what is theirs. The pages are flat files in
  * `src/`, so the sidebar of a section is given to each of its pages.
  */
 type Item = { text: string; link: string };
@@ -130,7 +130,7 @@ const runMatch = matcher(run);
 const buildMatch = matcher(build);
 
 export default defineConfig({
-  title: 'work',
+  title: 'saman',
   description:
     'Self-hosted work management: projects, boards, sprints, automations and a documented API.',
   lang: 'en-US',
@@ -174,13 +174,19 @@ export default defineConfig({
       { text: 'Run', link: '/install', activeMatch: runMatch },
       { text: 'Build', link: '/build-apps', activeMatch: buildMatch },
       ...(demo ? [{ text: 'Live demo', link: demo, target: '_blank' }] : []),
-      { text: 'Changelog', link: 'https://github.com/EversIT/work/releases' },
+      {
+        text: 'Changelog',
+        link: 'https://github.com/usesaman/backend/releases',
+      },
     ],
     sidebar,
     outline: { level: [2, 3], label: 'On this page' },
-    socialLinks: [{ icon: 'github', link: 'https://github.com/EversIT/work' }],
+    socialLinks: [
+      { icon: 'github', link: 'https://github.com/usesaman/backend' },
+    ],
     editLink: {
-      pattern: 'https://github.com/EversIT/work/edit/main/apps/docs/src/:path',
+      pattern:
+        'https://github.com/usesaman/backend/edit/main/apps/docs/src/:path',
       text: 'Edit this page on GitHub',
     },
     search: { provider: 'local' },

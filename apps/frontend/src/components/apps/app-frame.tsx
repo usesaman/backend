@@ -32,7 +32,7 @@ type State = 'loading' | 'ready' | 'silent' | 'ended';
  * (docs/bridge.md in the SDK). The frame gets no token and no network; it asks, and
  * `createBridgeHost` decides.
  *
- * `src` is the page's address on work's own origin (the shell's CSP allows `frame-src 'self'`).
+ * `src` is the page's address on saman's own origin (the shell's CSP allows `frame-src 'self'`).
  * `scopes` are the ones an administrator approved at install, never anything the page says.
  */
 export function AppFrame({
@@ -119,8 +119,10 @@ export function AppFrame({
     const onMessage = (event: MessageEvent) => {
       const win = frame.current?.contentWindow;
       if (!win || event.source !== win) return;
-      const m = event.data as { work?: unknown } | null;
-      if (!m || typeof m !== 'object' || m.work !== 'load') return;
+      // `work` is what apps built before the rename say and listen for.
+      const m = event.data as { saman?: unknown; work?: unknown } | null;
+      if (!m || typeof m !== 'object') return;
+      if (m.saman !== 'load' && m.work !== 'load') return;
       const channel = new MessageChannel();
       // A MessagePort has what the host uses; its event type is wider than the host needs.
       host.connect(channel.port1 as unknown as PortLike);
@@ -132,7 +134,12 @@ export function AppFrame({
       );
       // The page cannot name its origin, so "*" is the only way to reach it; the message holds nothing.
       win.postMessage(
-        { work: 'hello', protocol: PROTOCOL, capabilities: host.capabilities },
+        {
+          saman: 'hello',
+          work: 'hello',
+          protocol: PROTOCOL,
+          capabilities: host.capabilities,
+        },
         '*',
         [channel.port2],
       );

@@ -1,7 +1,7 @@
 //! The pictures of an app (an icon, screenshots) that an administrator looks at before deciding to
 //! install it. They come from a repository or from a package: neither is trusted to say what a file is.
 //! A file is served only if its first bytes say it is a PNG, a JPEG or a WebP image (never SVG, which
-//! can carry script), under a type work picked, so a file that is something else is not served at all.
+//! can carry script), under a type saman picked, so a file that is something else is not served at all.
 
 use std::sync::Mutex;
 

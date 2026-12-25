@@ -52,7 +52,7 @@ export function bridgeError(e: unknown): BridgeHostError {
         return new BridgeHostError('rate_limited', 'Too many requests');
     }
   }
-  return new BridgeHostError('unavailable', 'work did not answer');
+  return new BridgeHostError('unavailable', 'saman did not answer');
 }
 
 const run = async <T>(f: () => Promise<T>): Promise<T> => {
@@ -122,8 +122,8 @@ export type ApiCall = (
 ) => Promise<{ data: unknown }>;
 
 /**
- * `api.request` of the bridge: the call goes through work's own route, which checks the path, the
- * app's scopes and the person's rights. A refusal by work's API arrives as `{status, body}`.
+ * `api.request` of the bridge: the call goes through saman's own route, which checks the path, the
+ * app's scopes and the person's rights. A refusal by saman's API arrives as `{status, body}`.
  */
 export function apiRequestHandler(id: string, call: ApiCall): Handlers {
   return {
@@ -143,7 +143,7 @@ export function apiRequestHandler(id: string, call: ApiCall): Handlers {
 }
 
 /**
- * `app.call` of the bridge: work asks the app's own server, signed, on behalf of the person. What
+ * `app.call` of the bridge: saman asks the app's own server, signed, on behalf of the person. What
  * the server answers, error statuses included, comes back as `{status, body}`.
  */
 export function appCallHandler(id: string, call: ApiCall): Handlers {

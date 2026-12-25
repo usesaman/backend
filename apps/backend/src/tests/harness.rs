@@ -75,7 +75,7 @@ impl Client {
                 port,
                 user: None,
                 pass: None,
-                from: "work <noreply@work.test>".into(),
+                from: "saman <noreply@saman.test>".into(),
                 tls: "none".into(),
             });
         }

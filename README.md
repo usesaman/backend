@@ -1,17 +1,17 @@
 <div align="center">
 
-<img src="apps/docs/src/public/logo.svg" alt="work" width="72" height="72">
+<img src="apps/docs/src/public/logo.svg" alt="saman" width="72" height="72">
 
-# work
+# saman
 
 **Boards, service desks, operations, assets and a wiki you host yourself**:
 one sign-in, one set of people, your data on your server.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/EversIT/work/ci.yml?branch=main&label=CI)](https://github.com/EversIT/work/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/EversIT/work?label=release)](https://github.com/EversIT/work/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/usesaman/backend/ci.yml?branch=main&label=CI)](https://github.com/usesaman/backend/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/usesaman/backend?label=release)](https://github.com/usesaman/backend/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[**Install**](apps/docs/src/install.md) · [**Docs**](https://eversit.github.io/work/) · [**Demo**](https://eversit.github.io/work/demo/) · [**Configuration**](apps/docs/src/CONFIGURATION.md)
+[**Install**](apps/docs/src/install.md) · [**Docs**](https://usesaman.github.io/docs/) · [**Demo**](https://usesaman.github.io/docs/demo/) · [**Configuration**](apps/docs/src/CONFIGURATION.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="apps/docs/src/public/screenshots/board-dark.png">
@@ -54,10 +54,10 @@ Claude Code, **passkeys, authenticator codes and SSO** (Google, GitHub, Microsof
 ## Try it
 
 The demo is the real frontend with made-up data in the browser; nothing is stored. Try it online at
-**[eversit.github.io/work/demo](https://eversit.github.io/work/demo/)** ([Deutsch](https://eversit.github.io/work/demo/de/)), or run it yourself:
+**[usesaman.github.io/docs/demo](https://usesaman.github.io/docs/demo/)** ([Deutsch](https://usesaman.github.io/docs/demo/de/)), or run it yourself:
 
 ```sh
-docker run --rm -p 3000:3000 -e DEMO_MODE=true eversit/work-frontend
+docker run --rm -p 3000:3000 -e DEMO_MODE=true ghcr.io/usesaman/frontend
 ```
 
 ## Install
@@ -65,17 +65,17 @@ docker run --rm -p 3000:3000 -e DEMO_MODE=true eversit/work-frontend
 A Linux host with Docker (Compose plugin) and 2 GB of RAM:
 
 ```sh
-mkdir work && cd work
-curl -fsSLO https://raw.githubusercontent.com/EversIT/work/main/packages/deploy/docker-compose.yml
-curl -fsSL  https://raw.githubusercontent.com/EversIT/work/main/packages/deploy/.env.example -o .env
-# fill in .env: image versions, POSTGRES_PASSWORD (openssl rand -hex 24), WORK_JWT_SECRET (openssl rand -base64 48)
+mkdir saman && cd saman
+curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/packages/deploy/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/usesaman/backend/main/packages/deploy/.env.example -o .env
+# fill in .env: image versions, POSTGRES_PASSWORD (openssl rand -hex 24), SAMAN_JWT_SECRET (openssl rand -base64 48)
 docker compose up -d
 ```
 
 Open <http://127.0.0.1:3000> and register: **the first account is the instance administrator.** By default only
 administrators create workspaces; change that under **Administration → Permissions** or with
-`WORK_WORKSPACE_CREATION`. For anything beyond a trial put HTTPS in front and set `WORK_FRONTEND_URL`. Run backend
-and frontend at the same version. Details: [installation guide](apps/docs/src/install.md). No Docker? work also installs natively on Linux, NixOS, macOS and Windows Server:
+`SAMAN_WORKSPACE_CREATION`. For anything beyond a trial put HTTPS in front and set `SAMAN_FRONTEND_URL`. Run backend
+and frontend at the same version. Details: [installation guide](apps/docs/src/install.md). No Docker? saman also installs natively on Linux, NixOS, macOS and Windows Server:
 [install without Docker](apps/docs/src/install-native.md).
 
 ## Develop

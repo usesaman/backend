@@ -2,11 +2,11 @@
 //! Objects are always named by a server-generated UUID, never by anything the client sent, and the
 //! bucket or container is private: files are only ever served through the authenticated API.
 //!
-//! With `WORK_ENCRYPTION_KEY` set, every file is stored encrypted (AES-256-GCM, a key derived from
+//! With `SAMAN_ENCRYPTION_KEY` set, every file is stored encrypted (AES-256-GCM, a key derived from
 //! that one for files only). The disk, bucket or container then only ever holds ciphertext:
 //! `WORKENC1`, the key's id (8 bytes), a random nonce (12 bytes), then the sealed bytes, bound to
 //! the object's name so files cannot be swapped. Files stored before (or without the key) stay
-//! readable as they are; `work-backend encrypt-files` encrypts them in place.
+//! readable as they are; `saman-backend encrypt-files` encrypts them in place.
 
 use std::sync::Arc;
 
@@ -38,7 +38,7 @@ struct FileKey {
 }
 
 impl FileKey {
-    /// Derived from `WORK_ENCRYPTION_KEY`, for files only: the other uses of that key never share it.
+    /// Derived from `SAMAN_ENCRYPTION_KEY`, for files only: the other uses of that key never share it.
     fn derive(master: &[u8; 32]) -> Self {
         use sha2::{Digest, Sha256};
         let key: [u8; 32] = Sha256::new()
@@ -87,7 +87,7 @@ impl FileKey {
             return Err("encrypted file is cut short".into());
         }
         if stored[8..16] != self.id {
-            return Err("file was encrypted with another WORK_ENCRYPTION_KEY".into());
+            return Err("file was encrypted with another SAMAN_ENCRYPTION_KEY".into());
         }
         let nonce: [u8; 12] = stored[16..HEADER].try_into().expect("12 bytes");
         self.cipher
@@ -175,7 +175,7 @@ impl Storage {
         }
     }
 
-    /// Files are encrypted at rest (`WORK_ENCRYPTION_KEY` is set).
+    /// Files are encrypted at rest (`SAMAN_ENCRYPTION_KEY` is set).
     pub fn encrypted(&self) -> bool {
         self.key.is_some()
     }
@@ -241,7 +241,7 @@ impl Storage {
                 .map_err(|why| unreadable(key, why)),
             None => Err(unreadable(
                 key,
-                "file is encrypted but WORK_ENCRYPTION_KEY is not set".into(),
+                "file is encrypted but SAMAN_ENCRYPTION_KEY is not set".into(),
             )),
         }
     }
@@ -249,7 +249,7 @@ impl Storage {
     /// Encrypts every file still stored unencrypted, in place. Returns (encrypted, already were).
     pub async fn encrypt_all(&self) -> Result<(usize, usize), String> {
         let Some(k) = &self.key else {
-            return Err("WORK_ENCRYPTION_KEY is not set".into());
+            return Err("SAMAN_ENCRYPTION_KEY is not set".into());
         };
         let mut names = Vec::new();
         let mut list = self.store.list(None);

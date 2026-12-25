@@ -159,7 +159,7 @@ pub async fn deliver(d: Delivery<'_>) -> Result<Answer, WebhookError> {
     let mut builder = reqwest::Client::builder()
         .redirect(reqwest::redirect::Policy::none())
         .timeout(Duration::from_secs(10))
-        .user_agent("work-webhook/1");
+        .user_agent("saman-webhook/1");
     if let Some(url::Host::Domain(host)) = url.host() {
         builder = builder.resolve(host, addr); // pin the connection to the address we checked
     }

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Installs work without Docker on Linux (Debian, Ubuntu, Fedora/RHEL family) and macOS.
+# Installs saman without Docker on Linux (Debian, Ubuntu, Fedora/RHEL family) and macOS.
 # NixOS has its own module: see nixos/module.nix. Windows Server: install.ps1.
 #
-#   sudo bash install.sh --url https://work.example.com [--domain work.example.com] [--version 0.4.1]
-#   sudo bash install.sh --url ... --bundle ./work-0.4.1-linux-x64.tar.gz     # from a file, no download
+#   sudo bash install.sh --url https://saman.example.com [--domain saman.example.com] [--version 0.4.1]
+#   sudo bash install.sh --url ... --bundle ./saman-0.4.1-linux-x64.tar.gz     # from a file, no download
 #   sudo bash install.sh uninstall [--purge]
 #
 # Running it again upgrades: the configuration, the database and the uploads stay as they are.
 # On macOS run it as your normal user (Homebrew refuses root); it asks for sudo where it needs it.
 set -euo pipefail
 
-REPO="${WORK_REPO:-EversIT/work}"
+REPO="${SAMAN_REPO:-usesaman/backend}"
 NODE_MAJOR=24
 ACTION=install URL="" DOMAIN="" VERSION="" BUNDLE="" PURGE=0
 
@@ -46,36 +46,36 @@ esac
 if [ "$OS" = linux ]; then
   [ "$(id -u)" -eq 0 ] || die "run as root (sudo bash install.sh ...)"
   SUDO=""
-  PREFIX=/opt/work CONF=/etc/work DATA=/var/lib/work LOGS=/var/log/work
-  RUN_USER=work
+  PREFIX=/opt/saman CONF=/etc/saman DATA=/var/lib/saman LOGS=/var/log/saman
+  RUN_USER=saman
 else
   [ "$(id -u)" -ne 0 ] || die "on macOS run as your normal user, not root: Homebrew refuses root"
   SUDO=sudo
-  PREFIX=/usr/local/work CONF=/usr/local/etc/work DATA=/usr/local/var/work LOGS=/usr/local/var/log/work
+  PREFIX=/usr/local/saman CONF=/usr/local/etc/saman DATA=/usr/local/var/saman LOGS=/usr/local/var/log/saman
   RUN_USER=$(id -un)
 fi
-ENV_FILE="$CONF/work.env"
+ENV_FILE="$CONF/saman.env"
 
 # ---------------------------------------------------------------- uninstall
 if [ "$ACTION" = uninstall ]; then
   say "Stopping and removing the services"
   if [ "$OS" = linux ]; then
-    for s in work-frontend work-backend; do
+    for s in saman-frontend saman-backend; do
       systemctl disable --now "$s" 2>/dev/null || true
       rm -f "/etc/systemd/system/$s.service"
     done
     systemctl daemon-reload
   else
-    for s in work-frontend work-backend work-postgres; do
-      $SUDO launchctl bootout "system/com.eversit.$s" 2>/dev/null || true
-      $SUDO rm -f "/Library/LaunchDaemons/com.eversit.$s.plist"
+    for s in saman-frontend saman-backend saman-postgres; do
+      $SUDO launchctl bootout "system/com.usesaman.$s" 2>/dev/null || true
+      $SUDO rm -f "/Library/LaunchDaemons/com.usesaman.$s.plist"
     done
   fi
   $SUDO rm -rf "${PREFIX:?}"
   if [ "$PURGE" -eq 1 ]; then
     say "Deleting configuration, uploads and the database (--purge)"
     if [ "$OS" = linux ] && have psql; then
-      (cd /tmp && su postgres -c "psql -qc 'DROP DATABASE IF EXISTS work' -c 'DROP ROLE IF EXISTS work'") || true
+      (cd /tmp && su postgres -c "psql -qc 'DROP DATABASE IF EXISTS saman' -c 'DROP ROLE IF EXISTS saman'") || true
     fi
     $SUDO rm -rf "${CONF:?}" "${DATA:?}" "${LOGS:?}"
   else
@@ -84,7 +84,7 @@ if [ "$ACTION" = uninstall ]; then
   exit 0
 fi
 
-[ -n "$URL" ] || die "--url is required: the address people type in the browser, e.g. https://work.example.com"
+[ -n "$URL" ] || die "--url is required: the address people type in the browser, e.g. https://saman.example.com"
 case "$URL" in http://* | https://*) ;; *) die "--url must start with http:// or https://" ;; esac
 URL=${URL%/}
 have curl || die "curl is required"
@@ -106,7 +106,7 @@ if [ "$OS" = linux ]; then
     dnf install -y -q postgresql-server postgresql-contrib ca-certificates
     [ -d /var/lib/pgsql/data/base ] || postgresql-setup --initdb
   else
-    die "neither apt-get nor dnf found: install PostgreSQL 15+ yourself, create the database and set WORK_DATABASE_URL (see the docs)"
+    die "neither apt-get nor dnf found: install PostgreSQL 15+ yourself, create the database and set SAMAN_DATABASE_URL (see the docs)"
   fi
   systemctl enable --now postgresql >/dev/null 2>&1 || true
 else
@@ -144,8 +144,8 @@ if [ -z "$BUNDLE" ]; then
     VERSION=$(curl -fsSL "https://api.github.com/repos/$REPO/releases/latest" | sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p' | head -1)
     [ -n "$VERSION" ] || die "could not find the newest release; pass --version"
   fi
-  name="work-$VERSION-$OS-$CPU.tar.gz"
-  say "Downloading work $VERSION ($OS/$CPU)"
+  name="saman-$VERSION-$OS-$CPU.tar.gz"
+  say "Downloading saman $VERSION ($OS/$CPU)"
   curl -fsSL "https://github.com/$REPO/releases/download/v$VERSION/$name" -o "$tmp/$name" || die "no bundle $name in release v$VERSION"
   curl -fsSL "https://github.com/$REPO/releases/download/v$VERSION/$name.sha256" -o "$tmp/$name.sha256"
   [ "$(sha256 "$tmp/$name")" = "$(cut -d' ' -f1 "$tmp/$name.sha256")" ] || die "bundle does not match its checksum"
@@ -158,21 +158,21 @@ VERSION=$(tr -d '\n' <"$tmp/unpack/VERSION")
 
 # ---------------------------------------------------------------- user, folders
 if [ "$OS" = linux ]; then
-  id work >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin work
+  id saman >/dev/null 2>&1 || useradd --system --home-dir "$DATA" --shell /usr/sbin/nologin saman
 fi
 $SUDO mkdir -p "$CONF" "$DATA/uploads" "$DATA/backups" "$LOGS"
 
 say "Stopping the services for the update"
 if [ "$OS" = linux ]; then
-  systemctl stop work-frontend work-backend 2>/dev/null || true
+  systemctl stop saman-frontend saman-backend 2>/dev/null || true
 else
-  for s in work-frontend work-backend; do $SUDO launchctl bootout "system/com.eversit.$s" 2>/dev/null || true; done
+  for s in saman-frontend saman-backend; do $SUDO launchctl bootout "system/com.usesaman.$s" 2>/dev/null || true; done
 fi
 
-say "Installing work $VERSION into $PREFIX"
+say "Installing saman $VERSION into $PREFIX"
 $SUDO rm -rf "${PREFIX:?}/bin" "${PREFIX:?}/frontend"
 $SUDO mkdir -p "$PREFIX/bin"
-$SUDO cp "$tmp/unpack/bin/work-backend" "$PREFIX/bin/work-backend"
+$SUDO cp "$tmp/unpack/bin/saman-backend" "$PREFIX/bin/saman-backend"
 $SUDO cp -R "$tmp/unpack/frontend" "$PREFIX/frontend"
 $SUDO cp "$tmp/unpack/env.example" "$CONF/env.example"
 $SUDO mkdir -p "$PREFIX/frontend/dist/apps/frontend/cache"
@@ -186,69 +186,69 @@ if [ ! -f "$ENV_FILE" ]; then
   JWT=$(openssl rand -base64 48 | tr -d '\n')
   ENC=$(openssl rand -base64 32 | tr -d '\n')
   if [ "$OS" = linux ]; then
-    (cd /tmp && su postgres -c "psql -v ON_ERROR_STOP=1 -qc \"CREATE ROLE work LOGIN PASSWORD '$DBPASS'\" -c 'CREATE DATABASE work OWNER work'")
+    (cd /tmp && su postgres -c "psql -v ON_ERROR_STOP=1 -qc \"CREATE ROLE saman LOGIN PASSWORD '$DBPASS'\" -c 'CREATE DATABASE saman OWNER saman'")
   else
     PGDATA="$DATA/pgdata"
     if [ ! -d "$PGDATA" ]; then
       "$PGBIN/initdb" -D "$PGDATA" -U postgres --auth-local=trust --auth-host=scram-sha-256 -E UTF8 >/dev/null
       echo "listen_addresses = '127.0.0.1'" >>"$PGDATA/postgresql.conf"
     fi
-    cat >"$tmp/work-postgres.plist" <<PLIST
+    cat >"$tmp/saman-postgres.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>Label</key><string>com.eversit.work-postgres</string>
+<key>Label</key><string>com.usesaman.saman-postgres</string>
 <key>UserName</key><string>$RUN_USER</string>
 <key>ProgramArguments</key><array><string>$PGBIN/postgres</string><string>-D</string><string>$PGDATA</string></array>
 <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
 <key>StandardErrorPath</key><string>$LOGS/postgres.log</string>
 </dict></plist>
 PLIST
-    $SUDO install -m 644 -o root -g wheel "$tmp/work-postgres.plist" /Library/LaunchDaemons/com.eversit.work-postgres.plist
-    $SUDO launchctl bootstrap system /Library/LaunchDaemons/com.eversit.work-postgres.plist
+    $SUDO install -m 644 -o root -g wheel "$tmp/saman-postgres.plist" /Library/LaunchDaemons/com.usesaman.saman-postgres.plist
+    $SUDO launchctl bootstrap system /Library/LaunchDaemons/com.usesaman.saman-postgres.plist
     for _ in $(seq 30); do "$PGBIN/pg_isready" -q -h 127.0.0.1 && break; sleep 1; done
-    "$PGBIN/psql" -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -qc "CREATE ROLE work LOGIN PASSWORD '$DBPASS'" -c 'CREATE DATABASE work OWNER work'
+    "$PGBIN/psql" -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -qc "CREATE ROLE saman LOGIN PASSWORD '$DBPASS'" -c 'CREATE DATABASE saman OWNER saman'
   fi
-  cat >"$tmp/work.env" <<ENV
+  cat >"$tmp/saman.env" <<ENV
 # Written by install.sh. Every setting of env.example (next to this file) works here as well.
-# After a change restart the services: systemctl restart work-backend work-frontend
-WORK_DATABASE_URL=postgres://work:$DBPASS@127.0.0.1:5432/work
-WORK_JWT_SECRET=$JWT
-WORK_ENCRYPTION_KEY=$ENC
-WORK_FRONTEND_URL=$URL
-WORK_BIND_ADDR=127.0.0.1:3001
-WORK_UPLOAD_DIR=$DATA/uploads
-WORK_BACKUP_DIR=$DATA/backups
-WORK_TRUSTED_PROXY_HOPS=1
+# After a change restart the services: systemctl restart saman-backend saman-frontend
+SAMAN_DATABASE_URL=postgres://saman:$DBPASS@127.0.0.1:5432/saman
+SAMAN_JWT_SECRET=$JWT
+SAMAN_ENCRYPTION_KEY=$ENC
+SAMAN_FRONTEND_URL=$URL
+SAMAN_BIND_ADDR=127.0.0.1:3001
+SAMAN_UPLOAD_DIR=$DATA/uploads
+SAMAN_BACKUP_DIR=$DATA/backups
+SAMAN_TRUSTED_PROXY_HOPS=1
 BACKEND_URL=http://127.0.0.1:3001
 PORT=3000
 HOSTNAME=127.0.0.1
 NODE_ENV=production
 NEXT_TELEMETRY_DISABLED=1
 ENV
-  $SUDO install -m 600 -o "$([ "$OS" = linux ] && echo root || echo "$RUN_USER")" "$tmp/work.env" "$ENV_FILE"
+  $SUDO install -m 600 -o "$([ "$OS" = linux ] && echo root || echo "$RUN_USER")" "$tmp/saman.env" "$ENV_FILE"
 else
   say "Keeping the existing $ENV_FILE"
 fi
 # The version shown in the app: kept apart from the user's file so an upgrade can change it.
-echo "WORK_VERSION=$VERSION" | $SUDO tee "$CONF/version.env" >/dev/null
+echo "SAMAN_VERSION=$VERSION" | $SUDO tee "$CONF/version.env" >/dev/null
 
 # ---------------------------------------------------------------- services
 say "Setting up the services"
 if [ "$OS" = linux ]; then
   PGUNIT=postgresql.service
-  cat >/etc/systemd/system/work-backend.service <<UNIT
+  cat >/etc/systemd/system/saman-backend.service <<UNIT
 [Unit]
-Description=work backend (API)
+Description=saman backend (API)
 After=network-online.target $PGUNIT
 Wants=network-online.target
 Requires=$PGUNIT
 
 [Service]
-User=work
+User=saman
 EnvironmentFile=$ENV_FILE
 EnvironmentFile=$CONF/version.env
-ExecStart=$PREFIX/bin/work-backend
+ExecStart=$PREFIX/bin/saman-backend
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
@@ -260,14 +260,14 @@ ReadWritePaths=$DATA
 [Install]
 WantedBy=multi-user.target
 UNIT
-  cat >/etc/systemd/system/work-frontend.service <<UNIT
+  cat >/etc/systemd/system/saman-frontend.service <<UNIT
 [Unit]
-Description=work frontend (web app)
-After=work-backend.service
-Wants=work-backend.service
+Description=saman frontend (web app)
+After=saman-backend.service
+Wants=saman-backend.service
 
 [Service]
-User=work
+User=saman
 WorkingDirectory=$PREFIX/frontend
 EnvironmentFile=$ENV_FILE
 EnvironmentFile=$CONF/version.env
@@ -284,13 +284,13 @@ ReadWritePaths=$PREFIX/frontend/dist/apps/frontend/cache
 WantedBy=multi-user.target
 UNIT
   systemctl daemon-reload
-  systemctl enable work-backend work-frontend >/dev/null 2>&1
-  systemctl restart work-backend work-frontend
+  systemctl enable saman-backend saman-frontend >/dev/null 2>&1
+  systemctl restart saman-backend saman-frontend
 else
   # launchd has no EnvironmentFile: a small wrapper loads both files.
   for s in backend frontend; do
     if [ "$s" = backend ]; then
-      run="exec $PREFIX/bin/work-backend"
+      run="exec $PREFIX/bin/saman-backend"
       dir="$PREFIX"
     else
       run="exec $PREFIX/node/bin/node apps/frontend/server.js"
@@ -303,11 +303,11 @@ cd "$dir"
 $run
 WRAP
     $SUDO install -m 755 "$tmp/run-$s.sh" "$PREFIX/bin/run-$s.sh"
-    cat >"$tmp/work-$s.plist" <<PLIST
+    cat >"$tmp/saman-$s.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>Label</key><string>com.eversit.work-$s</string>
+<key>Label</key><string>com.usesaman.saman-$s</string>
 <key>UserName</key><string>$RUN_USER</string>
 <key>ProgramArguments</key><array><string>$PREFIX/bin/run-$s.sh</string></array>
 <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
@@ -315,8 +315,8 @@ WRAP
 <key>StandardErrorPath</key><string>$LOGS/$s.log</string>
 </dict></plist>
 PLIST
-    $SUDO install -m 644 -o root -g wheel "$tmp/work-$s.plist" "/Library/LaunchDaemons/com.eversit.work-$s.plist"
-    $SUDO launchctl bootstrap system "/Library/LaunchDaemons/com.eversit.work-$s.plist"
+    $SUDO install -m 644 -o root -g wheel "$tmp/saman-$s.plist" "/Library/LaunchDaemons/com.usesaman.saman-$s.plist"
+    $SUDO launchctl bootstrap system "/Library/LaunchDaemons/com.usesaman.saman-$s.plist"
   done
 fi
 
@@ -356,9 +356,9 @@ for _ in $(seq 40); do
   sleep 2
 done
 if [ "$ok" = 1 ]; then
-  echo "work $VERSION is running. Open $URL and register: the first account becomes the administrator."
+  echo "saman $VERSION is running. Open $URL and register: the first account becomes the administrator."
 else
   echo "The app did not answer yet. Look at the logs:"
-  if [ "$OS" = linux ]; then echo "  journalctl -u work-backend -u work-frontend -e"; else echo "  tail $LOGS/backend.log $LOGS/frontend.log"; fi
+  if [ "$OS" = linux ]; then echo "  journalctl -u saman-backend -u saman-frontend -e"; else echo "  tail $LOGS/backend.log $LOGS/frontend.log"; fi
   exit 1
 fi

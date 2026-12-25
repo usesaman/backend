@@ -30,7 +30,7 @@ describe('pending target across e-mail confirmation', () => {
 
   it('forgets a target that is older than the confirmation link', () => {
     localStorage.setItem(
-      'work.pendingNext',
+      'saman.pendingNext',
       JSON.stringify({ next: '/old', at: Date.now() - 25 * 3600_000 }),
     );
     expect(takePendingNext()).toBe('/');
@@ -38,16 +38,16 @@ describe('pending target across e-mail confirmation', () => {
 
   it('never trusts what is in storage', () => {
     localStorage.setItem(
-      'work.pendingNext',
+      'saman.pendingNext',
       JSON.stringify({ next: 'https://evil.test', at: Date.now() }),
     );
     expect(takePendingNext()).toBe('/');
-    localStorage.setItem('work.pendingNext', 'not json');
+    localStorage.setItem('saman.pendingNext', 'not json');
     expect(takePendingNext()).toBe('/');
   });
 
   it('does not store the home page', () => {
     rememberNext('/');
-    expect(localStorage.getItem('work.pendingNext')).toBeNull();
+    expect(localStorage.getItem('saman.pendingNext')).toBeNull();
   });
 });

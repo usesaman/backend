@@ -1,11 +1,11 @@
-//! Calls from work to an app that runs its own server (`runtime.type` `http`).
+//! Calls from saman to an app that runs its own server (`runtime.type` `http`).
 //!
-//! Every request is signed as `signing.md` says: `X-Work-Install`, `X-Work-Timestamp` and
-//! `X-Work-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>">` with the secret of the
+//! Every request is signed as `signing.md` says: `X-Saman-Install`, `X-Saman-Timestamp` and
+//! `X-Saman-Signature: sha256=<hex HMAC-SHA256 of "<timestamp>.<body>">` with the secret of the
 //! installation, which is stored encrypted and shown to the app once, by the `installed` call. The
 //! person on whose behalf a call is made is part of the signed body, never a loose header.
 //!
-//! The target passes the same address checks as everything else work fetches (https, no credentials,
+//! The target passes the same address checks as everything else saman fetches (https, no credentials,
 //! no private address unless the administrator agreed for this app), the connection goes to the
 //! address that was checked, redirects are not followed (the signature must not travel on), and the
 //! answer is capped.
@@ -124,7 +124,7 @@ pub fn sign(secret: &str, timestamp: i64, body: &[u8]) -> String {
     )
 }
 
-/// The address work calls for `path`: the base URL (a `{{settings.key}}` reference is replaced by the
+/// The address saman calls for `path`: the base URL (a `{{settings.key}}` reference is replaced by the
 /// setting), then, for calls on behalf of a page, the prefix of the app's pages, then the path.
 /// Lifecycle calls go to the path the manifest names, without the prefix.
 pub fn target(
@@ -174,7 +174,7 @@ pub async fn post(
     post_event(s, installation, secret, url, "", body, allow_private).await
 }
 
-/// Like `post`, naming the event in `X-Work-Event` (not part of what is signed: the body names it too).
+/// Like `post`, naming the event in `X-Saman-Event` (not part of what is signed: the body names it too).
 pub async fn post_event(
     s: &AppState,
     installation: Uuid,
@@ -190,13 +190,14 @@ pub async fn post_event(
     let ts = chrono::Utc::now().timestamp();
     let mut headers = vec![
         ("content-type".to_owned(), "application/json".to_owned()),
-        ("x-work-install".to_owned(), installation.to_string()),
-        ("x-work-timestamp".to_owned(), ts.to_string()),
-        ("x-work-signature".to_owned(), sign(secret, ts, &body)),
+        ("x-saman-install".to_owned(), installation.to_string()),
+        ("x-saman-timestamp".to_owned(), ts.to_string()),
+        ("x-saman-signature".to_owned(), sign(secret, ts, &body)),
     ];
     if !event.is_empty() {
-        headers.push(("x-work-event".to_owned(), event.to_owned()));
+        headers.push(("x-saman-event".to_owned(), event.to_owned()));
     }
+    let headers = crate::security::with_old_header_names(headers);
     let reply = outbound::send(outbound::Outgoing {
         method: reqwest::Method::POST,
         url,
@@ -206,7 +207,7 @@ pub async fn post_event(
         allow_private,
         timeout: TIMEOUT,
         max_answer: MAX_ANSWER,
-        user_agent: "work-extensions/1",
+        user_agent: "saman-extensions/1",
         keep_headers: &[],
     })
     .await

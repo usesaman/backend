@@ -26,7 +26,7 @@ pub struct Config {
     pub frontend_url: String,
     pub bind_addr: SocketAddr,
     pub registration_enabled: bool,
-    /// Who may start workspaces until the admin panel says otherwise (`WORK_WORKSPACE_CREATION`):
+    /// Who may start workspaces until the admin panel says otherwise (`SAMAN_WORKSPACE_CREATION`):
     /// `admins` (the default), `granted` or `everyone`.
     pub workspace_creation: String,
     /// Use the last `X-Forwarded-For` entry as client IP. Enable only behind a proxy you control.
@@ -48,12 +48,12 @@ pub struct Config {
     pub import_allow_private: bool,
     /// Imports may read from plain `http://` addresses.
     pub import_allow_http: bool,
-    /// Extension repositories may be on internal addresses (`WORK_EXTENSIONS_ALLOW_PRIVATE`); for a repository on the intranet.
+    /// Extension repositories may be on internal addresses (`SAMAN_EXTENSIONS_ALLOW_PRIVATE`); for a repository on the intranet.
     pub extensions_allow_private: bool,
-    /// Extension repositories may use plain `http://` (`WORK_EXTENSIONS_ALLOW_HTTP`); for trying things out.
+    /// Extension repositories may use plain `http://` (`SAMAN_EXTENSIONS_ALLOW_HTTP`); for trying things out.
     pub extensions_allow_http: bool,
     /// How often the index of each app repository is read again, in minutes
-    /// (`WORK_EXTENSIONS_REFRESH_MINUTES`, 60; 0 switches the background job off). A revocation takes
+    /// (`SAMAN_EXTENSIONS_REFRESH_MINUTES`, 60; 0 switches the background job off). A revocation takes
     /// effect on the next read.
     pub extensions_refresh_minutes: u32,
     /// Allow automations to e-mail addresses that are not project members. Off by default (spam relay protection).
@@ -61,7 +61,7 @@ pub struct Config {
     /// The released version (`0.2.0`), set in the image from the release tag; `dev` otherwise.
     pub version: String,
     /// Look up the newest release on GitHub now and then, to tell administrators about updates.
-    /// On unless `WORK_UPDATE_CHECK=false`. The request carries nothing about the instance.
+    /// On unless `SAMAN_UPDATE_CHECK=false`. The request carries nothing about the instance.
     pub update_check: bool,
     /// How long records about people are kept (see [`Retention`]).
     pub retention: Retention,
@@ -76,9 +76,9 @@ pub struct Config {
     pub sso: SsoConfig,
     pub storage: StorageConfig,
     /// Run the background scheduler (date-based automations) in this process. Safe on several
-    /// instances at once; switch it off on instances that should not do background work.
+    /// instances at once; switch it off on instances that should not do background saman.
     pub scheduler: bool,
-    /// Passkeys are bound to this domain (default: the host of `WORK_FRONTEND_URL`). May name a
+    /// Passkeys are bound to this domain (default: the host of `SAMAN_FRONTEND_URL`). May name a
     /// parent domain so one passkey works across subdomains.
     pub webauthn_rp_id: Option<String>,
     /// The self-hosted language model from the environment. An admin can set or replace it in the
@@ -88,9 +88,9 @@ pub struct Config {
     pub service_desk_mail: Option<ServiceDeskMailConfig>,
     /// Mailboxes of service desks may be on internal addresses. Off by default (SSRF protection).
     pub mailbox_allow_private: bool,
-    /// Where local backups are kept, and where archives are put together (`WORK_BACKUP_DIR`).
+    /// Where local backups are kept, and where archives are put together (`SAMAN_BACKUP_DIR`).
     pub backup_dir: String,
-    /// Encrypts backup archives (32 bytes, base64; `WORK_BACKUP_KEY`). Without it they are plain.
+    /// Encrypts backup archives (32 bytes, base64; `SAMAN_BACKUP_KEY`). Without it they are plain.
     pub backup_key: Option<[u8; 32]>,
 }
 
@@ -165,15 +165,15 @@ fn key_from_env(name: &str) -> Result<Option<[u8; 32]>, ConfigError> {
 /// storage limitation). `0` keeps them for good.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Retention {
-    /// Administration log (`WORK_RETAIN_AUDIT_DAYS`, 365).
+    /// Administration log (`SAMAN_RETAIN_AUDIT_DAYS`, 365).
     pub audit_days: u32,
-    /// Notifications, read or not (`WORK_RETAIN_NOTIFICATIONS_DAYS`, 90).
+    /// Notifications, read or not (`SAMAN_RETAIN_NOTIFICATIONS_DAYS`, 90).
     pub notifications_days: u32,
-    /// Automation runs with their steps and errors (`WORK_RETAIN_AUTOMATION_RUNS_DAYS`, 30).
+    /// Automation runs with their steps and errors (`SAMAN_RETAIN_AUTOMATION_RUNS_DAYS`, 30).
     pub automation_runs_days: u32,
-    /// Raw data and problems of finished imports (`WORK_RETAIN_IMPORTS_DAYS`, 30).
+    /// Raw data and problems of finished imports (`SAMAN_RETAIN_IMPORTS_DAYS`, 30).
     pub imports_days: u32,
-    /// Ended sign-in sessions with their IP address and browser (`WORK_RETAIN_SESSIONS_DAYS`, 30).
+    /// Ended sign-in sessions with their IP address and browser (`SAMAN_RETAIN_SESSIONS_DAYS`, 30).
     pub sessions_days: u32,
 }
 
@@ -208,11 +208,14 @@ impl Retention {
             }
         };
         Ok(Self {
-            audit_days: days("WORK_RETAIN_AUDIT_DAYS", d.audit_days)?,
-            notifications_days: days("WORK_RETAIN_NOTIFICATIONS_DAYS", d.notifications_days)?,
-            automation_runs_days: days("WORK_RETAIN_AUTOMATION_RUNS_DAYS", d.automation_runs_days)?,
-            imports_days: days("WORK_RETAIN_IMPORTS_DAYS", d.imports_days)?,
-            sessions_days: days("WORK_RETAIN_SESSIONS_DAYS", d.sessions_days)?,
+            audit_days: days("SAMAN_RETAIN_AUDIT_DAYS", d.audit_days)?,
+            notifications_days: days("SAMAN_RETAIN_NOTIFICATIONS_DAYS", d.notifications_days)?,
+            automation_runs_days: days(
+                "SAMAN_RETAIN_AUTOMATION_RUNS_DAYS",
+                d.automation_runs_days,
+            )?,
+            imports_days: days("SAMAN_RETAIN_IMPORTS_DAYS", d.imports_days)?,
+            sessions_days: days("SAMAN_RETAIN_SESSIONS_DAYS", d.sessions_days)?,
         })
     }
 }
@@ -248,85 +251,85 @@ pub fn is_local_http(url: &str) -> bool {
 
 impl Config {
     pub fn from_env() -> Result<Self, ConfigError> {
-        let jwt_secret = required("WORK_JWT_SECRET")?.into_bytes();
+        let jwt_secret = required("SAMAN_JWT_SECRET")?.into_bytes();
         if jwt_secret.len() < 32 || !looks_random(&jwt_secret) {
             return Err(ConfigError::Invalid(
-                "WORK_JWT_SECRET must be at least 32 random bytes (e.g. `openssl rand -base64 48`)"
+                "SAMAN_JWT_SECRET must be at least 32 random bytes (e.g. `openssl rand -base64 48`)"
                     .into(),
             ));
         }
-        let frontend_url = required("WORK_FRONTEND_URL")?
+        let frontend_url = required("SAMAN_FRONTEND_URL")?
             .trim_end_matches('/')
             .to_owned();
         if !(frontend_url.starts_with("https://") || is_local_http(&frontend_url)) {
             return Err(ConfigError::Invalid(
-                "WORK_FRONTEND_URL must be https:// (http:// is only accepted for localhost)"
+                "SAMAN_FRONTEND_URL must be https:// (http:// is only accepted for localhost)"
                     .into(),
             ));
         }
-        let bind_addr = env::var("WORK_BIND_ADDR")
+        let bind_addr = env::var("SAMAN_BIND_ADDR")
             .unwrap_or_else(|_| "127.0.0.1:3001".into())
             .parse()
-            .map_err(|e| ConfigError::Invalid(format!("WORK_BIND_ADDR: {e}")))?;
-        let registration_enabled = env::var("WORK_REGISTRATION_ENABLED")
+            .map_err(|e| ConfigError::Invalid(format!("SAMAN_BIND_ADDR: {e}")))?;
+        let registration_enabled = env::var("SAMAN_REGISTRATION_ENABLED")
             .map(|v| v != "false")
             .unwrap_or(true);
-        let workspace_creation = match env::var("WORK_WORKSPACE_CREATION").as_deref() {
+        let workspace_creation = match env::var("SAMAN_WORKSPACE_CREATION").as_deref() {
             Err(_) => "admins".to_owned(),
             Ok(v @ ("admins" | "granted" | "everyone")) => v.to_owned(),
             Ok(v) => {
                 return Err(ConfigError::Invalid(format!(
-                    "WORK_WORKSPACE_CREATION must be `admins`, `granted` or `everyone`, not `{v}`"
+                    "SAMAN_WORKSPACE_CREATION must be `admins`, `granted` or `everyone`, not `{v}`"
                 )))
             }
         };
 
-        // WORK_TRUST_FORWARDED_FOR=true is the older spelling of one trusted proxy.
-        let trusted_proxy_hops = match env::var("WORK_TRUSTED_PROXY_HOPS") {
+        // SAMAN_TRUST_FORWARDED_FOR=true is the older spelling of one trusted proxy.
+        let trusted_proxy_hops = match env::var("SAMAN_TRUSTED_PROXY_HOPS") {
             Ok(v) => v.parse().map_err(|_| {
-                ConfigError::Invalid("WORK_TRUSTED_PROXY_HOPS must be a number".into())
+                ConfigError::Invalid("SAMAN_TRUSTED_PROXY_HOPS must be a number".into())
             })?,
-            Err(_) => usize::from(flag("WORK_TRUST_FORWARDED_FOR")),
+            Err(_) => usize::from(flag("SAMAN_TRUST_FORWARDED_FOR")),
         };
 
-        let upload_dir = env::var("WORK_UPLOAD_DIR").unwrap_or_else(|_| "uploads".into());
-        let max_upload_bytes = env::var("WORK_MAX_UPLOAD_BYTES")
+        let upload_dir = env::var("SAMAN_UPLOAD_DIR").unwrap_or_else(|_| "uploads".into());
+        let max_upload_bytes = env::var("SAMAN_MAX_UPLOAD_BYTES")
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(5 * 1024 * 1024);
-        let smtp = match env::var("WORK_SMTP_HOST") {
+        let smtp = match env::var("SAMAN_SMTP_HOST") {
             Ok(host) if !host.trim().is_empty() => {
-                let tls = env::var("WORK_SMTP_TLS").unwrap_or_else(|_| "starttls".into());
+                let tls = env::var("SAMAN_SMTP_TLS").unwrap_or_else(|_| "starttls".into());
                 if !matches!(tls.as_str(), "starttls" | "tls" | "none") {
                     return Err(ConfigError::Invalid(
-                        "WORK_SMTP_TLS must be starttls, tls or none".into(),
+                        "SAMAN_SMTP_TLS must be starttls, tls or none".into(),
                     ));
                 }
                 Some(SmtpConfig {
                     host,
-                    port: env::var("WORK_SMTP_PORT")
+                    port: env::var("SAMAN_SMTP_PORT")
                         .ok()
                         .and_then(|v| v.parse().ok())
                         .unwrap_or(587),
-                    user: env::var("WORK_SMTP_USER").ok().filter(|v| !v.is_empty()),
-                    pass: env::var("WORK_SMTP_PASS").ok().filter(|v| !v.is_empty()),
-                    from: required("WORK_SMTP_FROM")?,
+                    user: env::var("SAMAN_SMTP_USER").ok().filter(|v| !v.is_empty()),
+                    pass: env::var("SAMAN_SMTP_PASS").ok().filter(|v| !v.is_empty()),
+                    from: required("SAMAN_SMTP_FROM")?,
                     tls,
                 })
             }
             _ => None,
         };
-        let encryption_key = match env::var("WORK_ENCRYPTION_KEY") {
+        let encryption_key = match env::var("SAMAN_ENCRYPTION_KEY") {
             Ok(v) if !v.trim().is_empty() => {
                 use base64::Engine;
                 let raw = base64::engine::general_purpose::STANDARD
                     .decode(v.trim())
                     .map_err(|_| {
-                        ConfigError::Invalid("WORK_ENCRYPTION_KEY must be base64".into())
+                        ConfigError::Invalid("SAMAN_ENCRYPTION_KEY must be base64".into())
                     })?;
                 let key: [u8; 32] = raw.try_into().map_err(|_| {
                     ConfigError::Invalid(
-                        "WORK_ENCRYPTION_KEY must decode to 32 bytes (openssl rand -base64 32)"
+                        "SAMAN_ENCRYPTION_KEY must decode to 32 bytes (openssl rand -base64 32)"
                             .into(),
                     )
                 })?;
@@ -335,13 +338,13 @@ impl Config {
             _ => None,
         };
         let slack = match (
-            env::var("WORK_SLACK_CLIENT_ID"),
-            env::var("WORK_SLACK_CLIENT_SECRET"),
+            env::var("SAMAN_SLACK_CLIENT_ID"),
+            env::var("SAMAN_SLACK_CLIENT_SECRET"),
         ) {
             (Ok(id), Ok(secret)) if !id.is_empty() && !secret.is_empty() => {
                 if encryption_key.is_none() {
                     return Err(ConfigError::Invalid(
-                        "Slack needs WORK_ENCRYPTION_KEY to store tokens safely".into(),
+                        "Slack needs SAMAN_ENCRYPTION_KEY to store tokens safely".into(),
                     ));
                 }
                 Some(SlackConfig {
@@ -352,36 +355,36 @@ impl Config {
             _ => None,
         };
 
-        let shared_rate_limit = match env::var("WORK_RATE_LIMIT_BACKEND").as_deref() {
+        let shared_rate_limit = match env::var("SAMAN_RATE_LIMIT_BACKEND").as_deref() {
             Ok("postgres") => true,
             Ok("memory") | Err(_) => false,
             Ok(other) => {
                 return Err(ConfigError::Invalid(format!(
-                    "WORK_RATE_LIMIT_BACKEND must be memory or postgres, got {other}"
+                    "SAMAN_RATE_LIMIT_BACKEND must be memory or postgres, got {other}"
                 )))
             }
         };
         let require_email_verification =
-            match env::var("WORK_REQUIRE_EMAIL_VERIFICATION").as_deref() {
+            match env::var("SAMAN_REQUIRE_EMAIL_VERIFICATION").as_deref() {
                 Ok("true") => true,
                 Ok("false") => false,
                 Err(_) | Ok("") => smtp.is_some(),
                 Ok(other) => {
                     return Err(ConfigError::Invalid(format!(
-                        "WORK_REQUIRE_EMAIL_VERIFICATION must be true or false, got {other}"
+                        "SAMAN_REQUIRE_EMAIL_VERIFICATION must be true or false, got {other}"
                     )))
                 }
             };
         if require_email_verification && smtp.is_none() {
             return Err(ConfigError::Invalid(
-                "WORK_REQUIRE_EMAIL_VERIFICATION=true needs WORK_SMTP_HOST (nothing could send the link)".into(),
+                "SAMAN_REQUIRE_EMAIL_VERIFICATION=true needs SAMAN_SMTP_HOST (nothing could send the link)".into(),
             ));
         }
 
         let sso = sso_from_env(&frontend_url)?;
 
         Ok(Self {
-            database_url: required("WORK_DATABASE_URL")?,
+            database_url: required("SAMAN_DATABASE_URL")?,
             jwt_secret,
             frontend_url,
             bind_addr,
@@ -393,31 +396,34 @@ impl Config {
             smtp,
             encryption_key,
             slack,
-            webhook_allow_private: flag("WORK_WEBHOOK_ALLOW_PRIVATE"),
-            webhook_allow_http: flag("WORK_WEBHOOK_ALLOW_HTTP"),
-            import_allow_private: flag("WORK_IMPORT_ALLOW_PRIVATE"),
-            import_allow_http: flag("WORK_IMPORT_ALLOW_HTTP"),
-            extensions_allow_private: flag("WORK_EXTENSIONS_ALLOW_PRIVATE"),
-            extensions_allow_http: flag("WORK_EXTENSIONS_ALLOW_HTTP"),
-            extensions_refresh_minutes: match env::var("WORK_EXTENSIONS_REFRESH_MINUTES") {
+            webhook_allow_private: flag("SAMAN_WEBHOOK_ALLOW_PRIVATE"),
+            webhook_allow_http: flag("SAMAN_WEBHOOK_ALLOW_HTTP"),
+            import_allow_private: flag("SAMAN_IMPORT_ALLOW_PRIVATE"),
+            import_allow_http: flag("SAMAN_IMPORT_ALLOW_HTTP"),
+            extensions_allow_private: flag("SAMAN_EXTENSIONS_ALLOW_PRIVATE"),
+            extensions_allow_http: flag("SAMAN_EXTENSIONS_ALLOW_HTTP"),
+            extensions_refresh_minutes: match env::var("SAMAN_EXTENSIONS_REFRESH_MINUTES") {
                 Err(_) => 60,
                 Ok(v) => match v.trim().parse::<u32>() {
                     Ok(m) if m == 0 || (5..=10_080).contains(&m) => m,
                     _ => {
                         return Err(ConfigError::Invalid(
-                            "WORK_EXTENSIONS_REFRESH_MINUTES must be 0 (off) or 5 to 10080".into(),
+                            "SAMAN_EXTENSIONS_REFRESH_MINUTES must be 0 (off) or 5 to 10080".into(),
                         ))
                     }
                 },
             },
-            allow_external_email: flag("WORK_ALLOW_EXTERNAL_EMAIL"),
-            version: version_from(env::var("WORK_VERSION").ok().as_deref()),
+            allow_external_email: flag("SAMAN_ALLOW_EXTERNAL_EMAIL"),
+            version: version_from(env::var("SAMAN_VERSION").ok().as_deref()),
             update_check: !matches!(
-                env::var("WORK_UPDATE_CHECK").ok().as_deref().map(str::trim),
+                env::var("SAMAN_UPDATE_CHECK")
+                    .ok()
+                    .as_deref()
+                    .map(str::trim),
                 Some("false" | "0" | "off" | "no")
             ),
             retention: Retention::from_env()?,
-            auth_rate_limit: env::var("WORK_AUTH_RATE_LIMIT")
+            auth_rate_limit: env::var("SAMAN_AUTH_RATE_LIMIT")
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .filter(|n| *n >= 1)
@@ -426,21 +432,21 @@ impl Config {
             require_email_verification,
             sso,
             storage: storage_from_env()?,
-            scheduler: env::var("WORK_SCHEDULER")
+            scheduler: env::var("SAMAN_SCHEDULER")
                 .map(|v| v != "false")
                 .unwrap_or(true),
-            webauthn_rp_id: env::var("WORK_WEBAUTHN_RP_ID")
+            webauthn_rp_id: env::var("SAMAN_WEBAUTHN_RP_ID")
                 .ok()
                 .map(|v| v.trim().to_lowercase())
                 .filter(|v| !v.is_empty()),
             ai: ai_from_env()?,
             service_desk_mail: service_desk_from_env()?,
-            mailbox_allow_private: flag("WORK_SERVICEDESK_ALLOW_PRIVATE"),
-            backup_dir: env::var("WORK_BACKUP_DIR")
+            mailbox_allow_private: flag("SAMAN_SERVICEDESK_ALLOW_PRIVATE"),
+            backup_dir: env::var("SAMAN_BACKUP_DIR")
                 .ok()
                 .filter(|d| !d.trim().is_empty())
                 .unwrap_or_else(|| "backups".into()),
-            backup_key: key_from_env("WORK_BACKUP_KEY")?,
+            backup_key: key_from_env("SAMAN_BACKUP_KEY")?,
         })
     }
 }
@@ -460,7 +466,7 @@ impl Config {
             workspace_creation: "everyone".into(),
             trusted_proxy_hops: 1,
             upload_dir: std::env::temp_dir()
-                .join("work-test-uploads")
+                .join("saman-test-uploads")
                 .to_string_lossy()
                 .into_owned(),
             max_upload_bytes: 1024 * 1024,
@@ -489,7 +495,7 @@ impl Config {
             service_desk_mail: None,
             mailbox_allow_private: true,
             backup_dir: std::env::temp_dir()
-                .join(format!("work-test-backups-{}", uuid::Uuid::new_v4()))
+                .join(format!("saman-test-backups-{}", uuid::Uuid::new_v4()))
                 .to_string_lossy()
                 .into_owned(),
             backup_key: None,

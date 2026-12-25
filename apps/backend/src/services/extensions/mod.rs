@@ -1,6 +1,6 @@
 //! Extensions (apps) and the repositories they are installed from.
 //!
-//! The formats are defined by the work-extension-sdk (manifest, repository index, package, signing);
+//! The formats are defined by the extension-sdk (manifest, repository index, package, signing);
 //! this module reads them. Trust is layered: an administrator pins the keys of a repository when
 //! adding it, a release is installed only if its signature verifies against a pinned key, and what an
 //! app may do is limited by the scopes the administrator agreed to, not by where it came from.
@@ -79,14 +79,14 @@ pub(crate) mod testkit {
         json!({
             "schemaVersion": 1, "id": id, "name": "Test app", "version": version,
             "description": "A test app.", "author": {"name": "Tester"}, "license": "MIT",
-            "compatibility": {"work": ">=0.1.0"},
+            "compatibility": {"saman": ">=0.1.0"},
             "runtime": {"type": "ui", "ui": {}},
             "scopes": [{"scope": "ui:contribute", "reason": "Shows a panel."}],
             "contributes": {"issuePanels": [{"id": "p", "title": "P", "entry": "ui/p.html"}]}
         })
     }
 
-    /// A `.workext`: `./manifest.json`, `./ui/p.html`, as `work-ext build` writes them.
+    /// A `.samanext`: `./manifest.json`, `./ui/p.html`, as `saman-ext build` writes them.
     pub fn package(manifest: &Value) -> Vec<u8> {
         package_with(manifest, |_| {})
     }
@@ -129,7 +129,7 @@ pub(crate) mod testkit {
         let hash = sha256_hex(bytes);
         let sig = key.sign(&statement(id, version, &hash));
         json!({
-            "version": version, "url": format!("releases/{id}-{version}.workext"), "sha256": hash, "size": bytes.len(),
+            "version": version, "url": format!("releases/{id}-{version}.samanext"), "sha256": hash, "size": bytes.len(),
             "signature": {"keyId": key_id, "value": STANDARD.encode(sig.to_bytes())},
             "published": "2026-12-15T12:00:00Z"
         })

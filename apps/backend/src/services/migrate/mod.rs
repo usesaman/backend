@@ -865,7 +865,7 @@ impl<'a> Importer<'a> {
                     .problem(format!("comment {sid}: its card {scard} was not imported"));
                 continue;
             };
-            // Project and owner come from the database, so comments of cards from an earlier run work too.
+            // Project and owner come from the database, so comments of cards from an earlier run saman too.
             let row: Option<(Uuid, Option<Uuid>)> = sqlx::query_as(
             "SELECT w.project_id, (SELECT user_id FROM project_members m WHERE m.project_id = w.project_id AND m.role = 'owner' ORDER BY created_at LIMIT 1)
                FROM cards c JOIN workspaces w ON w.id = c.workspace_id WHERE c.id = $1",

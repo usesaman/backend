@@ -84,7 +84,7 @@ const releases: Release[] = [
     id: 'com.example.stale-bot',
     categories: ['Automation'],
     details:
-      'Adds an automation action for issues nobody touched.\n\n- Sets a stale label\n- Runs inside work',
+      'Adds an automation action for issues nobody touched.\n\n- Sets a stale label\n- Runs inside saman',
     name: 'Stale bot',
     summary: 'Adds an action to automations that flags issues nobody touched.',
     version: '0.4.0',
@@ -127,7 +127,7 @@ const prepared = new Map<string, Release>();
 
 const repository = () => ({
   id: REPO,
-  url: 'https://example.com/work-apps/repository.json',
+  url: 'https://example.com/saman-apps/repository.json',
   name: 'Example repository',
   description: 'A repository to copy. The key below is a throwaway demo key.',
   maintainer: { name: 'Example', contact: 'security@example.com' },

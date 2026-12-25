@@ -21,7 +21,7 @@ use crate::{
 const PNG: [u8; 12] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4];
 
 fn multipart(name: &str, bytes: &[u8]) -> (String, Vec<u8>) {
-    let boundary = "----work-test-boundary";
+    let boundary = "----saman-test-boundary";
     let mut body = format!(
         "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\nContent-Type: application/octet-stream\r\n\r\n"
     )
@@ -121,7 +121,7 @@ async fn exercise(db: PgPool, config: impl Fn(&mut Config) + Clone) {
 #[ignore = "needs DATABASE_URL"]
 async fn local_disk_storage(db: PgPool) {
     let dir = std::env::temp_dir().join(format!(
-        "work-e2e-storage-{}",
+        "saman-e2e-storage-{}",
         uuid::Uuid::new_v4().simple()
     ));
     let dir = dir.to_string_lossy().into_owned();
@@ -196,8 +196,8 @@ async fn azure_storage(db: PgPool) {
         eprintln!("skipped: no Azure emulator");
         return;
     };
-    let account = std::env::var("TEST_AZURE_ACCOUNT").unwrap_or_else(|_| "work".into());
-    let container = format!("work-{}", uuid::Uuid::new_v4().simple());
+    let account = std::env::var("TEST_AZURE_ACCOUNT").unwrap_or_else(|_| "saman".into());
+    let container = format!("saman-{}", uuid::Uuid::new_v4().simple());
     create_azure_container(&endpoint, &account, &key, &container).await;
     exercise(db, move |cfg| {
         cfg.storage = StorageConfig::Azure(AzureConfig {

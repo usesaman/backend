@@ -7,7 +7,7 @@
 //! Then the request goes out through `outbound`, which checks the address again for what it points at
 //! (no private ranges), connects to the checked address and never follows a redirect.
 //!
-//! work sends only what the module put in the request. No `X-Work-*` header, no installation secret, no
+//! saman sends only what the module put in the request. No `X-Saman-*` header, no installation secret, no
 //! session of the person, no forwarded address.
 
 use std::{collections::BTreeMap, time::Duration};
@@ -48,12 +48,12 @@ pub struct Asker {
     pub granted: Vec<String>,
     /// The origins the administrator approved (`https://host[:port]`).
     pub egress: Vec<String>,
-    /// The secret settings of the installation. A module never sees them: work puts one into a header
+    /// The secret settings of the installation. A module never sees them: saman puts one into a header
     /// where the module wrote `{{secret.<key>}}`, when the request goes out.
     pub secrets: BTreeMap<String, String>,
     /// Secrets whose time has run out.
     pub expired: std::collections::BTreeSet<String>,
-    /// The keys of the credentials the app declares: named like a secret, but work holds a token for them
+    /// The keys of the credentials the app declares: named like a secret, but saman holds a token for them
     /// that it renews (`credentials`).
     pub credentials: std::collections::BTreeSet<String>,
 }
@@ -80,7 +80,7 @@ pub fn origin_allowed(url: &Url, approved: &[String], allow_http: bool) -> bool 
 }
 
 /// Headers a module may not set: the ones that are about the connection, that name the target or the
-/// body, that carry the browser's session, or that speak for work.
+/// body, that carry the browser's session, or that speak for saman.
 fn forbidden(name: &str) -> bool {
     matches!(
         name,
@@ -101,6 +101,7 @@ fn forbidden(name: &str) -> bool {
     ) || name.starts_with("proxy-")
         || name.starts_with("sec-")
         || name.starts_with("x-forwarded-")
+        || name.starts_with("x-saman-")
         || name.starts_with("x-work-")
 }
 
@@ -248,7 +249,7 @@ pub async fn fetch(s: &AppState, who: &Asker, req: Req, left: Duration) -> (u16,
             json!({"error": "this host is not on the approved list"}),
         );
     }
-    // Many people's calls must not turn work into an amplifier against an approved host.
+    // Many people's calls must not turn saman into an amplifier against an approved host.
     if !s
         .app_egress_limiter
         .check(&format!("egress:{}", who.installation))
@@ -300,7 +301,7 @@ pub async fn fetch(s: &AppState, who: &Asker, req: Req, left: Duration) -> (u16,
         allow_private: s.config.extensions_allow_private,
         timeout: left.min(LONGEST),
         max_answer: MAX_BODY,
-        user_agent: "work-app/1",
+        user_agent: "saman-app/1",
         keep_headers: SHOWN,
     })
     .await;
@@ -444,7 +445,7 @@ mod tests {
         assert!(r(json!({"method": "GET", "url": "https://a.test/", "body": "x"})).is_err());
         assert!(r(json!({"method": "POST", "url": "https://a.test/", "body": "!!", "bodyEncoding": "base64"})).is_err());
         assert!(
-            r(json!({"url": "https://a.test/", "headers": {"x-work-signature": "x"}})).is_err()
+            r(json!({"url": "https://a.test/", "headers": {"x-saman-signature": "x"}})).is_err()
         );
         for h in [
             "Host",

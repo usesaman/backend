@@ -41,7 +41,7 @@ RUN if [ -d node_modules/sharp ]; then \
 # The release this image belongs to (`0.2.0`), from the release tag; `dev` for other builds. The
 # app shows it and compares it with the newest release.
 ARG VERSION=dev
-ENV WORK_VERSION=${VERSION}
+ENV SAMAN_VERSION=${VERSION}
 
 USER node
 

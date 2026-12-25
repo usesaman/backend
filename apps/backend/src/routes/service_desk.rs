@@ -70,7 +70,7 @@ pub struct DeskSettings {
     pub email_open: bool,
     /// Outgoing mail is configured: reporters hear about replies and status changes.
     pub mail_enabled: bool,
-    /// Mailboxes of the customer's own mail server can be connected (needs `WORK_ENCRYPTION_KEY`).
+    /// Mailboxes of the customer's own mail server can be connected (needs `SAMAN_ENCRYPTION_KEY`).
     pub mailboxes_available: bool,
     /// Minutes within which an agent should first answer a request; `null`: no target.
     pub sla_first_response_minutes: Option<i32>,
@@ -360,7 +360,7 @@ async fn add_mailbox(
     list_access(&s.db, user.id, id, Role::Admin).await?;
     load_desk(&s, id).await?;
     let key = s.config.encryption_key.ok_or(ApiError::Unavailable(
-        "connecting mailboxes needs WORK_ENCRYPTION_KEY on the server",
+        "connecting mailboxes needs SAMAN_ENCRYPTION_KEY on the server",
     ))?;
     let address = b.address.trim().to_ascii_lowercase();
     if !(3..=254).contains(&address.len())

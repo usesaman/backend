@@ -240,7 +240,7 @@ async fn delete_worklog(
     let (card, author, minutes) = row.ok_or(ApiError::NotFound)?;
     let role = require_card_role(&s.db, user.id, card, Role::Member).await;
     if author != Some(user.id) {
-        // Someone else's work: only an admin may remove it.
+        // Someone else's saman: only an admin may remove it.
         require_card_role(&s.db, user.id, card, Role::Admin).await?;
     } else {
         role?;

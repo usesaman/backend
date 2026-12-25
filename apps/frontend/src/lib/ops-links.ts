@@ -31,7 +31,7 @@ export async function opsHref(
   }
 }
 
-/** An absolute link the server built (`https://work.example/…`) as an address inside the app. */
+/** An absolute link the server built (`https://saman.example/…`) as an address inside the app. */
 export function appPath(url: string): string | null {
   try {
     const path = new URL(url).pathname;

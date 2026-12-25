@@ -122,7 +122,7 @@ mod tests {
 
     #[test]
     fn schema_names_are_restricted() {
-        assert!(valid_schema_name("work_export"));
+        assert!(valid_schema_name("saman_export"));
         assert!(!valid_schema_name("Work"));
         assert!(!valid_schema_name("a; drop table users"));
         assert!(!valid_schema_name(""));

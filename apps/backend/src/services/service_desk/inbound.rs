@@ -1,5 +1,5 @@
 //! Turns a received mail into a request, or into a comment on one. Parsing is separate from the
-//! database work so the rules (what is an automatic mail, which key a reply names, where the
+//! database saman so the rules (what is an automatic mail, which key a reply names, where the
 //! quoted part starts) can be tested on their own.
 
 use mail_parser::MessageParser;

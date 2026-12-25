@@ -697,7 +697,7 @@ pub struct DeploymentInfo {
     pub data_migrations: Vec<DataMigrationRun>,
     pub email_enabled: bool,
     pub storage: String,
-    /// New files are stored encrypted (`WORK_ENCRYPTION_KEY` is set).
+    /// New files are stored encrypted (`SAMAN_ENCRYPTION_KEY` is set).
     pub files_encrypted: bool,
     pub scheduler: bool,
     pub shared_rate_limit: bool,
@@ -892,14 +892,14 @@ pub struct Policy {
     /// Who may start workspaces: `admins`, `granted` (admins and the people given the right) or
     /// `everyone`.
     pub workspace_creation: String,
-    /// What applies when the panel has not set it: the instance's `WORK_WORKSPACE_CREATION`.
+    /// What applies when the panel has not set it: the instance's `SAMAN_WORKSPACE_CREATION`.
     pub workspace_creation_default: String,
     /// The panel has set it.
     pub workspace_creation_set: bool,
     /// Whether new people may sign up (also through single sign-on and invitations confirmed by
     /// e-mail).
     pub registration_enabled: bool,
-    /// What applies when the panel has not set it: the instance's `WORK_REGISTRATION_ENABLED`.
+    /// What applies when the panel has not set it: the instance's `SAMAN_REGISTRATION_ENABLED`.
     pub registration_enabled_default: bool,
     /// The panel has set it.
     pub registration_enabled_set: bool,
@@ -922,7 +922,7 @@ async fn read_policy(s: &AppState) -> ApiResult<Policy> {
     })
 }
 
-/// Whether new people may sign up: the admin panel's choice, else `WORK_REGISTRATION_ENABLED`.
+/// Whether new people may sign up: the admin panel's choice, else `SAMAN_REGISTRATION_ENABLED`.
 pub(crate) async fn registration_open(s: &AppState) -> Result<bool, sqlx::Error> {
     let row: Option<(Option<bool>,)> =
         sqlx::query_as("SELECT registration_enabled FROM instance_policy")

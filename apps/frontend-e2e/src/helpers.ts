@@ -111,7 +111,7 @@ export async function finishSignUp(
 export async function register(page: Page, u = newUser()) {
   await page.goto('/register');
   await fillSignUp(page, u);
-  await finishSignUp(page, u, page.getByText('Welcome to work'));
+  await finishSignUp(page, u, page.getByText('Welcome to saman'));
   return u;
 }
 

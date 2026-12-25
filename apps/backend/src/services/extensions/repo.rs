@@ -385,7 +385,7 @@ pub async fn prepare(
     };
     let release = ext
         .pick(version, fits)
-        .ok_or_else(|| ApiError::BadRequest("no release fits this version of work".into()))?
+        .ok_or_else(|| ApiError::BadRequest("no release fits this version of saman".into()))?
         .clone();
 
     // A repository only updates what it installed itself.
@@ -474,10 +474,10 @@ pub async fn prepare(
             .await
             .map_err(|e| ApiError::BadRequest(e.to_string()))?;
     }
-    if !compatible(&m.compatibility.work, running).map_err(api_error)? {
+    if !compatible(&m.compatibility.saman, running).map_err(api_error)? {
         return Err(ApiError::BadRequest(format!(
-            "this app needs work {}",
-            m.compatibility.work
+            "this app needs saman {}",
+            m.compatibility.saman
         )));
     }
 
@@ -618,10 +618,10 @@ pub async fn install(
             "this package was revoked by its repository".into(),
         ));
     }
-    if !compatible(&manifest.compatibility.work, &s.config.version).map_err(api_error)? {
+    if !compatible(&manifest.compatibility.saman, &s.config.version).map_err(api_error)? {
         return Err(ApiError::BadRequest(format!(
-            "this app needs work {}",
-            manifest.compatibility.work
+            "this app needs saman {}",
+            manifest.compatibility.saman
         )));
     }
 
@@ -635,7 +635,7 @@ pub async fn install(
         && s.config.encryption_key.is_none()
     {
         return Err(ApiError::BadRequest(
-            "apps with their own server or with secret settings need WORK_ENCRYPTION_KEY to be set"
+            "apps with their own server or with secret settings need SAMAN_ENCRYPTION_KEY to be set"
                 .into(),
         ));
     }
@@ -688,7 +688,7 @@ pub async fn install(
     if manifest.runtime.kind == RuntimeType::Http {
         let key = s.config.encryption_key.as_ref().ok_or_else(|| {
             ApiError::BadRequest(
-                "apps with their own server need WORK_ENCRYPTION_KEY to be set".into(),
+                "apps with their own server need SAMAN_ENCRYPTION_KEY to be set".into(),
             )
         })?;
         sqlx::query(
@@ -702,7 +702,7 @@ pub async fn install(
     Ok((row, package, previous_version))
 }
 
-/// Removes an installation. What the app kept in work's storage (`storage.*`) belongs to the app, not to
+/// Removes an installation. What the app kept in saman's storage (`storage.*`) belongs to the app, not to
 /// the installation, so a new version or a reinstall finds it again; it goes only if `delete_data` says
 /// so, in the same transaction, and the number of entries that went is returned.
 pub async fn uninstall(

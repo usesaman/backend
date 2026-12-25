@@ -170,13 +170,13 @@ test('the administrator sees the instance and changes its name, colour and favic
 
   // Put the defaults back for the tests that follow.
   await page.getByTestId('admin-tab-appearance').click();
-  await form.getByLabel('Name of this instance').fill('work');
+  await form.getByLabel('Name of this instance').fill('saman');
   await form.getByLabel('Description').fill('Open-source work management');
   await form.getByTestId('accent-input').fill('#0c66e4');
   await form.getByTestId('save-branding').click();
   await page.getByRole('button', { name: 'Use the default' }).click();
   await page.reload();
-  await expect(page).toHaveTitle('work');
+  await expect(page).toHaveTitle('saman');
 });
 
 test('everybody else gets no admin area', async ({ page }) => {

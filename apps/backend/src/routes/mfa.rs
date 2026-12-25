@@ -2,7 +2,7 @@
 //!
 //! Everything here needs a real session (never an API token) and the current password, so a
 //! stolen access token cannot enrol the attacker's authenticator. The secret is encrypted at rest
-//! with `WORK_ENCRYPTION_KEY` and bound to the user id; without that key MFA is unavailable.
+//! with `SAMAN_ENCRYPTION_KEY` and bound to the user id; without that key MFA is unavailable.
 
 use axum::{extract::State, Json};
 use chrono::Utc;
@@ -129,7 +129,7 @@ async fn mfa_setup(
         .await?;
     Ok(Json(MfaSetupOut {
         secret: totp::base32(&secret),
-        otpauth_uri: totp::otpauth_uri("work", &email, &secret),
+        otpauth_uri: totp::otpauth_uri("saman", &email, &secret),
     }))
 }
 

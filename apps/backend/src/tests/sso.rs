@@ -168,7 +168,7 @@ async fn callback(
 fn refresh_cookie(cookies: &[String]) -> Option<String> {
     cookies
         .iter()
-        .find(|c| c.starts_with("work_refresh=") && !c.starts_with("work_refresh=;"))
+        .find(|c| c.starts_with("saman_refresh=") && !c.starts_with("saman_refresh=;"))
         .map(|c| c.split(';').next().unwrap().to_owned())
 }
 

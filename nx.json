@@ -94,7 +94,7 @@
     }
   },
   "release": {
-    "projects": ["work"],
+    "projects": ["saman"],
     "version": {
       "conventionalCommits": true
     },

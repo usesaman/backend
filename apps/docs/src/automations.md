@@ -1,6 +1,6 @@
 # Automations
 
-An automation is a rule that does work for you: _when_ something happens to an issue, _then_ work moves it, assigns
+An automation is a rule that does work for you: _when_ something happens to an issue, _then_ saman moves it, assigns
 it, comments, creates another issue, calls a web address or sends an e-mail. Use them for the routine steps nobody
 should have to remember.
 
@@ -100,8 +100,8 @@ For an **Incoming webhook**, the fields of the call's body are available below `
 
 ### Webhooks and e-mail
 
-An outgoing webhook is a POST with a JSON envelope. Every call carries the headers `X-Work-Event`,
-`X-Work-Delivery` (the run) and `X-Work-Signature`, which is `sha256=` followed by the HMAC-SHA256 of the body with the
+An outgoing webhook is a POST with a JSON envelope. Every call carries the headers `X-Saman-Event`,
+`X-Saman-Delivery` (the run) and `X-Saman-Signature`, which is `sha256=` followed by the HMAC-SHA256 of the body with the
 rule's **Signing secret**. Verify it on your server. A target that has its own format, such as a Discord webhook, needs
 the payload as is: switch on **Send the payload as is** and write the body the target expects.
 
@@ -128,7 +128,7 @@ access. **Summarize failures** gives an overview of why runs failed.
 - A rule runs as the person who last saved it, and only while that person is still a member of the project with the member role or higher. If they leave, runs fail until an admin opens the rule and saves it again.
 - A rule that triggers another rule is followed for three levels at most. Rules cannot loop forever.
 - Outgoing webhook addresses must be public `https://` addresses. Redirects are not followed and a call times out after 10 seconds. The target must answer with a success status. A payload may be 256 KB at most.
-- An administrator can relax this with `WORK_WEBHOOK_ALLOW_HTTP` (plain `http://`) and `WORK_WEBHOOK_ALLOW_PRIVATE` (internal addresses; for local development only). See [Configuration](/CONFIGURATION).
-- E-mail goes to project members only, unless an administrator sets `WORK_ALLOW_EXTERNAL_EMAIL`. One rule may send 20 e-mails per hour. A message may be 20,000 characters long.
+- An administrator can relax this with `SAMAN_WEBHOOK_ALLOW_HTTP` (plain `http://`) and `SAMAN_WEBHOOK_ALLOW_PRIVATE` (internal addresses; for local development only). See [Configuration](/CONFIGURATION).
+- E-mail goes to project members only, unless an administrator sets `SAMAN_ALLOW_EXTERNAL_EMAIL`. One rule may send 20 e-mails per hour. A message may be 20,000 characters long.
 
 Next: [People and access](/access), [Service desks](/service-desk), [Using the API](/api).

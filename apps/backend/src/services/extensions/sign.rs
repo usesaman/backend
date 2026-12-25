@@ -1,4 +1,4 @@
-//! Signatures: Ed25519 over a fixed statement (work-extension-sdk, docs/signing.md).
+//! Signatures: Ed25519 over a fixed statement (extension-sdk, docs/signing.md).
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use ed25519_dalek::{Signature, VerifyingKey};

@@ -1,4 +1,4 @@
-//! `repository.json` (work-extension-sdk, schemas/repository.schema.json, schema version 1).
+//! `repository.json` (extension-sdk, schemas/repository.schema.json, schema version 1).
 
 use std::collections::BTreeSet;
 

@@ -1303,7 +1303,7 @@ async fn files_are_sniffed_scoped_and_served_safely(db: PgPool) {
     let (other, _, _) = c.register("other@example.test").await;
 
     fn multipart(name: &str, bytes: &[u8]) -> (String, Vec<u8>) {
-        let b = "----work-test-boundary";
+        let b = "----saman-test-boundary";
         let mut body = format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{name}\"\r\nContent-Type: image/png\r\n\r\n").into_bytes();
         body.extend_from_slice(bytes);
         body.extend_from_slice(format!("\r\n--{b}--\r\n").as_bytes());
@@ -1592,7 +1592,7 @@ async fn changing_the_password_revokes_api_tokens(db: PgPool) {
 
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs DATABASE_URL"]
-async fn api_tokens_work_with_basic_auth_and_cannot_escalate(db: PgPool) {
+async fn api_tokens_saman_with_basic_auth_and_cannot_escalate(db: PgPool) {
     let c = Client::new(db);
     let w = world(&c).await;
 
@@ -3150,7 +3150,7 @@ async fn list_e_mail_invites_need_mail_and_a_list_admin(db: PgPool) {
             port: 1,
             user: None,
             pass: None,
-            from: "work <noreply@work.test>".into(),
+            from: "saman <noreply@saman.test>".into(),
             tls: "none".into(),
         });
     });
@@ -3804,7 +3804,7 @@ async fn limited_members_get_only_the_files_of_issues_they_see(db: PgPool) {
     let upload = |token: String| {
         let (c, w, png) = (&c, &w, png.clone());
         async move {
-            let b = "----work-test-boundary";
+            let b = "----saman-test-boundary";
             let mut body = format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\n").into_bytes();
             body.extend_from_slice(&png);
             body.extend_from_slice(format!("\r\n--{b}--\r\n").as_bytes());
@@ -4397,7 +4397,7 @@ async fn files_are_attached_to_issues(db: PgPool) {
         )
         .await;
     let card = card["id"].as_str().unwrap().to_owned();
-    let b = "----work-test-boundary";
+    let b = "----saman-test-boundary";
     let mut body = format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\n").into_bytes();
     body.extend_from_slice(b"some notes");
     body.extend_from_slice(format!("\r\n--{b}--\r\n").as_bytes());

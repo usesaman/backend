@@ -38,7 +38,7 @@ function apiUrl(): string {
 
 /**
  * Monitoring tools that raise alerts: each has an API key (shown once) and, when the instance has
- * a mail domain, an address. The API speaks Opsgenie's, so tools with an Opsgenie integration work
+ * a mail domain, an address. The API speaks Opsgenie's, so tools with an Opsgenie integration saman
  * by changing its URL.
  */
 export function IntegrationSettings({ workspaceId }: { workspaceId: string }) {
@@ -377,7 +377,7 @@ function HowToConnect({ apiKey }: { apiKey?: string }) {
   const snippets = [
     {
       id: 'alertmanager',
-      code: `receivers:\n  - name: work\n    opsgenie_configs:\n      - api_key: ${key}\n        api_url: ${url}`,
+      code: `receivers:\n  - name: saman\n    opsgenie_configs:\n      - api_key: ${key}\n        api_url: ${url}`,
     },
     {
       id: 'grafana',

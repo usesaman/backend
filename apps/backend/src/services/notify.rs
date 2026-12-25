@@ -107,12 +107,12 @@ pub async fn create(s: &AppState, n: NewNotification) -> Result<(), sqlx::Error>
                 None => s.config.frontend_url.to_string(),
             };
             let html = format!(
-                "<p>Hello {},</p><p>{}</p><p><a href=\"{}\">Open in work</a></p>",
+                "<p>Hello {},</p><p>{}</p><p><a href=\"{}\">Open in saman</a></p>",
                 mailer::escape_html(&first),
                 mailer::escape_html(&n.message),
                 mailer::escape_html(&url)
             );
-            mailer::send(s, email, "work notification".into(), html);
+            mailer::send(s, email, "saman notification".into(), html);
         }
     }
     if matches!(n.kind, "mention" | "assigned" | "comment" | "stage_updated") {

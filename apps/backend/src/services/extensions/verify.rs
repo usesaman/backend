@@ -1,6 +1,6 @@
 //! The host call `verify`: lets a module check the signature a sender put on a call from outside (a
 //! webhook) without ever holding the secret. The module names a secret setting and hands over the message
-//! that was signed and the signature it was sent; work computes HMAC-SHA256 with the secret, compares in
+//! that was signed and the signature it was sent; saman computes HMAC-SHA256 with the secret, compares in
 //! constant time and returns only whether they match, never the MAC itself.
 
 use base64::{engine::general_purpose::STANDARD, Engine};

@@ -138,7 +138,7 @@ async fn registration_options(
     Ok(Json(CeremonyOptions {
         challenge_id,
         options: json!({
-            "rp": {"id": rp.id, "name": "work"},
+            "rp": {"id": rp.id, "name": "saman"},
             "user": {"id": b64(user.id.as_bytes()), "name": email, "displayName": format!("{first} {last}").trim()},
             "challenge": b64(&challenge),
             "pubKeyCredParams": [{"type": "public-key", "alg": -7}],

@@ -26,8 +26,8 @@ purpose: the model belongs on your own network, and anything that needs a secret
 backend sends issue text only to this address. Every change is written to the administration's audit log
 (`ai.set`, `ai.remove`).
 
-**From the environment.** Instead of the app you can set `WORK_AI_MODEL_URL` (and optionally
-`WORK_AI_MODEL_NAME`, `WORK_AI_MAX_OUTPUT_TOKENS`, see [Configuration](/CONFIGURATION)). That is used while the
+**From the environment.** Instead of the app you can set `SAMAN_AI_MODEL_URL` (and optionally
+`SAMAN_AI_MODEL_NAME`, `SAMAN_AI_MAX_OUTPUT_TOKENS`, see [Configuration](/CONFIGURATION)). That is used while the
 administration has no setting of its own; a setting saved in the app wins. With several backend instances, a change
 reaches all of them within about 15 seconds.
 
@@ -37,7 +37,7 @@ It runs next to the backend on an internal network with no internet access.
 
 ```sh
 # 1. put a GGUF model of your choice into ./models, then
-echo 'WORK_AI_MODEL_URL=http://model:8081' >> .env
+echo 'SAMAN_AI_MODEL_URL=http://model:8081' >> .env
 docker compose -f packages/deploy/docker-compose.yml --env-file .env --profile ai up -d
 ```
 
@@ -83,15 +83,15 @@ The app explains it too: **Account settings → API tokens** shows the address, 
 a JSON configuration for other clients and the list of tools, below the tokens the agent signs in with. It works
 whether or not the AI features are on.
 
-The endpoint is `POST <WORK_FRONTEND_URL>/api/v1/mcp` (Streamable HTTP, JSON responses, no sessions). It
+The endpoint is `POST <SAMAN_FRONTEND_URL>/api/v1/mcp` (Streamable HTTP, JSON responses, no sessions). It
 authenticates with a [personal API token](/api): `Authorization: Bearer wrk_…`. A tool does exactly what the
 matching API route does with your permissions, so an agent can never reach more than you can.
 
 **Claude Code**
 
 ```sh
-claude mcp add --transport http work https://work.example.com/api/v1/mcp \
-  --header "Authorization: Bearer $WORK_TOKEN"
+claude mcp add --transport http saman https://saman.example.com/api/v1/mcp \
+  --header "Authorization: Bearer $SAMAN_TOKEN"
 ```
 
 **Cursor and other clients** (`mcp.json`)
@@ -99,9 +99,9 @@ claude mcp add --transport http work https://work.example.com/api/v1/mcp \
 ```json
 {
   "mcpServers": {
-    "work": {
-      "url": "https://work.example.com/api/v1/mcp",
-      "headers": { "Authorization": "Bearer ${env:WORK_TOKEN}" }
+    "saman": {
+      "url": "https://saman.example.com/api/v1/mcp",
+      "headers": { "Authorization": "Bearer ${env:SAMAN_TOKEN}" }
     }
   }
 }

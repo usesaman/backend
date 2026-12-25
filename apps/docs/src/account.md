@@ -51,7 +51,7 @@ devices. If you forgot it, use the link on the sign-in page.
 ### Two-factor authentication
 
 Two-factor authentication asks for a code from an authenticator app in addition to your password. The panel shows
-only if your administrator has made it available (it needs `WORK_ENCRYPTION_KEY`, see [Configuration](/CONFIGURATION)).
+only if your administrator has made it available (it needs `SAMAN_ENCRYPTION_KEY`, see [Configuration](/CONFIGURATION)).
 
 1. Choose **Set up two-factor authentication** and enter your password.
 2. Scan the QR code with your authenticator app. If you cannot scan it, enter the shown key by hand.

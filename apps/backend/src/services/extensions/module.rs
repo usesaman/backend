@@ -36,7 +36,7 @@ pub enum Start {
     Person(Person),
     Event,
     Hook,
-    /// The administrator installed, switched on or off, or removed the app: work tells it.
+    /// The administrator installed, switched on or off, or removed the app: saman tells it.
     Lifecycle,
 }
 

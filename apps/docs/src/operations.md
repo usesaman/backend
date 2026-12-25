@@ -11,7 +11,7 @@ Operations is part of every workspace: **Alerts**,
 - **Alerts** come from monitoring tools or are raised by hand. A repeat of an open alert with the same alias only
   counts up. People are told in the app, by e-mail and on Slack (their notification settings apply). Acknowledge,
   close, snooze, add notes, assign an owner.
-- **Incidents** gather alerts, keep stakeholders informed with updates, link an issue for the follow-up work, and
+- **Incidents** gather alerts, keep stakeholders informed with updates, link an issue for the follow-up saman, and
   end with a post-incident review written as a wiki page.
 
 ## Connecting monitoring tools
@@ -24,23 +24,23 @@ Prometheus Alertmanager:
 
 ```yaml
 receivers:
-  - name: work
+  - name: saman
     opsgenie_configs:
       - api_key: <API key>
-        api_url: https://work.example.com/api/v1/ops/
+        api_url: https://saman.example.com/api/v1/ops/
 ```
 
-Grafana: a contact point of type **Opsgenie** with the API URL `https://work.example.com/api/v1/ops/v2/alerts`.
+Grafana: a contact point of type **Opsgenie** with the API URL `https://saman.example.com/api/v1/ops/v2/alerts`.
 
 Anything else:
 
 ```sh
-curl -X POST https://work.example.com/api/v1/ops/v2/alerts \
-  -H "Authorization: GenieKey $WORK_OPS_KEY" -H 'Content-Type: application/json' \
+curl -X POST https://saman.example.com/api/v1/ops/v2/alerts \
+  -H "Authorization: GenieKey $SAMAN_OPS_KEY" -H 'Content-Type: application/json' \
   -d '{"message":"Disk full on db-1","alias":"disk-db-1","priority":"P2"}'
 # resolved
-curl -X POST "https://work.example.com/api/v1/ops/v2/alerts/disk-db-1/close?identifierType=alias" \
-  -H "Authorization: GenieKey $WORK_OPS_KEY" -H 'Content-Type: application/json' -d '{}'
+curl -X POST "https://saman.example.com/api/v1/ops/v2/alerts/disk-db-1/close?identifierType=alias" \
+  -H "Authorization: GenieKey $SAMAN_OPS_KEY" -H 'Content-Type: application/json' -d '{}'
 ```
 
 With a service desk mail domain configured (see [Configuration](/CONFIGURATION#service-desks)), an integration can

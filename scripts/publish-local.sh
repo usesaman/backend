@@ -14,7 +14,7 @@
 #   npm run publish:local -- --all        # every image, like a release build
 #   npm run publish:local -- backend frontend  # only the named projects
 #
-# Pushes docker.io/eversit/work-backend and docker.io/eversit/work-frontend (override with
+# Pushes ghcr.io/usesaman/backend and ghcr.io/usesaman/frontend (override with
 # IMAGE_REGISTRY / IMAGE_NAMESPACE). Requires `docker login` beforehand (Docker Hub access token
 # with Read & Write). Run the login once, inside WSL2 if you're on Windows - that's the Docker CLI
 # this script actually uses there. Version tags come from releases (see release.yml); this script
@@ -46,8 +46,8 @@ registry="${IMAGE_REGISTRY:-docker.io}"
 owner=$(echo "${IMAGE_NAMESPACE:-eversit}" | tr '[:upper:]' '[:lower:]')
 base="${registry}/${owner}"
 
-export EVERSIT_WORK_BACKEND="${base}/work-backend"
-export EVERSIT_WORK_FRONTEND="${base}/work-frontend"
+export SAMAN_BACKEND="${base}/saman-backend"
+export SAMAN_FRONTEND="${base}/saman-frontend"
 
 echo "Registry namespace: ${base}"
 

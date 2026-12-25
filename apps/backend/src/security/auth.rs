@@ -212,7 +212,7 @@ impl FromRequestParts<AppState> for McpUser {
     }
 }
 
-/// Set by work itself, in process, on the request it makes for an app that acts as its own account (see
+/// Set by saman itself, in process, on the request it makes for an app that acts as its own account (see
 /// `services::extensions::service_account`). A request that comes from outside cannot carry it: extensions
 /// are not part of what is on the wire.
 #[derive(Clone, Copy)]

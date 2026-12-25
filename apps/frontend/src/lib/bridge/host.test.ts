@@ -42,7 +42,7 @@ const context: HostContext = {
   theme: { mode: 'dark', accent: '#6e5dc6' },
   user: { id: 'u1', displayName: 'Ada', email: 'ada@example.test' },
   issue: { id: 'x1', key: 'WORK-12', title: 'Secret title' },
-  project: { id: 'p1', key: 'WORK', name: 'Work' },
+  project: { id: 'p1', key: 'SAMAN', name: 'Work' },
 };
 
 function setup(over: Partial<HostOptions> = {}, scopes = ['ui:contribute']) {
@@ -84,7 +84,7 @@ describe('context', () => {
     const v = visibleContext(context, new Set(['ui:contribute']));
     expect(v.user).toEqual({ id: 'u1', displayName: 'Ada' });
     expect(v.issue).toEqual({ id: 'x1', key: 'WORK-12' });
-    expect(v.project).toEqual({ id: 'p1', key: 'WORK' });
+    expect(v.project).toEqual({ id: 'p1', key: 'SAMAN' });
   });
   it('adds the details with the scopes', () => {
     const v = visibleContext(
@@ -293,7 +293,7 @@ describe('ui', () => {
       (await t.ask(9, 'ui.toast', { kind: 'info', message: 'a' })).result,
     ).toEqual({});
   });
-  it('navigates only to places inside work', async () => {
+  it('navigates only to places inside saman', async () => {
     const t = setup();
     expect(
       (await t.ask(1, 'ui.navigate', { to: { type: 'issue', key: 'WORK-12' } }))

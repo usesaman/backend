@@ -1,4 +1,4 @@
-//! Credentials of apps that work renews itself (`services::extensions::credentials`): their state, checking
+//! Credentials of apps that saman renews itself (`services::extensions::credentials`): their state, checking
 //! one, disconnecting, and signing in to a service in the browser (authorization code with PKCE).
 //!
 //! The browser sign-in: the administrator asks for the address to go to (`authorize`, a signed-in request).
@@ -59,7 +59,7 @@ pub struct CredentialOut {
     pub status: String,
     /// Everything it is asked with is set: client id, client secret, refresh token as the grant needs.
     pub configured: bool,
-    /// When the access token in hand runs out. Work renews it when it is used.
+    /// When the access token in hand runs out. Saman renews it when it is used.
     pub expires_at: Option<DateTime<Utc>>,
     pub connected_at: Option<DateTime<Utc>>,
     /// The service's error code when it refused, never more.

@@ -1,7 +1,7 @@
 # How work works
 
-This page explains what runs when you run work, where your data lives and what the server does on its own. It is
-for the people who install and look after an instance. You do not need it to use work, but it helps to understand
+This page explains what runs when you run saman, where your data lives and what the server does on its own. It is
+for the people who install and look after an instance. You do not need it to use saman, but it helps to understand
 what to back up, what to monitor and what leaves your server.
 
 ## The parts
@@ -18,7 +18,7 @@ browser ──▶ frontend ──/api/v1──▶ backend ──▶ PostgreSQL
 | **Backend**         | The API. It checks who you are and what you may do, stores everything and does the work in the background.         |
 | **PostgreSQL**      | All the data: projects, issues, wiki pages, accounts, settings. Also where several backends pass live updates on.  |
 | **File storage**    | Attachments, images and wiki files: a disk, an S3 bucket or Azure Blob Storage. Optionally encrypted.              |
-| **Mail (optional)** | Invitations, password resets, notifications and automations that send mail. Without it work runs, without mail.    |
+| **Mail (optional)** | Invitations, password resets, notifications and automations that send mail. Without it saman runs, without mail.   |
 
 Only the frontend is reachable from outside. The backend lives on an internal network and trusts nobody: every call
 is checked against the database, not against what the browser claims.
@@ -35,16 +35,16 @@ is checked against the database, not against what the browser claims.
 
 ## Where things are stored
 
-| What                                      | Where                              | Back it up with                         |
-| ----------------------------------------- | ---------------------------------- | --------------------------------------- |
-| Projects, issues, pages, people, settings | PostgreSQL                         | Database backups and work's own backups |
-| Uploaded files                            | The `uploads` volume, S3 or Azure  | Volume or bucket backups                |
-| Backups made by work                      | A backup target: disk, S3 or Azure | Keep them somewhere else than the data  |
-| Secrets and keys                          | Your `.env` or Kubernetes Secret   | Your secret store                       |
-| Packages of installed apps                | The file storage                   | With the files                          |
+| What                                      | Where                              | Back it up with                          |
+| ----------------------------------------- | ---------------------------------- | ---------------------------------------- |
+| Projects, issues, pages, people, settings | PostgreSQL                         | Database backups and saman's own backups |
+| Uploaded files                            | The `uploads` volume, S3 or Azure  | Volume or bucket backups                 |
+| Backups made by saman                     | A backup target: disk, S3 or Azure | Keep them somewhere else than the data   |
+| Secrets and keys                          | Your `.env` or Kubernetes Secret   | Your secret store                        |
+| Packages of installed apps                | The file storage                   | With the files                           |
 
-The keys matter as much as the data: without `WORK_ENCRYPTION_KEY` what it encrypted (two-factor secrets, secrets
-of apps, optionally files) cannot be read again, and without `WORK_BACKUP_KEY` an encrypted backup cannot be
+The keys matter as much as the data: without `SAMAN_ENCRYPTION_KEY` what it encrypted (two-factor secrets, secrets
+of apps, optionally files) cannot be read again, and without `SAMAN_BACKUP_KEY` an encrypted backup cannot be
 restored. See [Upgrade and backup](/operate).
 
 ## What runs on its own
@@ -58,8 +58,8 @@ The backend starts a few jobs next to answering requests:
 - **Live updates.** When you and a colleague edit the same page, or a notification arrives, the update goes through
   PostgreSQL (`LISTEN/NOTIFY`) so a reader connected to any backend gets it.
 - **Reading app repositories.** The indexes of the repositories you added are refreshed now and then
-  (`WORK_EXTENSIONS_REFRESH_MINUTES`).
-- **Looking for a new release** (twice a day, unless you turn it off with `WORK_UPDATE_CHECK=false`). The request
+  (`SAMAN_EXTENSIONS_REFRESH_MINUTES`).
+- **Looking for a new release** (twice a day, unless you turn it off with `SAMAN_UPDATE_CHECK=false`). The request
   carries nothing about your instance.
 
 ## What happens when it starts
@@ -70,16 +70,16 @@ back to an older version you restore a backup. Frontend and backend of an instan
 
 ## What leaves your server
 
-work calls out only for things you set up:
+saman calls out only for things you set up:
 
 | To                               | When                                                                                         |
 | -------------------------------- | -------------------------------------------------------------------------------------------- |
-| Your mail server                 | If `WORK_SMTP_HOST` is set.                                                                  |
+| Your mail server                 | If `SAMAN_SMTP_HOST` is set.                                                                 |
 | Slack                            | If you connect it.                                                                           |
 | Sign-in providers (SSO)          | If you configure Google, GitHub, Microsoft, Slack, OpenID Connect or SAML.                   |
 | Outgoing webhooks of automations | To the addresses someone put in an automation. Only public https hosts, unless you relax it. |
 | Apps                             | Only to the addresses you approved when installing the app. See [Apps](/apps).               |
-| Your language model              | If you set `WORK_AI_MODEL_URL`: your own server, see [AI assistant](/ai).                    |
+| Your language model              | If you set `SAMAN_AI_MODEL_URL`: your own server, see [AI assistant](/ai).                   |
 | GitHub                           | The check for a newer release, unless switched off.                                          |
 
 The only call that is not yours is the check for a new release, and it carries nothing about your instance.

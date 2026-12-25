@@ -71,7 +71,7 @@ pub fn substitute(value: &Value, trigger: &Value) -> Value {
 }
 
 /// The headers a person added to a web request: `[{"name": "Authorization", "value": "Bearer …"}]`.
-/// A few are the server's own business, and none may start with `x-work-` (those say who sent it).
+/// A few are the server's own business, and none may start with `x-saman-` (those say who sent it).
 fn custom_headers(cfg: &Value) -> ApiResult<Vec<(String, String)>> {
     const OWN: [&str; 8] = [
         "host",
@@ -96,7 +96,10 @@ fn custom_headers(cfg: &Value) -> ApiResult<Vec<(String, String)>> {
             continue;
         }
         let lower = name.to_ascii_lowercase();
-        if OWN.contains(&lower.as_str()) || lower.starts_with("x-work-") {
+        if OWN.contains(&lower.as_str())
+            || lower.starts_with("x-saman-")
+            || lower.starts_with("x-work-")
+        {
             return Err(bad(format!("the header `{name}` cannot be set")));
         }
         if reqwest::header::HeaderName::from_bytes(name.as_bytes()).is_err() {
@@ -886,15 +889,16 @@ async fn execute_steps(s: &AppState, run_id: Uuid, input: &RunInput) -> ApiResul
                     Some(bytes)
                 };
                 let mut headers: Vec<(String, String)> = vec![
-                    ("x-work-event".into(), "automation.run".into()),
-                    ("x-work-delivery".into(), run_id.to_string()),
+                    ("x-saman-event".into(), "automation.run".into()),
+                    ("x-saman-delivery".into(), run_id.to_string()),
                 ];
                 if let Some(b) = &body {
                     headers.push((
-                        "x-work-signature".into(),
+                        "x-saman-signature".into(),
                         sign(&signing_key(&s.config.jwt_secret, automation), b),
                     ));
                 }
+                let mut headers = crate::security::with_old_header_names(headers);
                 headers.extend(custom_headers(&cfg)?);
                 let delivery = crate::security::ssrf::Delivery {
                     url,
@@ -1006,7 +1010,7 @@ async fn execute_steps(s: &AppState, run_id: Uuid, input: &RunInput) -> ApiResul
                 }
                 let subject: String = cfg["subject"]
                     .as_str()
-                    .unwrap_or("Notification from work")
+                    .unwrap_or("Notification from saman")
                     .chars()
                     .filter(|c| !c.is_control())
                     .take(200)
@@ -1019,7 +1023,7 @@ async fn execute_steps(s: &AppState, run_id: Uuid, input: &RunInput) -> ApiResul
                 if let Some(card) = card_id {
                     let url = crate::services::notify::card_url(s, workspace_id, *card);
                     html.push_str(&format!(
-                        "<p><a href=\"{}\">Open in work</a></p>",
+                        "<p><a href=\"{}\">Open in saman</a></p>",
                         crate::services::mailer::escape_html(&url)
                     ));
                 }
@@ -1283,7 +1287,7 @@ mod tests {
             ok,
             vec![("authorization".to_string(), "Bearer abc".to_string())]
         );
-        for bad_name in ["Host", "X-Work-Signature", "bad name", "Content-Length"] {
+        for bad_name in ["Host", "X-Saman-Signature", "bad name", "Content-Length"] {
             assert!(
                 custom_headers(&json!({"headers": [{"name": bad_name, "value": "x"}]})).is_err(),
                 "{bad_name}"

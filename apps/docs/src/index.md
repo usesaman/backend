@@ -1,12 +1,12 @@
 ---
 layout: home
 hero:
-  name: work
+  name: saman
   text: Work management you host yourself
   tagline: Boards, backlog and sprints, a wiki, service desks and asset management. On your own server, running in ten minutes.
   image:
     src: /logo.svg
-    alt: work
+    alt: saman
   actions:
     - theme: brand
       text: Get started
@@ -16,7 +16,7 @@ hero:
       link: /install
     - theme: alt
       text: GitHub
-      link: https://github.com/EversIT/work
+      link: https://github.com/usesaman/backend
 features:
   - icon: 🗂️
     title: Boards, backlog and sprints
@@ -60,7 +60,7 @@ features:
     linkText: Automations
   - icon: 🧩
     title: Apps and a marketplace
-    details: Extend work with signed apps from repositories you trust. Each one gets only the permissions you approve.
+    details: Extend saman with signed apps from repositories you trust. Each one gets only the permissions you approve.
     link: /apps
     linkText: Apps
 ---
@@ -77,8 +77,8 @@ features:
 ### Get the compose file
 
 ```sh
-mkdir work && cd work
-curl -fsSLO https://raw.githubusercontent.com/EversIT/work/main/packages/deploy/docker-compose.yml
+mkdir saman && cd saman
+curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/packages/deploy/docker-compose.yml
 ```
 
 </div>

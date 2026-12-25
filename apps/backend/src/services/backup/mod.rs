@@ -1,7 +1,7 @@
 //! Backups of the whole instance, and restoring one.
 //!
 //! A backup is one archive (see `archive`): every table of the database, read in a single
-//! repeatable-read snapshot, so it is consistent even while people work, plus every stored file.
+//! repeatable-read snapshot, so it is consistent even while people saman, plus every stored file.
 //! It is put together in the backup directory and then copied to each target: a folder there, an
 //! S3-compatible bucket or an Azure Blob container. Older backups beyond a target's `keep` are
 //! deleted afterwards.
@@ -364,15 +364,15 @@ pub async fn restore_archive(s: &AppState, path: &FsPath) -> Result<Summary, Str
 // ---- runs -------------------------------------------------------------------------------------
 
 /// The directory archives are put together in.
-pub fn work_dir(s: &AppState) -> Result<PathBuf, String> {
+pub fn saman_dir(s: &AppState) -> Result<PathBuf, String> {
     let dir = PathBuf::from(&s.config.backup_dir).join(".work");
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     Ok(dir)
 }
 
-/// `work-backup-20261211-020000.workbackup`; names sort by time.
+/// `saman-backup-20261211-020000.samanbackup`; names sort by time.
 pub fn object_name(at: DateTime<Utc>) -> String {
-    format!("work-backup-{}.workbackup", at.format("%Y%m%d-%H%M%S"))
+    format!("saman-backup-{}.samanbackup", at.format("%Y%m%d-%H%M%S"))
 }
 
 /// Makes one archive and copies it to each target, recording a run per target.
@@ -407,7 +407,7 @@ pub async fn run_backup(
     tokio::spawn(async move {
         let name = object_name(Utc::now());
         let made = async {
-            let path = work_dir(&state)?.join(format!("{}.part", Uuid::new_v4()));
+            let path = saman_dir(&state)?.join(format!("{}.part", Uuid::new_v4()));
             let summary = create_archive(&state, &path).await;
             summary.map(|s| (path, s)).map_err(|e| e.to_string())
         }
@@ -555,7 +555,7 @@ mod tests {
     #[test]
     fn names_sort_by_time_and_identifiers_are_quoted() {
         let a = object_name(Utc.with_ymd_and_hms(2026, 1, 2, 3, 4, 5).unwrap());
-        assert_eq!(a, "work-backup-20260102-030405.workbackup");
+        assert_eq!(a, "saman-backup-20260102-030405.samanbackup");
         assert_eq!(quote(r#"we"ird"#), r#""we""ird""#);
         assert!(excluded("backup_runs") && excluded("_sqlx_migrations") && !excluded("users"));
     }

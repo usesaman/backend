@@ -1,5 +1,5 @@
 /**
- * The host side of the bridge between work and an app's page (protocol 1, see the SDK's
+ * The host side of the bridge between saman and an app's page (protocol 1, see the SDK's
  * docs/bridge.md). The page runs in a sandboxed frame with no token and no network; everything it
  * can do arrives here as a message over a MessageChannel port, and this file decides.
  *

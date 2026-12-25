@@ -8,10 +8,10 @@ map your tables onto fixed columns. Writing them is the only part that needs kno
 deployment; everything after it is automatic and tested.
 
 ```
-WORK_MIGRATE_SOURCE_URL=postgres://reader@old-db/upstream \
-WORK_DATABASE_URL=... WORK_JWT_SECRET=... WORK_FRONTEND_URL=... \
-work-backend migrate-upstream --dry-run            # reads and checks, writes nothing
-work-backend migrate-upstream [--schema work_export]
+SAMAN_MIGRATE_SOURCE_URL=postgres://reader@old-db/upstream \
+SAMAN_DATABASE_URL=... SAMAN_JWT_SECRET=... SAMAN_FRONTEND_URL=... \
+saman-backend migrate-upstream --dry-run            # reads and checks, writes nothing
+saman-backend migrate-upstream [--schema saman_export]
 ```
 
 The target server must have run its migrations (start it once). Use read-only access to the source. The
@@ -20,7 +20,7 @@ exit status is `0` for a clean import, `1` when the report lists problems (the i
 
 ## The contract
 
-All views live in one schema (default `work_export`). Ids can be integers, UUIDs or text; they are only used
+All views live in one schema (default `saman_export`). Ids can be integers, UUIDs or text; they are only used
 to relate rows. Columns that may be `NULL` are marked.
 
 | View              | Columns                                                                                                                                         |
@@ -45,8 +45,8 @@ translates them to the imported users and reports the ones it cannot match. Date
 Sketch of one view (your table and column names will differ):
 
 ```sql
-CREATE SCHEMA work_export;
-CREATE VIEW work_export.users AS
+CREATE SCHEMA saman_export;
+CREATE VIEW saman_export.users AS
   SELECT u.id, u.email, u."firstName" AS first_name, u."lastName" AS last_name,
          u.password AS password_hash, u."createdAt" AS created_at
     FROM public."user" u;

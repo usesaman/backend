@@ -1,5 +1,5 @@
 //! Alerts from monitoring tools, through an API that speaks Opsgenie's Alert API v2. Tools with an
-//! Opsgenie integration (Prometheus Alertmanager, Grafana, Zabbix, Uptime Kuma, …) work unchanged:
+//! Opsgenie integration (Prometheus Alertmanager, Grafana, Zabbix, Uptime Kuma, …) saman unchanged:
 //! set their API URL to `<instance>/api/v1/ops/` and their API key to an integration's key.
 //!
 //! Authentication is the integration's key, as `Authorization: GenieKey <key>`

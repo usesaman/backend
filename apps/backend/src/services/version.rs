@@ -1,7 +1,7 @@
 //! Which version runs, and whether a newer one was released.
 //!
-//! The running version comes from the image (`WORK_VERSION`, set from the release tag). Unless
-//! `WORK_UPDATE_CHECK=false`, the server asks GitHub for the newest release at start and then
+//! The running version comes from the image (`SAMAN_VERSION`, set from the release tag). Unless
+//! `SAMAN_UPDATE_CHECK=false`, the server asks GitHub for the newest release at start and then
 //! twice a day. The request carries nothing about the instance (a fixed user agent, no
 //! identifiers, no counts); only administrators are shown the result.
 
@@ -16,7 +16,7 @@ use utoipa::ToSchema;
 use crate::state::AppState;
 
 /// Where releases are published.
-pub const RELEASES: &str = "https://api.github.com/repos/EversIT/work/releases/latest";
+pub const RELEASES: &str = "https://api.github.com/repos/usesaman/backend/releases/latest";
 const EVERY: Duration = Duration::from_secs(12 * 3600);
 
 #[derive(Clone, Serialize, ToSchema)]
@@ -85,7 +85,7 @@ async fn fetch() -> Result<Option<Release>, reqwest::Error> {
     let v: Value = reqwest::Client::builder()
         .timeout(Duration::from_secs(10))
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent("work-update-check")
+        .user_agent("saman-update-check")
         .build()?
         .get(RELEASES)
         .header("accept", "application/vnd.github+json")
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn only_real_releases_are_offered() {
-        let good = json!({"tag_name": "v0.2.0", "html_url": "https://github.com/EversIT/work/releases/tag/v0.2.0",
+        let good = json!({"tag_name": "v0.2.0", "html_url": "https://github.com/usesaman/backend/releases/tag/v0.2.0",
                           "published_at": "2026-12-10T10:00:00Z", "draft": false, "prerelease": false});
         let r = release_from(&good).unwrap();
         assert_eq!(r.version, "0.2.0");

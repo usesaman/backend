@@ -14,7 +14,7 @@ pub enum Command {
     /// Print the OpenAPI document. Needs neither a database nor secrets, so CI and the frontend's
     /// client generator can run it.
     Openapi,
-    /// `migrate-upstream [--dry-run] [--schema NAME]`, source in `WORK_MIGRATE_SOURCE_URL`.
+    /// `migrate-upstream [--dry-run] [--schema NAME]`, source in `SAMAN_MIGRATE_SOURCE_URL`.
     MigrateUpstream {
         dry_run: bool,
         schema: String,
@@ -23,7 +23,7 @@ pub enum Command {
     MakeAdmin {
         email: String,
     },
-    /// `backup [file]`: writes a complete backup (default: into WORK_BACKUP_DIR).
+    /// `backup [file]`: writes a complete backup (default: into SAMAN_BACKUP_DIR).
     Backup {
         out: Option<String>,
     },
@@ -31,7 +31,7 @@ pub enum Command {
     Restore {
         file: String,
     },
-    /// `encrypt-files`: encrypts the files stored before `WORK_ENCRYPTION_KEY` was set, in place.
+    /// `encrypt-files`: encrypts the files stored before `SAMAN_ENCRYPTION_KEY` was set, in place.
     EncryptFiles,
 }
 
@@ -47,13 +47,13 @@ impl Command {
                     .position(|a| a == "--schema")
                     .and_then(|i| args.get(i + 1))
                     .cloned()
-                    .unwrap_or_else(|| "work_export".into()),
+                    .unwrap_or_else(|| "saman_export".into()),
             },
             Some("make-admin") => match args.get(1) {
                 Some(email) => Command::MakeAdmin {
                     email: email.trim().to_lowercase(),
                 },
-                None => fail(2, "usage: work-backend make-admin <e-mail>"),
+                None => fail(2, "usage: saman-backend make-admin <e-mail>"),
             },
             Some("backup") => Command::Backup {
                 out: args.get(1).cloned(),
@@ -62,7 +62,7 @@ impl Command {
                 (Some(file), true) if file != "--yes" => Command::Restore { file: file.clone() },
                 _ => fail(
                     2,
-                    "usage: work-backend restore <file> --yes   (replaces ALL data with the backup's)",
+                    "usage: saman-backend restore <file> --yes   (replaces ALL data with the backup's)",
                 ),
             },
             Some("encrypt-files") => Command::EncryptFiles,
@@ -150,11 +150,11 @@ pub async fn restore(state: &AppState, file: &str) {
 /// See `docs/DATA-MIGRATION.md`. The exit status is 0 for a clean import, 1 when the report lists
 /// problems (the import still went through) and 2 when it could not run.
 pub async fn migrate_upstream(state: &AppState, dry_run: bool, schema: String) {
-    let Some(url) = std::env::var("WORK_MIGRATE_SOURCE_URL")
+    let Some(url) = std::env::var("SAMAN_MIGRATE_SOURCE_URL")
         .ok()
         .filter(|v| !v.is_empty())
     else {
-        fail(2, "WORK_MIGRATE_SOURCE_URL must point at the source database (read-only access is enough)");
+        fail(2, "SAMAN_MIGRATE_SOURCE_URL must point at the source database (read-only access is enough)");
     };
     let source = PgPoolOptions::new()
         .max_connections(2)

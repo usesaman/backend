@@ -1,5 +1,5 @@
 //! Apps that run their own server: the administrator's settings for one, connecting it (the
-//! `installed` call hands it the secret that signs everything work sends it), and `app.call`, the
+//! `installed` call hands it the secret that signs everything saman sends it), and `app.call`, the
 //! bridge's way for a page to ask its own server something as the signed-in person.
 
 use chrono::{DateTime, Utc};
@@ -91,7 +91,7 @@ async fn load(s: &AppState, id: Uuid) -> ApiResult<App> {
 fn key(s: &AppState) -> ApiResult<&[u8; 32]> {
     s.config.encryption_key.as_ref().ok_or_else(|| {
         ApiError::BadRequest(
-            "apps with their own server or with secret settings need WORK_ENCRYPTION_KEY".into(),
+            "apps with their own server or with secret settings need SAMAN_ENCRYPTION_KEY".into(),
         )
     })
 }
@@ -168,7 +168,7 @@ pub struct AppSettingFieldOut {
     #[schema(value_type = Object)]
     pub value: Value,
     pub is_set: bool,
-    /// A secret can have a time after which work stops using it. Not secret itself.
+    /// A secret can have a time after which saman stops using it. Not secret itself.
     pub expires_at: Option<DateTime<Utc>>,
     /// That time has passed: the app is not given this secret any more.
     pub expired: bool,
@@ -183,7 +183,7 @@ pub struct AppSettingsOut {
     pub connected: bool,
     /// The app declares an `installed` call, so it can be connected.
     pub can_connect: bool,
-    /// Tokens work gets for the app and renews itself, and where each stands.
+    /// Tokens saman gets for the app and renews itself, and where each stands.
     pub credentials: Vec<super::extension_credentials::CredentialOut>,
 }
 
@@ -254,7 +254,7 @@ pub struct AppSettingsIn {
     /// Agree (or not) to a server on an internal address. This lets work reach the internal network
     /// on behalf of this app.
     pub allow_private: Option<bool>,
-    /// For secrets: the time after which work stops using the secret, or `null` for none. Only a secret
+    /// For secrets: the time after which saman stops using the secret, or `null` for none. Only a secret
     /// that is set can have one. Putting in a new value takes the old time away unless a new one comes
     /// with it, because the time belonged to the old value.
     #[schema(value_type = Option<Object>)]
@@ -446,7 +446,7 @@ async fn put_settings(
 
 // ---- connecting ------------------------------------------------------------------------------------
 
-/// Calls the app's `installed` endpoint and hands it the secret. From then on work calls the app.
+/// Calls the app's `installed` endpoint and hands it the secret. From then on saman calls the app.
 #[utoipa::path(post, operation_id = "connectApp", path = "/admin/extensions/apps/{id}/connect", tag = "extensions",
     params(("id" = Uuid, Path)),
     responses((status = 200, body = OkOut), (status = 400), (status = 404)), security(("bearer" = [])))]
@@ -516,7 +516,7 @@ pub struct AppCallOut {
     pub body: Value,
 }
 
-/// Asks the app's own server something on behalf of the signed-in person. work sends one signed POST
+/// Asks the app's own server something on behalf of the signed-in person. saman sends one signed POST
 /// to the server: the method, query and body of the call and the person are inside the signed body,
 /// so the server can trust who is asking. The server's answer is passed back, at most 1 MiB.
 /// An app of runtime `wasm` has no server: its module is run for the call instead (a fresh instance,
@@ -689,7 +689,7 @@ const HOOK_HEADERS: &[&str] = &[
 ];
 
 /// `POST /api/v1/apps/{id}/hooks/{name}`, with no sign-in: an outside service calls an endpoint an app
-/// declared (`contributes.endpoints`, scope `network:inbound`). work checks nothing about who calls: it
+/// declared (`contributes.endpoints`, scope `network:inbound`). saman checks nothing about who calls: it
 /// only limits size and rate and passes the call on to the app's server, signed as every call is, with
 /// the original body (so the app can verify the sender's own signature) and a fixed set of headers. The
 /// app decides what to trust. The caller learns only whether it worked.

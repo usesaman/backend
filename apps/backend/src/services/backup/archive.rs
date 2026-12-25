@@ -134,7 +134,7 @@ impl<R: Read> Opener<R> {
         let mut magic = [0u8; 8];
         inner.read_exact(&mut magic)?;
         if &magic != MAGIC {
-            return Err(invalid("this is not a backup of work"));
+            return Err(invalid("this is not a backup of saman"));
         }
         let mut flags = [0u8; 1];
         inner.read_exact(&mut flags)?;
@@ -145,14 +145,14 @@ impl<R: Read> Opener<R> {
                 inner.read_exact(&mut id)?;
                 if id != key_id(k) {
                     return Err(invalid(
-                        "the backup was encrypted with another WORK_BACKUP_KEY",
+                        "the backup was encrypted with another SAMAN_BACKUP_KEY",
                     ));
                 }
                 Some(Aes256Gcm::new(k.into()))
             }
             (1, None) => {
                 return Err(invalid(
-                    "the backup is encrypted; set WORK_BACKUP_KEY to the key it was made with",
+                    "the backup is encrypted; set SAMAN_BACKUP_KEY to the key it was made with",
                 ))
             }
             _ => return Err(invalid("unknown backup format")),
@@ -378,7 +378,7 @@ mod tests {
         assert!(read_all(&bytes, None)
             .unwrap_err()
             .to_string()
-            .contains("WORK_BACKUP_KEY"));
+            .contains("SAMAN_BACKUP_KEY"));
         let mut changed = bytes.clone();
         let n = changed.len();
         changed[n - 5] ^= 1;

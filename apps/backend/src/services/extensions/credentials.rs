@@ -1,12 +1,12 @@
-//! Tokens that work gets for an app from a service and keeps fresh (OAuth), so that a module can use a token
+//! Tokens that saman gets for an app from a service and keeps fresh (OAuth), so that a module can use a token
 //! that runs out without ever holding one.
 //!
 //! * A module writes the credential's key where it would write a secret's (`secret.<key>`, in a header of
 //!   `fetch`). `token` gives the current access token and renews it first if it is about to run out.
-//! * Three ways to get one: `client_credentials` (work asks with the client's id and secret), `refresh_token`
+//! * Three ways to get one: `client_credentials` (saman asks with the client's id and secret), `refresh_token`
 //!   (the administrator enters a refresh token) and `authorization_code` (the administrator signs in at the
 //!   service in the browser; `routes::extension_credentials`).
-//! * A renewal happens under a lock on the credential's row, so that two calls, or two instances of work,
+//! * A renewal happens under a lock on the credential's row, so that two calls, or two instances of saman,
 //!   never renew at once: a service that rotates refresh tokens would refuse the second and end the
 //!   connection. What was renewed meanwhile is used instead.
 //! * The request goes through the same checks as everything an app sends (`outbound`): https, no internal
@@ -203,7 +203,7 @@ async fn ask(s: &AppState, ctx: &Context, params: Vec<(&str, String)>) -> Result
         allow_private: s.config.extensions_allow_private,
         timeout: LONGEST_WAIT,
         max_answer: MAX_ANSWER,
-        user_agent: "work-app/1",
+        user_agent: "saman-app/1",
         keep_headers: &[],
     })
     .await;
@@ -267,10 +267,13 @@ async fn tell_administrators(s: &AppState, ctx: &Context, code: &str) -> usize {
         "<p>The app <strong>{app}</strong> has lost its connection to <strong>{credential}</strong>.</p>\
          <p>The service refused the access it had ({}). Until someone connects it again, the app cannot use the service.</p>\
          <p><a href=\"{link}\">Open the apps</a>, open the settings of {app} and sign in again or check the connection.</p>\
-         <p>You get this e-mail because you administer this work instance. It is sent once when the connection is lost.</p>",
+         <p>You get this e-mail because you administer this saman instance. It is sent once when the connection is lost.</p>",
         mailer::escape_html(code),
     );
-    let subject = notices::subject(&format!("work: {} has to be connected again", ctx.app_name));
+    let subject = notices::subject(&format!(
+        "saman: {} has to be connected again",
+        ctx.app_name
+    ));
     let n = admins.len();
     for to in admins {
         mailer::send(s, to, subject.clone(), html.clone());

@@ -1,6 +1,6 @@
 # How work is organised
 
-work has a few building blocks, and most confusion comes from using one name for two things. This page says what each
+saman has a few building blocks, and most confusion comes from using one name for two things. This page says what each
 one is for, what the interface calls it, and how they fit together. The reference for who may do what is
 [People and access](/access).
 
@@ -24,7 +24,7 @@ live in **Boards**; the wiki and assets are apps of their own.
 | Name              | What it is                                                                                               | Where you manage it                             |
 | ----------------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | **Workspace**     | The home of one team. It has a **Key** that every issue key starts with, its people and its issue types. | Gear icon → **Workspace settings**              |
-| **Space**         | A folder of projects. You never have to make one first: work creates _General_ when needed.              | **Workspace settings → Spaces**                 |
+| **Space**         | A folder of projects. You never have to make one first: saman creates _General_ when needed.             | **Workspace settings → Spaces**                 |
 | **Project**       | Where the work of a team is tracked. It has statuses, views and its own access.                          | Sidebar → **Project settings**                  |
 | **Issue**         | One piece of work with a key such as `ACME-12`.                                                          | Open it from a board, list or search            |
 | **Wiki space**    | A set of documentation pages with a short key such as `ENG`. Not the same as a space of projects.        | **Wiki** app, see [Wiki](/wiki)                 |
@@ -94,6 +94,6 @@ the columns of its board. One or more can be marked **Completes**, which makes i
 | Write down how something works, or a decision       | A page in the [Wiki](/wiki)                                    |
 | Keep an inventory of servers, devices or contracts  | [Assets](/asset-management)                                    |
 | Keep a private to-do list                           | **Tasks** in the top bar                                       |
-| Hide work from most of the workspace                | A private space or project, see [People and access](/access)   |
+| Hide saman from most of the workspace               | A private space or project, see [People and access](/access)   |
 
 Next: [Get started](/getting-started), [Boards, backlog and sprints](/projects), [Working with issues](/issues).

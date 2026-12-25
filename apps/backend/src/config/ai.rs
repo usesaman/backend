@@ -25,7 +25,7 @@ fn optional(name: &str) -> Option<String> {
         .filter(|v| !v.is_empty())
 }
 
-pub const DEFAULT_MODEL_NAME: &str = "work-assistant";
+pub const DEFAULT_MODEL_NAME: &str = "saman-assistant";
 pub const DEFAULT_MAX_OUTPUT_TOKENS: u32 = 1024;
 
 impl AiConfig {
@@ -62,17 +62,17 @@ impl AiConfig {
 }
 
 pub(super) fn ai_from_env() -> Result<Option<AiConfig>, ConfigError> {
-    let Some(url) = optional("WORK_AI_MODEL_URL") else {
+    let Some(url) = optional("SAMAN_AI_MODEL_URL") else {
         return Ok(None);
     };
-    let max_output_tokens = match optional("WORK_AI_MAX_OUTPUT_TOKENS") {
+    let max_output_tokens = match optional("SAMAN_AI_MAX_OUTPUT_TOKENS") {
         None => DEFAULT_MAX_OUTPUT_TOKENS,
         Some(v) => v.parse::<u32>().map_err(|_| {
-            ConfigError::Invalid("WORK_AI_MAX_OUTPUT_TOKENS must be between 64 and 8000".into())
+            ConfigError::Invalid("SAMAN_AI_MAX_OUTPUT_TOKENS must be between 64 and 8000".into())
         })?,
     };
-    let name = optional("WORK_AI_MODEL_NAME").unwrap_or_else(|| DEFAULT_MODEL_NAME.into());
+    let name = optional("SAMAN_AI_MODEL_NAME").unwrap_or_else(|| DEFAULT_MODEL_NAME.into());
     AiConfig::parse(&url, &name, max_output_tokens)
         .map(Some)
-        .map_err(|e| ConfigError::Invalid(format!("WORK_AI_MODEL_*: {e}")))
+        .map_err(|e| ConfigError::Invalid(format!("SAMAN_AI_MODEL_*: {e}")))
 }

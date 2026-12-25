@@ -56,7 +56,7 @@ Above the board:
   not**, **contains**, **is any of**, **is empty**) and a **Value**. The filters are saved with the view.
 - **Query** switches to the [query language](/queries). It keeps the query with the view and offers **Open in search**.
 
-work has no swimlanes; use **Group by** in a list or table view instead.
+saman has no swimlanes; use **Group by** in a list or table view instead.
 
 ## Views
 

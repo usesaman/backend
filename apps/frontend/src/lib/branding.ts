@@ -9,7 +9,7 @@ export type Branding = {
 };
 
 export const DEFAULT_BRANDING: Branding = {
-  title: 'work',
+  title: 'saman',
   description: 'Open-source work management',
   accent: '#0C66E4',
   has_favicon: false,

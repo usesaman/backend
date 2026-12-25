@@ -4,7 +4,7 @@
 //!
 //! An app gets an event only if it is enabled, declares the event in `contributes.events`, holds
 //! `events:receive`, and either is connected and has an `eventsPath` (a server) or is a module, and holds the scope for the
-//! data in it: `read:issue` for the issue events, plus `read:comment` for comments. What leaves work
+//! data in it: `read:issue` for the issue events, plus `read:comment` for comments. What leaves saman
 //! is small: ids, the issue's key and title, and what changed; the app reads more through the bridge
 //! or the API if it was granted the scopes.
 

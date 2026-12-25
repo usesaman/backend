@@ -14,7 +14,7 @@ type Choice = 'keep' | 'delete';
 export const kib = (bytes: number) => Math.max(1, Math.round(bytes / 1024));
 
 /**
- * Removing an app that keeps something: in work's storage, or that wants to hear it goes so it can clean up
+ * Removing an app that keeps something: in saman's storage, or that wants to hear it goes so it can clean up
  * data of its own. The administrator says what happens to the data. The app's manifest only decides what is
  * chosen to begin with (`dataOnUninstall`); `ask` leaves it to the administrator. Nothing is deleted unless
  * "delete" is chosen here.

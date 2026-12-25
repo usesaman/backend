@@ -1,7 +1,7 @@
 //! Reading from Jira and Confluence, Cloud and Data Center.
 //!
 //! * The address is checked like a webhook target (`security::ssrf`): public hosts only, unless
-//!   the instance allows internal ones for imports (`WORK_IMPORT_ALLOW_PRIVATE`), and the
+//!   the instance allows internal ones for imports (`SAMAN_IMPORT_ALLOW_PRIVATE`), and the
 //!   connection is pinned to the checked address. Redirects are not followed.
 //! * Cloud signs in with an e-mail address and an API token (Basic), Data Center with a personal
 //!   access token (Bearer). Credentials never appear in URLs, logs or errors.
@@ -184,7 +184,7 @@ impl Client {
             .redirect(reqwest::redirect::Policy::none())
             .timeout(Duration::from_secs(120))
             .connect_timeout(Duration::from_secs(15))
-            .user_agent("work-import/1");
+            .user_agent("saman-import/1");
         if let Some(url::Host::Domain(host)) = url.host() {
             builder = builder.resolve(host, addr); // the address that was checked
         }

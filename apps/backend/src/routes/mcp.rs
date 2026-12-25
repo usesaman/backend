@@ -121,7 +121,7 @@ async fn handle(s: &AppState, user: &AuthUser, all: bool, msg: Value) -> Option<
             json!({
                 "protocolVersion": version,
                 "capabilities": {"tools": {"listChanged": false}},
-                "serverInfo": {"name": "work", "title": "work", "version": s.config.version},
+                "serverInfo": {"name": "saman", "title": "saman", "version": s.config.version},
                 "instructions": instructions(all),
             })
         }
@@ -345,7 +345,7 @@ fn tools() -> Vec<Value> {
             "List lists",
             "The spaces and lists (boards, backlogs) of a workspace you can see, with each list's statuses (stages).",
             true,
-            json!({"workspace": {"type": "string", "description": "Workspace key prefix, e.g. WORK"}}),
+            json!({"workspace": {"type": "string", "description": "Workspace key prefix, e.g. SAMAN"}}),
             &["workspace"],
         ),
         tool(
@@ -353,7 +353,7 @@ fn tools() -> Vec<Value> {
             "Search issues",
             "Find issues of a workspace whose title or key contains the text. Newest changes first, at most 20.",
             true,
-            json!({"workspace": {"type": "string", "description": "Workspace key prefix, e.g. WORK"},
+            json!({"workspace": {"type": "string", "description": "Workspace key prefix, e.g. SAMAN"},
                    "query": {"type": "string", "description": "Text in the title, or an issue key"}}),
             &["workspace"],
         ),
@@ -362,12 +362,12 @@ fn tools() -> Vec<Value> {
             "Query issues",
             "Find issues with the query language, across all workspaces of the project that holds the \
              given workspace. Examples: `assignee = currentUser() AND statusCategory != Done ORDER BY priority DESC`, \
-             `project = WORK AND text ~ \"login\" AND updated >= -7d`, `status CHANGED TO Done AFTER startOfWeek()`. \
+             `project = SAMAN AND text ~ \"login\" AND updated >= -7d`, `status CHANGED TO Done AFTER startOfWeek()`. \
              Fields: project, key, type, status, statusCategory, list, space, sprint, parent, created, updated, creator, \
              text, comment, issueLinkType and every issue field by name (quote names with spaces). Operators: = != < <= > >= \
              ~ !~ IN, NOT IN, IS EMPTY, WAS, CHANGED. 20 issues per call.",
             true,
-            json!({"workspace": {"type": "string", "description": "Key prefix of any workspace of the project, e.g. WORK"},
+            json!({"workspace": {"type": "string", "description": "Key prefix of any workspace of the project, e.g. SAMAN"},
                    "query": {"type": "string", "description": "The query"},
                    "start_at": {"type": "integer", "description": "Index of the first issue, for the next page"}}),
             &["workspace", "query"],
@@ -380,7 +380,7 @@ fn tools() -> Vec<Value> {
              `\"Operating system\" = Linux ORDER BY name`, `\"Runs on\" = IT-12`, `text ~ \"web\"`. Fields: objectType, key, \
              name, objectSchema, created, updated, text and every attribute by name. 20 objects per call.",
             true,
-            json!({"workspace": {"type": "string", "description": "Key prefix of any workspace of the project, e.g. WORK"},
+            json!({"workspace": {"type": "string", "description": "Key prefix of any workspace of the project, e.g. SAMAN"},
                    "query": {"type": "string", "description": "The AQL query"},
                    "start_at": {"type": "integer", "description": "Index of the first object, for the next page"}}),
             &["workspace", "query"],

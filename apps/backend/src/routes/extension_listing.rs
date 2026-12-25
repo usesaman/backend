@@ -1,6 +1,6 @@
 //! What the marketplace shows about an app besides its name: a longer description, pictures, versions and
 //! links. Before the app is installed it comes from the repository's index; afterwards from the package
-//! that is installed, which is signed. Pictures are fetched by work and served by work (a browser never
+//! that is installed, which is signed. Pictures are fetched by saman and served by saman (a browser never
 //! loads an address a repository names), small, checked by their first bytes, and for the index by the
 //! hash the index states.
 
@@ -57,7 +57,7 @@ pub struct ListingReleaseOut {
     pub published: DateTime<Utc>,
     pub size: u64,
     pub changelog: Option<String>,
-    /// It suits this version of work.
+    /// It suits this version of saman.
     pub compatible: bool,
 }
 

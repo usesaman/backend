@@ -1,6 +1,6 @@
 // The version of this frontend, and the rules for showing an update. Pure, so it can be tested.
 
-/** As the server sees `WORK_VERSION` (`0.2.0`, `v0.2.0`, `dev-1a2b3c4`); anything odd is `dev`. */
+/** As the server sees `SAMAN_VERSION` (`0.2.0`, `v0.2.0`, `dev-1a2b3c4`); anything odd is `dev`. */
 export function frontendVersion(raw: string | undefined): string {
   const v = (raw ?? '').trim().replace(/^v/, '');
   return /^[0-9A-Za-z][0-9A-Za-z.+-]{0,63}$/.test(v) ? v : 'dev';
@@ -17,7 +17,7 @@ export function versionsDiffer(frontend: string, backend: string): boolean {
   return frontend !== backend;
 }
 
-const DISMISSED = 'work.updateDismissed';
+const DISMISSED = 'saman.updateDismissed';
 
 /** The update banner stays away for the version it was closed for, and returns for the next. */
 export function updateDismissed(latest: string): boolean {

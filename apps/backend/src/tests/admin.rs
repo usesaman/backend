@@ -112,7 +112,7 @@ async fn only_admins_get_in_and_everything_they_change_is_logged(db: PgPool) {
     let b = c.call("GET", "/branding", None, None, None).await.1;
     assert_eq!(
         (b["title"].as_str(), b["has_favicon"].as_bool()),
-        (Some("work"), Some(false))
+        (Some("saman"), Some(false))
     );
     assert_eq!(
         c.call("GET", "/branding/favicon", None, None, None).await.0,

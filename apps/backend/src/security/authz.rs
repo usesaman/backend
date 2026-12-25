@@ -451,7 +451,7 @@ pub async fn is_project_member(db: &PgPool, project_id: Uuid, user_id: Uuid) -> 
 /// deleting an administrator, and the first sign-up), so two of them at the same time cannot
 /// both see "another administrator is left" and leave none, or both become the first.
 pub async fn lock_instance_admins(tx: &mut sqlx::PgConnection) -> Result<(), sqlx::Error> {
-    sqlx::query("SELECT pg_advisory_xact_lock(hashtext('work:instance-admins'))")
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtext('saman:instance-admins'))")
         .execute(tx)
         .await?;
     Ok(())

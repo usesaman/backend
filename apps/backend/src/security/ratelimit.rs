@@ -1,5 +1,5 @@
 //! Small fixed-window limiter, keyed by an arbitrary string (IP, IP+email, ...).
-//! By default the counters live in the process (one instance). With `WORK_RATE_LIMIT_BACKEND=postgres`
+//! By default the counters live in the process (one instance). With `SAMAN_RATE_LIMIT_BACKEND=postgres`
 //! they live in the database, so several instances share one budget.
 
 use std::{

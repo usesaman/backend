@@ -53,7 +53,7 @@ impl ServiceDeskMailConfig {
 }
 
 pub(super) fn service_desk_from_env() -> Result<Option<ServiceDeskMailConfig>, ConfigError> {
-    let domain = match env::var("WORK_SERVICEDESK_MAIL_DOMAIN") {
+    let domain = match env::var("SAMAN_SERVICEDESK_MAIL_DOMAIN") {
         Ok(d) if !d.trim().is_empty() => d.trim().to_ascii_lowercase(),
         _ => return Ok(None),
     };
@@ -61,17 +61,17 @@ pub(super) fn service_desk_from_env() -> Result<Option<ServiceDeskMailConfig>, C
         match env::var(name) {
             Ok(v) if !v.trim().is_empty() => Ok(v.trim().to_owned()),
             _ => Err(ConfigError::Invalid(format!(
-                "WORK_SERVICEDESK_MAIL_DOMAIN needs {name} (the mailbox its mail is delivered to)"
+                "SAMAN_SERVICEDESK_MAIL_DOMAIN needs {name} (the mailbox its mail is delivered to)"
             ))),
         }
     };
-    let port = match env::var("WORK_SERVICEDESK_IMAP_PORT") {
+    let port = match env::var("SAMAN_SERVICEDESK_IMAP_PORT") {
         Ok(p) if !p.trim().is_empty() => p.trim().parse().map_err(|_| {
-            ConfigError::Invalid("WORK_SERVICEDESK_IMAP_PORT must be a port number".into())
+            ConfigError::Invalid("SAMAN_SERVICEDESK_IMAP_PORT must be a port number".into())
         })?,
         _ => 993,
     };
-    let plus_user = env::var("WORK_SERVICEDESK_MAIL_USER")
+    let plus_user = env::var("SAMAN_SERVICEDESK_MAIL_USER")
         .ok()
         .map(|u| u.trim().to_ascii_lowercase())
         .filter(|u| !u.is_empty());
@@ -79,12 +79,12 @@ pub(super) fn service_desk_from_env() -> Result<Option<ServiceDeskMailConfig>, C
         domain,
         plus_user,
         imap: ImapConfig {
-            host: var("WORK_SERVICEDESK_IMAP_HOST")?,
+            host: var("SAMAN_SERVICEDESK_IMAP_HOST")?,
             port,
-            tls: !flag("WORK_SERVICEDESK_IMAP_INSECURE"),
-            user: var("WORK_SERVICEDESK_IMAP_USER")?,
-            pass: var("WORK_SERVICEDESK_IMAP_PASS")?,
-            folder: env::var("WORK_SERVICEDESK_IMAP_FOLDER")
+            tls: !flag("SAMAN_SERVICEDESK_IMAP_INSECURE"),
+            user: var("SAMAN_SERVICEDESK_IMAP_USER")?,
+            pass: var("SAMAN_SERVICEDESK_IMAP_PASS")?,
+            folder: env::var("SAMAN_SERVICEDESK_IMAP_FOLDER")
                 .ok()
                 .filter(|f| !f.trim().is_empty())
                 .unwrap_or_else(|| "INBOX".into()),

@@ -1,6 +1,6 @@
-//! Which of work's own API operations an app may call through the bridge's `api.request`, and with
+//! Which of saman's own API operations an app may call through the bridge's `api.request`, and with
 //! which scopes. This table is the one source: it decides every call on the server, and it is written
-//! into the API description as `x-work-scope` on each listed operation, so the two cannot differ.
+//! into the API description as `x-saman-scope` on each listed operation, so the two cannot differ.
 //!
 //! **Deny by default.** An operation that is not in this table cannot be reached by an app, whatever
 //! its scopes. Never list: administration, sign-in and sessions, tokens, apps and repositories (an app
@@ -223,7 +223,7 @@ pub fn only_asks(e: &Entry) -> bool {
         || e.path.ends_with("/search")
 }
 
-/// `x-work-scope` on every listed operation of the API description.
+/// `x-saman-scope` on every listed operation of the API description.
 pub fn annotate(spec: &mut utoipa::openapi::OpenApi) {
     for entry in TABLE {
         let Some(item) = spec.paths.paths.get_mut(entry.path) else {
@@ -240,7 +240,7 @@ pub fn annotate(spec: &mut utoipa::openapi::OpenApi) {
         if let Some(op) = op {
             op.extensions
                 .get_or_insert_default()
-                .insert("x-work-scope".to_owned(), serde_json::json!(entry.scopes));
+                .insert("x-saman-scope".to_owned(), serde_json::json!(entry.scopes));
         }
     }
 }
@@ -407,7 +407,7 @@ mod tests {
                 ("DELETE", &item.delete),
             ] {
                 let Some(op) = op else { continue };
-                let scope = op.extensions.as_ref().and_then(|x| x.get("x-work-scope"));
+                let scope = op.extensions.as_ref().and_then(|x| x.get("x-saman-scope"));
                 let entry = TABLE.iter().find(|x| x.method == method && x.path == path);
                 match (scope, entry) {
                     (Some(s), Some(en)) => {

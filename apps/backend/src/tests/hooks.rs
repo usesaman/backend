@@ -477,9 +477,9 @@ async fn outgoing_webhooks_are_signed(db: PgPool) {
     assert_eq!(payload["event"], "automation.run");
     assert_eq!(payload["data"]["title"], "Ship it");
     assert!(payload["data"]["issue"].as_str().unwrap().ends_with("-1"));
-    assert_eq!(headers["x-work-event"], "automation.run");
+    assert_eq!(headers["x-saman-event"], "automation.run");
     assert_eq!(
-        headers["x-work-delivery"].to_str().unwrap(),
+        headers["x-saman-delivery"].to_str().unwrap(),
         payload["run_id"].as_str().unwrap()
     );
 
@@ -496,7 +496,7 @@ async fn outgoing_webhooks_are_signed(db: PgPool) {
         .unwrap()
         .to_owned();
     let expected = crate::domain::automations::sign(&hex::decode(secret).unwrap(), &body);
-    assert_eq!(headers["x-work-signature"].to_str().unwrap(), expected);
+    assert_eq!(headers["x-saman-signature"].to_str().unwrap(), expected);
     let (m, _) = c
         .join(&w.owner, &w.project, "member@example.test", "member")
         .await;
@@ -590,7 +590,7 @@ async fn edits_deletions_and_files_trigger_with_the_whole_issue(db: PgPool) {
     )
     .await;
 
-    let b = "----work-test-boundary";
+    let b = "----saman-test-boundary";
     let mut body = format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\n").into_bytes();
     body.extend_from_slice(b"some notes");
     body.extend_from_slice(format!("\r\n--{b}--\r\n").as_bytes());
@@ -723,7 +723,7 @@ async fn raw_webhooks_carry_readable_values(db: PgPool) {
     );
     assert_ne!(e["author"]["name"], "Automation");
     assert!(chrono::DateTime::parse_from_rfc3339(e["timestamp"].as_str().unwrap()).is_ok());
-    assert_eq!(headers["x-work-event"], "automation.run");
+    assert_eq!(headers["x-saman-event"], "automation.run");
 }
 
 #[sqlx::test(migrations = "./migrations")]

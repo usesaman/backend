@@ -198,9 +198,9 @@ mod tests {
 
     #[test]
     fn otpauth_uri_is_escaped() {
-        let uri = otpauth_uri("work", "a b@x.test", RFC_SECRET);
-        assert!(uri.starts_with("otpauth://totp/work:a%20b%40x.test?secret=GEZD"));
-        assert!(uri.contains("&issuer=work&"));
+        let uri = otpauth_uri("saman", "a b@x.test", RFC_SECRET);
+        assert!(uri.starts_with("otpauth://totp/saman:a%20b%40x.test?secret=GEZD"));
+        assert!(uri.contains("&issuer=saman&"));
     }
 
     #[test]

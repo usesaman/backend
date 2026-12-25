@@ -85,7 +85,7 @@ pub fn send_mail(state: &AppState, out: Outgoing) {
             let from: Mailbox = cfg
                 .from
                 .parse()
-                .map_err(|e| format!("invalid WORK_SMTP_FROM: {e}"))?;
+                .map_err(|e| format!("invalid SAMAN_SMTP_FROM: {e}"))?;
             let to: Mailbox = out
                 .to
                 .parse()

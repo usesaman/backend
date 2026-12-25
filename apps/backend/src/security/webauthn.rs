@@ -35,19 +35,19 @@ pub struct Rp {
 }
 
 impl Rp {
-    /// Derived from `WORK_FRONTEND_URL`. `WORK_WEBAUTHN_RP_ID` may name a parent domain (so passkeys
-    /// work across subdomains); it must be a suffix of the host.
+    /// Derived from `SAMAN_FRONTEND_URL`. `SAMAN_WEBAUTHN_RP_ID` may name a parent domain (so passkeys
+    /// saman across subdomains); it must be a suffix of the host.
     pub fn from_config(config: &Config) -> Result<Rp, String> {
         let url = url::Url::parse(&config.frontend_url).map_err(|e| e.to_string())?;
         let host = url
             .host_str()
-            .ok_or("WORK_FRONTEND_URL has no host")?
+            .ok_or("SAMAN_FRONTEND_URL has no host")?
             .to_owned();
         let id = match &config.webauthn_rp_id {
             Some(id) if host == *id || host.ends_with(&format!(".{id}")) => id.clone(),
             Some(id) => {
                 return Err(format!(
-                    "WORK_WEBAUTHN_RP_ID {id} is not a parent domain of {host}"
+                    "SAMAN_WEBAUTHN_RP_ID {id} is not a parent domain of {host}"
                 ))
             }
             None => host,
@@ -353,8 +353,8 @@ mod tests {
 
     fn rp() -> Rp {
         Rp {
-            id: "work.example".into(),
-            origin: "https://work.example".into(),
+            id: "saman.example".into(),
+            origin: "https://saman.example".into(),
         }
     }
 
@@ -544,10 +544,10 @@ mod tests {
     #[test]
     fn rp_comes_from_the_frontend_url() {
         // Only the derivation helper is exercised; Config has many fields, so test the pieces.
-        let url = url::Url::parse("https://work.example:8443/").unwrap();
+        let url = url::Url::parse("https://saman.example:8443/").unwrap();
         assert_eq!(
             url.origin().ascii_serialization(),
-            "https://work.example:8443"
+            "https://saman.example:8443"
         );
         assert_eq!(b64(&unb64("AQID").unwrap()), "AQID");
         assert!(unb64("!!").is_err());

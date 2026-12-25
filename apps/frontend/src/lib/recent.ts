@@ -1,6 +1,6 @@
 import { useMemo, useSyncExternalStore } from 'react';
 
-const KEY = 'work.recentProjects';
+const KEY = 'saman.recentProjects';
 const MAX = 8;
 
 type Store = Record<string, string[]>;
@@ -46,7 +46,7 @@ export type Visit = {
   at: number;
 };
 
-const VISITS = 'work.visits';
+const VISITS = 'saman.visits';
 const MAX_VISITS = 12;
 
 export function readVisits(): Visit[] {

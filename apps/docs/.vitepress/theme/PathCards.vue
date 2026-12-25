@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * "Where do you want to start?" on the home page: one card for each kind of reader. The links are the entry
- * points, so a person who only wants to use work never has to read about Kubernetes, and the other way round.
+ * points, so a person who only wants to use saman never has to read about Kubernetes, and the other way round.
  */
 import { withBase } from 'vitepress';
 
@@ -17,7 +17,7 @@ type Path = {
 const paths: Path[] = [
   {
     id: 'use',
-    title: 'Use work',
+    title: 'Use saman',
     who: 'For the people who work in it',
     text: 'Plan with boards, backlog and sprints, write a wiki, answer requests and let automations do the routine.',
     links: [
@@ -31,7 +31,7 @@ const paths: Path[] = [
   },
   {
     id: 'run',
-    title: 'Run work',
+    title: 'Run saman',
     who: 'For the people who install and look after it',
     text: 'Install with Docker or on Kubernetes, configure sign-in and mail, back up, upgrade and understand what leaves your server.',
     links: [
@@ -45,9 +45,9 @@ const paths: Path[] = [
   },
   {
     id: 'build',
-    title: 'Build on work',
+    title: 'Build on saman',
     who: 'For the people who connect and extend it',
-    text: 'Call the REST API, connect an AI assistant, or write an app that lives inside work and publish it in a marketplace.',
+    text: 'Call the REST API, connect an AI assistant, or write an app that lives inside saman and publish it in a marketplace.',
     links: [
       { text: 'Using the API', to: '/api' },
       { text: 'Build an app', to: '/build-apps' },

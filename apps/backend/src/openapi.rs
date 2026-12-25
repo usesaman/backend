@@ -23,7 +23,7 @@ impl Modify for BearerAuth {
 #[derive(OpenApi)]
 #[openapi(
     info(
-        title = "work API",
+        title = "saman API",
         version = "1.0.0",
         description = "Served by the backend and consumed by the frontend through orval. Reached through the frontend's /api/v1 proxy."
     ),

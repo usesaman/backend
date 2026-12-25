@@ -1,5 +1,5 @@
 //! Flow metrics of a board, worked out from what is already recorded (when an issue was created,
-//! when it moved between columns, which sprint it is in): how long work takes, how much gets
+//! when it moved between columns, which sprint it is in): how long saman takes, how much gets
 //! finished, what piles up, and how sprints went. Nothing here is stored; it is read each time.
 //!
 //! Definitions, kept simple so they can be explained on the page:

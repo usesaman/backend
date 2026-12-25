@@ -1,12 +1,12 @@
 <#
 .SYNOPSIS
-  Installs work without Docker on Windows Server 2019+ (and Windows 10/11).
+  Installs saman without Docker on Windows Server 2019+ (and Windows 10/11).
 
 .DESCRIPTION
   Run in an elevated PowerShell:
 
-    .\install.ps1 -Url https://work.example.com [-Domain work.example.com] [-Version 0.4.1]
-    .\install.ps1 -Url ... -Bundle .\work-0.4.1-windows-x64.tar.gz     # from a file, no download
+    .\install.ps1 -Url https://saman.example.com [-Domain saman.example.com] [-Version 0.4.1]
+    .\install.ps1 -Url ... -Bundle .\saman-0.4.1-windows-x64.tar.gz     # from a file, no download
     .\install.ps1 -Uninstall [-Purge]
 
   Installs PostgreSQL (through winget or Chocolaterey, unless you pass -DatabaseUrl for an existing server),
@@ -28,14 +28,14 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
-$Repo = if ($env:WORK_REPO) { $env:WORK_REPO } else { 'EversIT/work' }
+$Repo = if ($env:SAMAN_REPO) { $env:SAMAN_REPO } else { 'usesaman/backend' }
 $NodeMajor = 24
-$Prefix = Join-Path $env:ProgramFiles 'work'
-$Conf = Join-Path $env:ProgramData 'work'
+$Prefix = Join-Path $env:ProgramFiles 'saman'
+$Conf = Join-Path $env:ProgramData 'saman'
 $Data = Join-Path $Conf 'data'
-$EnvFile = Join-Path $Conf 'work.env'
-$SvcUser = 'work-svc'
-$Tasks = 'work-backend', 'work-frontend', 'work-caddy'
+$EnvFile = Join-Path $Conf 'saman.env'
+$SvcUser = 'saman-svc'
+$Tasks = 'saman-backend', 'saman-frontend', 'saman-caddy'
 
 function Say($m) { Write-Host "==> $m" -ForegroundColor Cyan }
 function Die($m) { throw $m }
@@ -52,7 +52,7 @@ function Remove-Tasks {
     }
   }
   # Scheduled tasks stop their wrapper but not always the child process.
-  Get-Process work-backend, caddy -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Prefix*" -or $_.Path -like "$Conf*" } | Stop-Process -Force
+  Get-Process saman-backend, caddy -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$Prefix*" -or $_.Path -like "$Conf*" } | Stop-Process -Force
   Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object { $_.ExecutablePath -like "$Prefix*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
 }
 
@@ -60,7 +60,7 @@ function Remove-Tasks {
 if ($Uninstall) {
   Say 'Removing the scheduled tasks'
   Remove-Tasks
-  Remove-NetFirewallRule -DisplayName 'work https' -ErrorAction SilentlyContinue
+  Remove-NetFirewallRule -DisplayName 'saman https' -ErrorAction SilentlyContinue
   if (Test-Path $Prefix) { Remove-Item $Prefix -Recurse -Force }
   if ($Purge) {
     Say 'Deleting configuration and uploads (-Purge). The database stays: drop it in PostgreSQL if you want it gone.'
@@ -72,7 +72,7 @@ if ($Uninstall) {
   return
 }
 
-if (-not $Url) { Die '-Url is required: the address people type in the browser, e.g. https://work.example.com' }
+if (-not $Url) { Die '-Url is required: the address people type in the browser, e.g. https://saman.example.com' }
 if ($Url -notmatch '^https?://') { Die '-Url must start with http:// or https://' }
 $Url = $Url.TrimEnd('/')
 
@@ -85,7 +85,7 @@ function New-Secret([int]$bytes, [switch]$Hex) {
   if ($Hex) { -join ($b | ForEach-Object { $_.ToString('x2') }) } else { [Convert]::ToBase64String($b) }
 }
 
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ("work-install-" + [guid]::NewGuid())
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("saman-install-" + [guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null
 try {
   # ------------------------------------------------------------- PostgreSQL
@@ -107,14 +107,14 @@ try {
         }
         if (-not (Test-Path "$pgRoot\bin\psql.exe")) { Die "PostgreSQL did not install to $pgRoot; install it yourself and use -DatabaseUrl." }
       } else {
-        Die "PostgreSQL is already installed at $pgRoot but its administrator password is unknown to this script. Create a database and user for work yourself and run again with -DatabaseUrl."
+        Die "PostgreSQL is already installed at $pgRoot but its administrator password is unknown to this script. Create a database and user for saman yourself and run again with -DatabaseUrl."
       }
       $dbPass = New-Secret 24 -Hex
       $env:PGPASSWORD = $superPass
-      & "$pgRoot\bin\psql.exe" -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -c "CREATE ROLE work LOGIN PASSWORD '$dbPass'" -c 'CREATE DATABASE work OWNER work'
-      if ($LASTEXITCODE) { Die 'Could not create the work database.' }
+      & "$pgRoot\bin\psql.exe" -h 127.0.0.1 -U postgres -v ON_ERROR_STOP=1 -q -c "CREATE ROLE saman LOGIN PASSWORD '$dbPass'" -c 'CREATE DATABASE saman OWNER saman'
+      if ($LASTEXITCODE) { Die 'Could not create the saman database.' }
       Remove-Item Env:PGPASSWORD
-      $DatabaseUrl = "postgres://work:$dbPass@127.0.0.1:5432/work"
+      $DatabaseUrl = "postgres://saman:$dbPass@127.0.0.1:5432/saman"
     }
   }
 
@@ -142,8 +142,8 @@ try {
       Say 'Looking up the newest release'
       $Version = (Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest").tag_name -replace '^v', ''
     }
-    $name = "work-$Version-windows-$arch.tar.gz"
-    Say "Downloading work $Version (windows/$arch)"
+    $name = "saman-$Version-windows-$arch.tar.gz"
+    Say "Downloading saman $Version (windows/$arch)"
     $Bundle = Join-Path $tmp $name
     Invoke-WebRequest "https://github.com/$Repo/releases/download/v$Version/$name" -OutFile $Bundle -UseBasicParsing
     $want = ((Invoke-WebRequest "https://github.com/$Repo/releases/download/v$Version/$name.sha256" -UseBasicParsing).Content.Trim() -split '\s+')[0]
@@ -159,7 +159,7 @@ try {
   # ------------------------------------------------------------- account and folders
   if (-not (Get-LocalUser -Name $SvcUser -ErrorAction SilentlyContinue)) {
     $svcPass = New-Secret 24 -Hex
-    New-LocalUser -Name $SvcUser -Password (ConvertTo-SecureString $svcPass -AsPlainText -Force) -PasswordNeverExpires -UserMayNotChangePassword -Description 'Runs work (backend and frontend)' | Out-Null
+    New-LocalUser -Name $SvcUser -Password (ConvertTo-SecureString $svcPass -AsPlainText -Force) -PasswordNeverExpires -UserMayNotChangePassword -Description 'Runs saman (backend and frontend)' | Out-Null
     $script:svcPassNew = $svcPass
   }
   foreach ($d in $Conf, $Data, (Join-Path $Data 'uploads'), (Join-Path $Data 'backups'), (Join-Path $Data 'logs')) { New-Item -ItemType Directory $d -Force | Out-Null }
@@ -167,10 +167,10 @@ try {
   Say 'Stopping the services for the update'
   Remove-Tasks
 
-  Say "Installing work $Version into $Prefix"
+  Say "Installing saman $Version into $Prefix"
   foreach ($d in 'bin', 'frontend') { if (Test-Path (Join-Path $Prefix $d)) { Remove-Item (Join-Path $Prefix $d) -Recurse -Force } }
   New-Item -ItemType Directory (Join-Path $Prefix 'bin') -Force | Out-Null
-  Copy-Item (Join-Path $unpack 'bin\work-backend.exe') (Join-Path $Prefix 'bin\work-backend.exe')
+  Copy-Item (Join-Path $unpack 'bin\saman-backend.exe') (Join-Path $Prefix 'bin\saman-backend.exe')
   Copy-Item (Join-Path $unpack 'frontend') (Join-Path $Prefix 'frontend') -Recurse
   Copy-Item (Join-Path $unpack 'env.example') (Join-Path $Conf 'env.example') -Force
   New-Item -ItemType Directory (Join-Path $Prefix 'frontend\dist\apps\frontend\cache') -Force | Out-Null
@@ -180,15 +180,15 @@ try {
     Say "Writing $EnvFile"
     $envText = @"
 # Written by install.ps1. Every setting of env.example (next to this file) works here as well.
-# After a change restart the tasks: Stop-ScheduledTask / Start-ScheduledTask work-backend, work-frontend
-WORK_DATABASE_URL=$DatabaseUrl
-WORK_JWT_SECRET=$(New-Secret 48)
-WORK_ENCRYPTION_KEY=$(New-Secret 32)
-WORK_FRONTEND_URL=$Url
-WORK_BIND_ADDR=127.0.0.1:3001
-WORK_UPLOAD_DIR=$(Join-Path $Data 'uploads')
-WORK_BACKUP_DIR=$(Join-Path $Data 'backups')
-WORK_TRUSTED_PROXY_HOPS=1
+# After a change restart the tasks: Stop-ScheduledTask / Start-ScheduledTask saman-backend, saman-frontend
+SAMAN_DATABASE_URL=$DatabaseUrl
+SAMAN_JWT_SECRET=$(New-Secret 48)
+SAMAN_ENCRYPTION_KEY=$(New-Secret 32)
+SAMAN_FRONTEND_URL=$Url
+SAMAN_BIND_ADDR=127.0.0.1:3001
+SAMAN_UPLOAD_DIR=$(Join-Path $Data 'uploads')
+SAMAN_BACKUP_DIR=$(Join-Path $Data 'backups')
+SAMAN_TRUSTED_PROXY_HOPS=1
 BACKEND_URL=http://127.0.0.1:3001
 PORT=3000
 HOSTNAME=127.0.0.1
@@ -199,7 +199,7 @@ NEXT_TELEMETRY_DISABLED=1
   } else {
     Say "Keeping the existing $EnvFile"
   }
-  [IO.File]::WriteAllText((Join-Path $Conf 'version.env'), "WORK_VERSION=$Version`n")
+  [IO.File]::WriteAllText((Join-Path $Conf 'version.env'), "SAMAN_VERSION=$Version`n")
 
   # Secrets: only administrators, SYSTEM and the service account may read the configuration.
   icacls $Conf /inheritance:r /grant:r 'SYSTEM:(OI)(CI)F' 'Administrators:(OI)(CI)F' "${SvcUser}:(OI)(CI)M" | Out-Null
@@ -210,8 +210,8 @@ NEXT_TELEMETRY_DISABLED=1
   Say 'Setting up the services'
   $wrapper = @'
 param([string]$Exe, [string]$ArgLine, [string]$Dir)
-# Loads work.env and version.env into this process, then runs the program and passes its exit code on.
-foreach ($f in 'work.env', 'version.env') {
+# Loads saman.env and version.env into this process, then runs the program and passes its exit code on.
+foreach ($f in 'saman.env', 'version.env') {
   Get-Content (Join-Path $PSScriptRoot $f) | Where-Object { $_ -match '^\s*[^#\s][^=]*=' } | ForEach-Object {
     $k, $v = $_ -split '=', 2
     [Environment]::SetEnvironmentVariable($k.Trim(), $v.Trim(), 'Process')
@@ -235,7 +235,7 @@ exit $LASTEXITCODE
     Set-LocalUser -Name $SvcUser -Password (ConvertTo-SecureString $svcCred -AsPlainText -Force)
   }
 
-  function Register-WorkTask($name, $exe, $argList, $dir) {
+  function Register-SamanTask($name, $exe, $argList, $dir) {
     $psArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $Conf 'run.ps1')`" -Exe `"$exe`" -Dir `"$dir`""
     if ($argList) { $psArgs += " -ArgLine `"$($argList -join '|')`"" }
     $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $psArgs
@@ -244,8 +244,8 @@ exit $LASTEXITCODE
     Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Settings $settings -User $SvcUser -Password $svcCred -RunLevel Limited -Force | Out-Null
     Start-ScheduledTask -TaskName $name
   }
-  Register-WorkTask 'work-backend' (Join-Path $Prefix 'bin\work-backend.exe') @() $Prefix
-  Register-WorkTask 'work-frontend' $nodeExe @('apps/frontend/server.js') (Join-Path $Prefix 'frontend')
+  Register-SamanTask 'saman-backend' (Join-Path $Prefix 'bin\saman-backend.exe') @() $Prefix
+  Register-SamanTask 'saman-frontend' $nodeExe @('apps/frontend/server.js') (Join-Path $Prefix 'frontend')
 
   # ------------------------------------------------------------- HTTPS (optional)
   if ($Domain) {
@@ -261,9 +261,9 @@ exit $LASTEXITCODE
     icacls (Join-Path $Data 'caddy') /grant:r "${SvcUser}:(OI)(CI)M" | Out-Null
     icacls (Split-Path $caddy) /grant "${SvcUser}:(OI)(CI)RX" | Out-Null
     Set-Content (Join-Path $Conf 'Caddyfile') "$Domain {`n    reverse_proxy 127.0.0.1:3000`n}`n" -Encoding ASCII
-    Register-WorkTask 'work-caddy' $caddy @('run', '--config', (Join-Path $Conf 'Caddyfile'), '--adapter', 'caddyfile') $Conf
-    if (-not (Get-NetFirewallRule -DisplayName 'work https' -ErrorAction SilentlyContinue)) {
-      New-NetFirewallRule -DisplayName 'work https' -Direction Inbound -Protocol TCP -LocalPort 80, 443 -Action Allow | Out-Null
+    Register-SamanTask 'saman-caddy' $caddy @('run', '--config', (Join-Path $Conf 'Caddyfile'), '--adapter', 'caddyfile') $Conf
+    if (-not (Get-NetFirewallRule -DisplayName 'saman https' -ErrorAction SilentlyContinue)) {
+      New-NetFirewallRule -DisplayName 'saman https' -Direction Inbound -Protocol TCP -LocalPort 80, 443 -Action Allow | Out-Null
     }
   }
 
@@ -273,7 +273,7 @@ exit $LASTEXITCODE
     try { Invoke-WebRequest 'http://127.0.0.1:3000/api/v1/health' -UseBasicParsing -TimeoutSec 3 | Out-Null; $ok = $true } catch { Start-Sleep 2 }
   }
   if ($ok) {
-    Write-Host "work $Version is running. Open $Url and register: the first account becomes the administrator." -ForegroundColor Green
+    Write-Host "saman $Version is running. Open $Url and register: the first account becomes the administrator." -ForegroundColor Green
   } else {
     Write-Host "The app did not answer yet. Logs: $(Join-Path $Data 'logs')" -ForegroundColor Yellow
     exit 1

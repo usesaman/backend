@@ -81,17 +81,15 @@
         "engine": "docker",
         "file": "{workspaceRoot}/packages/docker/rust.Dockerfile",
         "build-args": [
-          "APP_NAME=work-backend",
+          "APP_NAME=saman-backend",
           "GIT_HASH=${GITHUB_SHA}",
-          "VERSION=${WORK_VERSION}"
+          "VERSION=${SAMAN_VERSION}"
         ],
         "platforms": ["linux/amd64", "linux/arm64"],
-        "cache-from": ["type=registry,ref=${EVERSIT_WORK_BACKEND}:buildcache"],
-        "cache-to": [
-          "type=registry,ref=${EVERSIT_WORK_BACKEND}:buildcache,mode=max"
-        ],
+        "cache-from": ["type=registry,ref=${SAMAN_BACKEND}:buildcache"],
+        "cache-to": ["type=registry,ref=${SAMAN_BACKEND}:buildcache,mode=max"],
         "metadata": {
-          "images": ["${EVERSIT_WORK_BACKEND}"],
+          "images": ["${SAMAN_BACKEND}"],
           "tags": [
             "type=schedule",
             "type=schedule,pattern=nightly-{{date 'YYYYMMDD'}}",
@@ -111,12 +109,12 @@
         "engine": "docker",
         "file": "{workspaceRoot}/packages/docker/rust.Dockerfile",
         "build-args": [
-          "APP_NAME=work-backend",
-          "BIN_AMD64=dist/target-linux/release/work-backend",
-          "BIN_ARM64=dist/target-linux/release/work-backend"
+          "APP_NAME=saman-backend",
+          "BIN_AMD64=dist/target-linux/release/saman-backend",
+          "BIN_ARM64=dist/target-linux/release/saman-backend"
         ],
         "metadata": {
-          "images": ["work-backend"],
+          "images": ["saman-backend"],
           "load": "true",
           "tags": ["latest"]
         }
@@ -134,7 +132,7 @@
       "outputs": ["{workspaceRoot}/dist/target-linux/release"],
       "options": {
         "cwd": "{workspaceRoot}",
-        "command": "docker run --rm -v \"$PWD\":/src -w /src -e CARGO_TARGET_DIR=/src/dist/target-linux -v work-cargo-registry:/usr/local/cargo/registry rust:1-bookworm cargo build --release -p backend"
+        "command": "docker run --rm -v \"$PWD\":/src -w /src -e CARGO_TARGET_DIR=/src/dist/target-linux -v saman-cargo-registry:/usr/local/cargo/registry rust:1-bookworm cargo build --release -p backend"
       }
     }
   }

@@ -153,7 +153,7 @@ impl Built {
         );
         site.put_json(&format!("/{folder}/repository.json"), &idx);
         site.put(
-            &format!("/{folder}/releases/{ext}-{version}.workext"),
+            &format!("/{folder}/releases/{ext}-{version}.samanext"),
             bytes.clone(),
         );
         bytes
@@ -168,8 +168,8 @@ async fn the_example_repository_installs(db: PgPool) {
     let site = Site::start().await;
     site.put("/example/repository.json", fixture("repository.json"));
     for f in [
-        "com.example.hello-panel-1.0.0.workext",
-        "com.example.issue-echo-1.0.0.workext",
+        "com.example.hello-panel-1.0.0.samanext",
+        "com.example.issue-echo-1.0.0.samanext",
     ] {
         site.put(
             &format!("/example/releases/{f}"),
@@ -316,7 +316,7 @@ async fn a_tampered_package_is_refused(db: PgPool) {
     // One flipped byte: same size, other hash.
     let last = bytes.len() - 1;
     bytes[last] ^= 1;
-    site.put("/repo-r/releases/com.example.tool-1.0.0.workext", bytes);
+    site.put("/repo-r/releases/com.example.tool-1.0.0.samanext", bytes);
     let (st, e) = prepare(&c, &t, &repo, "com.example.tool").await;
     assert_eq!(st, StatusCode::BAD_REQUEST, "{e}");
     assert!(
@@ -392,7 +392,7 @@ async fn a_manifest_must_match_what_the_index_says(db: PgPool) {
             vec![],
         ),
     );
-    site.put("/repo-r/releases/com.example.tool-1.0.0.workext", bytes);
+    site.put("/repo-r/releases/com.example.tool-1.0.0.samanext", bytes);
     let repo = add_repo(&c, &t, &site.index_url("repo-r")).await;
     let (st, e) = prepare(&c, &t, &repo, "com.example.tool").await;
     assert_eq!(st, StatusCode::BAD_REQUEST, "{e}");
@@ -419,7 +419,7 @@ async fn a_signed_package_with_a_link_in_it_is_still_refused(db: PgPool) {
             vec![],
         ),
     );
-    site.put("/repo-r/releases/com.example.tool-1.0.0.workext", bytes);
+    site.put("/repo-r/releases/com.example.tool-1.0.0.samanext", bytes);
     let repo = add_repo(&c, &t, &site.index_url("repo-r")).await;
     let (st, _) = prepare(&c, &t, &repo, "com.example.tool").await;
     assert_eq!(st, StatusCode::BAD_REQUEST);
@@ -445,7 +445,7 @@ async fn a_package_larger_than_the_index_says_is_refused(db: PgPool) {
             vec![],
         ),
     );
-    site.put("/repo-r/releases/com.example.tool-1.0.0.workext", bytes);
+    site.put("/repo-r/releases/com.example.tool-1.0.0.samanext", bytes);
     let repo = add_repo(&c, &t, &site.index_url("repo-r")).await;
     let (st, _) = prepare(&c, &t, &repo, "com.example.tool").await;
     assert_ne!(st, StatusCode::OK);
@@ -558,10 +558,10 @@ async fn a_package_behind_a_redirect_is_followed_and_still_checked(db: PgPool) {
     let site = Site::start().await;
     let bytes = Built::new().publish(&site, "repo-r", "com.example.tool", "1.0.0", vec![]);
     // Like a GitHub release: the listed address redirects to where the file is.
-    site.put("/elsewhere/tool.workext", bytes);
+    site.put("/elsewhere/tool.samanext", bytes);
     site.put(
-        "/repo-r/releases/com.example.tool-1.0.0.workext",
-        format!("REDIRECT:{}/elsewhere/tool.workext", site.base).into_bytes(),
+        "/repo-r/releases/com.example.tool-1.0.0.samanext",
+        format!("REDIRECT:{}/elsewhere/tool.samanext", site.base).into_bytes(),
     );
     let repo = add_repo(&c, &t, &site.index_url("repo-r")).await;
     assert_eq!(
@@ -571,8 +571,8 @@ async fn a_package_behind_a_redirect_is_followed_and_still_checked(db: PgPool) {
 
     // A redirect that never ends is stopped.
     site.put(
-        "/elsewhere/tool.workext",
-        format!("REDIRECT:{}/elsewhere/tool.workext", site.base).into_bytes(),
+        "/elsewhere/tool.samanext",
+        format!("REDIRECT:{}/elsewhere/tool.samanext", site.base).into_bytes(),
     );
     let (st, _) = prepare(&c, &t, &repo, "com.example.tool").await;
     assert_ne!(st, StatusCode::OK);
@@ -729,8 +729,8 @@ async fn hello_installed(c: &Client) -> (String, String, String) {
     let site = Site::start().await;
     site.put("/example/repository.json", fixture("repository.json"));
     for f in [
-        "com.example.hello-panel-1.0.0.workext",
-        "com.example.issue-echo-1.0.0.workext",
+        "com.example.hello-panel-1.0.0.samanext",
+        "com.example.issue-echo-1.0.0.samanext",
     ] {
         site.put(
             &format!("/example/releases/{f}"),
@@ -1283,7 +1283,7 @@ async fn an_app_calls_the_api_as_the_person_within_the_scopes_it_was_granted(db:
         "{r}"
     );
 
-    // Someone who may not see the issue gets work's own refusal, as a result.
+    // Someone who may not see the issue gets saman's own refusal, as a result.
     let (st, r) = app_call(
         &c,
         &member,
@@ -1433,7 +1433,7 @@ async fn an_app_cannot_reach_what_is_not_offered_not_even_for_an_administrator(d
 
 type Seen = Arc<std::sync::Mutex<Vec<(String, HashMap<String, String>, Vec<u8>)>>>;
 
-/// The server of an app: records what work sends and answers with JSON.
+/// The server of an app: records what saman sends and answers with JSON.
 async fn app_server() -> (String, Seen) {
     let (base, seen, _) = app_server_failing().await;
     (base, seen)
@@ -1523,7 +1523,7 @@ async fn prepare_package(c: &Client, t: &str, ext: &str, bytes: Vec<u8>) -> (Sta
             vec![],
         ),
     );
-    site.put(&format!("/repo-r/releases/{ext}-1.0.0.workext"), bytes);
+    site.put(&format!("/repo-r/releases/{ext}-1.0.0.samanext"), bytes);
     let repo = add_repo(c, t, &site.index_url("repo-r")).await;
     prepare(c, t, &repo, ext).await
 }
@@ -1641,9 +1641,9 @@ async fn an_app_with_its_own_server_is_connected_and_called_as_the_person(db: Pg
     assert_eq!(path, "/work/installed");
     let hello: Value = serde_json::from_slice(&body).unwrap();
     let secret = hello["secret"].as_str().unwrap().to_owned();
-    assert_eq!(headers["x-work-install"], id);
-    let ts: i64 = headers["x-work-timestamp"].parse().unwrap();
-    assert_eq!(headers["x-work-signature"], sign(&secret, ts, &body));
+    assert_eq!(headers["x-saman-install"], id);
+    let ts: i64 = headers["x-saman-timestamp"].parse().unwrap();
+    assert_eq!(headers["x-saman-signature"], sign(&secret, ts, &body));
     assert!((chrono::Utc::now().timestamp() - ts).abs() < 60);
 
     // A call: signed, with the person inside the signed body, under the prefix of the app.
@@ -1662,8 +1662,8 @@ async fn an_app_with_its_own_server_is_connected_and_called_as_the_person(db: Pg
     );
     let (path, headers, body) = seen.lock().unwrap().remove(0);
     assert_eq!(path, "/api/report");
-    let ts: i64 = headers["x-work-timestamp"].parse().unwrap();
-    assert_eq!(headers["x-work-signature"], sign(&secret, ts, &body));
+    let ts: i64 = headers["x-saman-timestamp"].parse().unwrap();
+    assert_eq!(headers["x-saman-signature"], sign(&secret, ts, &body));
     let env: Value = serde_json::from_slice(&body).unwrap();
     let me = c.ok("GET", "/me", &member, None).await;
     assert_eq!(env["user"]["id"], me["id"]);
@@ -1676,7 +1676,7 @@ async fn an_app_with_its_own_server_is_connected_and_called_as_the_person(db: Pg
         (json!("GET"), json!(3))
     );
 
-    // Hostile paths and shapes never leave work.
+    // Hostile paths and shapes never leave saman.
     for p in [
         "",
         "/../x",
@@ -1705,7 +1705,7 @@ async fn an_app_with_its_own_server_is_connected_and_called_as_the_person(db: Pg
         )
         .await;
     assert_eq!(st, StatusCode::BAD_REQUEST);
-    // A server that fails is a result of the call, not of work.
+    // A server that fails is a result of the call, not of saman.
     let (st, r) = c
         .api(
             "POST",
@@ -1822,7 +1822,7 @@ async fn an_issue_action_opens_its_page_from_a_signed_address(db: PgPool) {
             vec![],
         ),
     );
-    site.put("/repo-r/releases/com.example.action-1.0.0.workext", bytes);
+    site.put("/repo-r/releases/com.example.action-1.0.0.samanext", bytes);
     let repo = add_repo(&c, &t, &site.index_url("repo-r")).await;
     let (_, p) = prepare(&c, &t, &repo, "com.example.action").await;
     let (st, app) = install(&c, &t, &p).await;
@@ -1963,9 +1963,9 @@ async fn events_reach_the_server_of_an_app_signed_and_only_with_the_scopes(db: P
     assert_eq!(outbox(&c).await, 0);
     let (path, headers, body) = seen.lock().unwrap().remove(0);
     assert_eq!(path, "/work/events");
-    assert_eq!(headers["x-work-event"], "issue.created");
-    let ts: i64 = headers["x-work-timestamp"].parse().unwrap();
-    assert_eq!(headers["x-work-signature"], sign(&secret, ts, &body));
+    assert_eq!(headers["x-saman-event"], "issue.created");
+    let ts: i64 = headers["x-saman-timestamp"].parse().unwrap();
+    assert_eq!(headers["x-saman-signature"], sign(&secret, ts, &body));
     let ev: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(ev["event"], "issue.created");
     assert_eq!(ev["issue"]["id"], new["id"]);
@@ -2205,9 +2205,9 @@ async fn an_outside_call_is_passed_to_the_app_signed_and_nothing_else_of_it(db: 
     assert_eq!((st, r.clone()), (StatusCode::OK, json!({"ok": true})));
     let (path, headers, body) = seen.lock().unwrap().remove(0);
     assert_eq!(path, "/hooks/github");
-    let ts: i64 = headers["x-work-timestamp"].parse().unwrap();
-    assert_eq!(headers["x-work-signature"], sign(&secret, ts, &body));
-    assert_eq!(headers["x-work-event"], "hook");
+    let ts: i64 = headers["x-saman-timestamp"].parse().unwrap();
+    assert_eq!(headers["x-saman-signature"], sign(&secret, ts, &body));
+    assert_eq!(headers["x-saman-event"], "hook");
     let env: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(env["endpoint"], "github");
     assert_eq!(env["body"].as_str().unwrap().as_bytes(), payload.as_slice());
@@ -2544,7 +2544,7 @@ async fn a_module_reaches_the_api_as_the_person_within_the_scopes_it_was_granted
     let (status, body) = told_by_host(&c, &t, &id).await;
     assert_eq!(status, 200, "{body}");
     assert_eq!(body["key"], key.as_str());
-    // Somebody who may not see the issue is told what work tells them.
+    // Somebody who may not see the issue is told what saman tells them.
     let (status, body) = told_by_host(&c, &member, &id).await;
     assert!(status >= 400, "{body}");
     assert_ne!(body["key"], key.as_str());
@@ -2768,10 +2768,10 @@ async fn a_module_reaches_the_host_it_was_approved_for_and_sends_nothing_of_work
     assert_eq!(seen.len(), 1);
     let h = &seen[0].1;
     assert_eq!(h["x-custom"], "yes");
-    assert_eq!(h["user-agent"], "work-app/1");
+    assert_eq!(h["user-agent"], "saman-app/1");
     for name in h.keys() {
         assert!(
-            !name.starts_with("x-work-")
+            !name.starts_with("x-saman-")
                 && !name.starts_with("x-forwarded")
                 && !matches!(name.as_str(), "authorization" | "cookie"),
             "{name} must not reach the host"
@@ -4128,8 +4128,8 @@ async fn a_server_is_told_when_it_is_switched_on_or_off_and_before_it_goes(db: P
     switch(&c, &t, &id, false).await;
     let (path, headers, body) = seen.lock().unwrap().remove(0);
     assert_eq!(path, "/work/disabled");
-    let ts: i64 = headers["x-work-timestamp"].parse().unwrap();
-    assert_eq!(headers["x-work-signature"], sign(&secret, ts, &body));
+    let ts: i64 = headers["x-saman-timestamp"].parse().unwrap();
+    assert_eq!(headers["x-saman-signature"], sign(&secret, ts, &body));
     let sent: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(
         (sent["event"].clone(), sent["installation"].clone()),
@@ -4498,7 +4498,7 @@ async fn a_module_that_fails_or_is_not_asked_never_holds_up_the_administrator(db
 
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs DATABASE_URL"]
-async fn there_is_no_api_when_work_tells_a_module_what_was_done(db: PgPool) {
+async fn there_is_no_api_when_saman_tells_a_module_what_was_done(db: PgPool) {
     use crate::services::extensions::{module::Start, wasm::test_modules::asks};
     let c = client_with_key(db).await;
     let t = admin(&c).await;
@@ -5064,7 +5064,7 @@ async fn store_with(c: &Client, t: &str, ext: &str, extra: Value) -> (Site, Stri
         "/repo-s/repository.json",
         &index("repo-s", &key, "key-1", vec![e], vec![]),
     );
-    site.put(&format!("/repo-s/releases/{ext}-1.0.0.workext"), bytes);
+    site.put(&format!("/repo-s/releases/{ext}-1.0.0.samanext"), bytes);
     let repo = add_repo(c, t, &site.index_url("repo-s")).await;
     (site, repo)
 }
@@ -5113,7 +5113,7 @@ async fn the_marketplace_shows_details_and_pictures_of_an_app_before_it_is_insta
     );
     assert_eq!(l["publisher"], "Tester");
 
-    // The picture comes from work, not from the address a repository names, and is what its bytes are.
+    // The picture comes from saman, not from the address a repository names, and is what its bytes are.
     let (st, h, body) = raw_get(
         &c,
         &t,
@@ -5381,7 +5381,7 @@ async fn a_package_cannot_list_what_it_does_not_have_or_what_is_not_fit_to_show(
     }
 }
 
-// ---- tokens that work gets and renews for an app ----------------------------------------------------------
+// ---- tokens that saman gets and renews for an app ----------------------------------------------------------
 
 /// A service that hands out tokens, made for the test: every token and every code is made up at run time.
 #[derive(Default)]
@@ -5625,7 +5625,7 @@ async fn nowhere_in_the_open(c: &Client, t: &str, id: &str, needle: &str) {
 
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs DATABASE_URL"]
-async fn work_gets_a_token_keeps_it_and_renews_it_and_the_module_never_sees_it(db: PgPool) {
+async fn saman_gets_a_token_keeps_it_and_renews_it_and_the_module_never_sees_it(db: PgPool) {
     let c = client_with_key(db).await;
     let t = admin(&c).await;
     let (token_host, svc) = token_service().await;
@@ -6117,7 +6117,7 @@ async fn come_back(c: &Client, query: &str, cookie: Option<&str>) -> (StatusCode
 
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs DATABASE_URL"]
-async fn an_administrator_signs_in_at_a_service_and_work_keeps_the_tokens(db: PgPool) {
+async fn an_administrator_signs_in_at_a_service_and_saman_keeps_the_tokens(db: PgPool) {
     let c = client_with_key(db).await;
     let t = admin(&c).await;
     let (member, _, _) = c.register("member@example.test").await;
@@ -6391,7 +6391,7 @@ async fn the_administrators_are_mailed_once_when_a_connection_is_refused_and_nob
             port,
             user: None,
             pass: None,
-            from: "work <noreply@work.test>".into(),
+            from: "saman <noreply@saman.test>".into(),
             tls: "none".into(),
         });
     });
@@ -6435,7 +6435,7 @@ async fn the_administrators_are_mailed_once_when_a_connection_is_refused_and_nob
     );
     let text = plain(&mails[0].1);
     assert!(
-        text.contains("Subject: work: Test app has to be connected again"),
+        text.contains("Subject: saman: Test app has to be connected again"),
         "{text}"
     );
     assert!(
@@ -6521,7 +6521,7 @@ async fn the_administrators_are_mailed_once_before_a_secret_runs_out(db: PgPool)
             port,
             user: None,
             pass: None,
-            from: "work <noreply@work.test>".into(),
+            from: "saman <noreply@saman.test>".into(),
             tls: "none".into(),
         });
     });
@@ -6570,7 +6570,7 @@ async fn the_administrators_are_mailed_once_before_a_secret_runs_out(db: PgPool)
         text.contains("API key") && text.contains("runs out on"),
         "{text}"
     );
-    assert!(text.contains("Subject: work: a secret of "), "{text}");
+    assert!(text.contains("Subject: saman: a secret of "), "{text}");
     assert!(text.contains("https://example.test/admin/apps"), "{text}");
     assert!(text
         .to_ascii_lowercase()
@@ -6721,7 +6721,7 @@ async fn an_app_acts_as_its_own_account_only_where_approved_and_only_in_projects
     assert_eq!(status_of(&out), 200, "{out}");
     assert_eq!(out["body"]["body"]["key"], key, "{out}");
 
-    // Who acts is the person where there is one, whatever the app could do on its own: a member of work
+    // Who acts is the person where there is one, whatever the app could do on its own: a member of saman
     // who cannot see the card is refused although the account of the app can.
     let (nobody, _, _) = c.register("nobody@example.test").await;
     let (st, body) = call_module(&c, &nobody, &id, "/x").await;

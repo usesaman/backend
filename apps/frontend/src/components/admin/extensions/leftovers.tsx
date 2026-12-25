@@ -17,7 +17,7 @@ import { Panel } from '../../ui/settings';
 import { kib } from './remove-app';
 
 /**
- * What apps that were removed left in work's storage, because their data was kept. Nothing else would
+ * What apps that were removed left in saman's storage, because their data was kept. Nothing else would
  * ever delete it. Only shown when there is something.
  */
 export function Leftovers() {

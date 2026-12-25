@@ -1,6 +1,6 @@
 # Notifications
 
-work tells you when something happens that concerns you: someone mentions you, assigns you an issue or comments on
+saman tells you when something happens that concerns you: someone mentions you, assigns you an issue or comments on
 an issue you follow. You hear about it in the app, optionally by e-mail and, if you connect it, in Slack. You decide
 which of these channels you use.
 
@@ -17,11 +17,11 @@ which of these channels you use.
 | Comment       | Someone comments on an issue you follow.      | **Comments**         |
 | Status change | An issue you follow moves to another status.  | **Status changes**   |
 
-The e-mail list in your settings also offers **Issues I follow**, **Automations** and **Announcements**. work does not
+The e-mail list in your settings also offers **Issues I follow**, **Automations** and **Announcements**. saman does not
 send these kinds yet, so ticking them changes nothing today.
 
 You are never notified about your own actions. You are only told about issues you can still see: if you lose access
-to a project, its notifications stop. Mentions in a comment on a wiki page work the same way, and only reach people
+to a project, its notifications stop. Mentions in a comment on a wiki page saman the same way, and only reach people
 who can read the page. Alerts of [operations](/operations) notify the people concerned; their notifications open the alert or incident.
 
 ### Mentions
@@ -53,14 +53,14 @@ Under **Notifications** in your account settings:
 - **In-app notifications** is on by default. In the app you receive every kind.
 - **Email notifications** is off until you switch it on. Then **Send by email for** lists the kinds above as check boxes. Only what you tick arrives by e-mail. After you switch it on, **Mentions** and **Assigned to me** are ticked.
 
-Each e-mail is a short message with a link **Open in work**.
+Each e-mail is a short message with a link **Open in saman**.
 
 ## Slack
 
 If your administrator has set up the Slack connection, a **Slack** panel appears below. If you do not see it, Slack is
 not available on your instance.
 
-1. Choose **Connect Slack**. Slack asks you to allow work, then returns you to work.
+1. Choose **Connect Slack**. Slack asks you to allow saman, then returns you to saman.
 2. Switch on **Notify me in Slack**.
 3. Choose where messages go: **Send direct messages** sends them to you in Slack, and **Channel** posts them in a channel you choose. You can use both.
 4. **Disconnect** removes the connection.
@@ -70,8 +70,8 @@ kinds stay in the app and in e-mail.
 
 ## What administrators must set up
 
-- **E-mail:** without outgoing mail (`WORK_SMTP_*`) no e-mail is sent, and the e-mail switch has no effect.
-- **Slack:** the Slack app of the instance (`WORK_SLACK_CLIENT_ID` and `WORK_SLACK_CLIENT_SECRET`), and `WORK_ENCRYPTION_KEY`, which keeps the stored Slack token safe.
+- **E-mail:** without outgoing mail (`SAMAN_SMTP_*`) no e-mail is sent, and the e-mail switch has no effect.
+- **Slack:** the Slack app of the instance (`SAMAN_SLACK_CLIENT_ID` and `SAMAN_SLACK_CLIENT_SECRET`), and `SAMAN_ENCRYPTION_KEY`, which keeps the stored Slack token safe.
 - **Retention:** notifications are deleted after a time the administrator sets.
 
 All of these are in [Configuration](/CONFIGURATION); what is kept for how long is in [Privacy](/privacy).

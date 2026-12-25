@@ -30,7 +30,7 @@ if (!os || !cpu)
   throw new Error(`unsupported platform ${platform()}/${arch()}`);
 
 const exe = os === 'windows' ? '.exe' : '';
-const backend = join(root, 'dist/target/release', `work-backend${exe}`);
+const backend = join(root, 'dist/target/release', `saman-backend${exe}`);
 const standalone = join(root, 'dist/apps/frontend/standalone');
 const statics = join(root, 'dist/apps/frontend/static');
 for (const p of [backend, standalone, statics]) {
@@ -40,14 +40,14 @@ for (const p of [backend, standalone, statics]) {
     );
 }
 
-const name = `work-${version}-${os}-${cpu}`;
+const name = `saman-${version}-${os}-${cpu}`;
 const out = join(root, 'dist/bundles');
 const stage = join(out, name);
 rmSync(stage, { recursive: true, force: true });
 mkdirSync(join(stage, 'bin'), { recursive: true });
 
-cpSync(backend, join(stage, 'bin', `work-backend${exe}`));
-if (os !== 'windows') chmodSync(join(stage, 'bin/work-backend'), 0o755);
+cpSync(backend, join(stage, 'bin', `saman-backend${exe}`));
+if (os !== 'windows') chmodSync(join(stage, 'bin/saman-backend'), 0o755);
 // Same layout as the frontend image: standalone at the top, static files and public folder beside the app.
 cpSync(standalone, join(stage, 'frontend'), { recursive: true });
 cpSync(statics, join(stage, 'frontend/dist/apps/frontend/static'), {

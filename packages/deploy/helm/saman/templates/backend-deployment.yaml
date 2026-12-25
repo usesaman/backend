@@ -1,0 +1,236 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "saman.fullname" . }}-backend
+  labels:
+    {{- include "saman.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  {{- if not .Values.backend.autoscaling.enabled }}
+  replicas: {{ .Values.backend.replicaCount }}
+  {{- end }}
+  # A new pod must be ready before an old one goes: nobody is without a backend while a version rolls out.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      {{- include "saman.selectorLabels" (dict "ctx" . "component" "backend") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "saman.selectorLabels" (dict "ctx" . "component" "backend") | nindent 8 }}
+      annotations:
+        {{- if not .Values.secrets.existingSecret }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+        {{- end }}
+        {{- with .Values.backend.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "saman.fullname" . }}
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: {{ .Values.backend.terminationGracePeriodSeconds }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.securityContext.backendUser }}
+        runAsGroup: {{ .Values.securityContext.backendUser }}
+        fsGroup: {{ .Values.securityContext.backendUser }}
+        seccompProfile:
+          type: RuntimeDefault
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: backend
+          image: {{ include "saman.image" (dict "ctx" . "component" "backend") | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 3001
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: SAMAN_BIND_ADDR
+              value: 0.0.0.0:3001
+            {{- if .Values.postgresql.enabled }}
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "postgresPassword" "optional" false) | nindent 16 }}
+            - name: SAMAN_DATABASE_URL
+              value: {{ printf "postgres://%s:$(POSTGRES_PASSWORD)@%s-postgresql:5432/%s" .Values.postgresql.user (include "saman.fullname" .) .Values.postgresql.database | quote }}
+            {{- else }}
+            - name: SAMAN_DATABASE_URL
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "databaseUrl" "optional" false) | nindent 16 }}
+            {{- end }}
+            - name: SAMAN_JWT_SECRET
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "jwtSecret" "optional" false) | nindent 16 }}
+            - name: SAMAN_ENCRYPTION_KEY
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "encryptionKey" "optional" true) | nindent 16 }}
+            - name: SAMAN_BACKUP_KEY
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "backupKey" "optional" true) | nindent 16 }}
+            - name: SAMAN_FRONTEND_URL
+              value: {{ .Values.externalUrl | quote }}
+            - name: SAMAN_REGISTRATION_ENABLED
+              value: {{ .Values.config.registrationEnabled | quote }}
+            - name: SAMAN_WORKSPACE_CREATION
+              value: {{ .Values.config.workspaceCreation | quote }}
+            - name: SAMAN_TRUSTED_PROXY_HOPS
+              value: {{ .Values.config.trustedProxyHops | quote }}
+            - name: SAMAN_AUTH_RATE_LIMIT
+              value: {{ .Values.config.authRateLimit | quote }}
+            - name: SAMAN_RATE_LIMIT_BACKEND
+              value: {{ .Values.config.rateLimitBackend | quote }}
+            - name: SAMAN_UPDATE_CHECK
+              value: {{ .Values.config.updateCheck | quote }}
+            {{- if .Values.config.requireEmailVerification }}
+            - name: SAMAN_REQUIRE_EMAIL_VERIFICATION
+              value: {{ .Values.config.requireEmailVerification | quote }}
+            {{- end }}
+            {{- if .Values.config.maxUploadBytes }}
+            - name: SAMAN_MAX_UPLOAD_BYTES
+              value: {{ .Values.config.maxUploadBytes | quote }}
+            {{- end }}
+            {{- if .Values.config.webauthnRpId }}
+            - name: SAMAN_WEBAUTHN_RP_ID
+              value: {{ .Values.config.webauthnRpId | quote }}
+            {{- end }}
+            {{- with .Values.config.smtp }}
+            {{- if .host }}
+            - name: SAMAN_SMTP_HOST
+              value: {{ .host | quote }}
+            - name: SAMAN_SMTP_PORT
+              value: {{ .port | quote }}
+            - name: SAMAN_SMTP_FROM
+              value: {{ .from | quote }}
+            - name: SAMAN_SMTP_TLS
+              value: {{ .tls | quote }}
+            {{- if .user }}
+            - name: SAMAN_SMTP_USER
+              value: {{ .user | quote }}
+            {{- end }}
+            {{- end }}
+            {{- end }}
+            {{- if .Values.config.smtp.host }}
+            - name: SAMAN_SMTP_PASS
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "smtpPassword" "optional" true) | nindent 16 }}
+            {{- end }}
+            - name: SAMAN_STORAGE
+              value: {{ .Values.config.storage.type | quote }}
+            {{- if eq .Values.config.storage.type "s3" }}
+            - name: SAMAN_S3_BUCKET
+              value: {{ required "config.storage.s3.bucket is required for storage type s3" .Values.config.storage.s3.bucket | quote }}
+            - name: SAMAN_S3_REGION
+              value: {{ .Values.config.storage.s3.region | quote }}
+            {{- if .Values.config.storage.s3.endpoint }}
+            - name: SAMAN_S3_ENDPOINT
+              value: {{ .Values.config.storage.s3.endpoint | quote }}
+            {{- end }}
+            {{- if .Values.config.storage.s3.accessKeyId }}
+            - name: SAMAN_S3_ACCESS_KEY_ID
+              value: {{ .Values.config.storage.s3.accessKeyId | quote }}
+            - name: SAMAN_S3_SECRET_ACCESS_KEY
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "s3SecretAccessKey" "optional" false) | nindent 16 }}
+            {{- end }}
+            {{- end }}
+            {{- if eq .Values.config.storage.type "azure" }}
+            - name: SAMAN_AZURE_ACCOUNT
+              value: {{ required "config.storage.azure.account is required for storage type azure" .Values.config.storage.azure.account | quote }}
+            - name: SAMAN_AZURE_CONTAINER
+              value: {{ required "config.storage.azure.container is required for storage type azure" .Values.config.storage.azure.container | quote }}
+            - name: SAMAN_AZURE_ACCESS_KEY
+              valueFrom:
+                {{- include "saman.secretRef" (dict "ctx" . "key" "azureAccessKey" "optional" true) | nindent 16 }}
+            {{- end }}
+            - name: SAMAN_UPLOAD_DIR
+              value: /data/uploads
+            - name: SAMAN_BACKUP_DIR
+              value: /data/backups
+            {{- with .Values.backend.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.backend.extraEnvFrom }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          startupProbe:
+            httpGet:
+              path: {{ .Values.backend.livenessProbe.path }}
+              port: http
+            periodSeconds: {{ .Values.backend.startupProbe.periodSeconds }}
+            failureThreshold: {{ .Values.backend.startupProbe.failureThreshold }}
+          readinessProbe:
+            httpGet:
+              path: {{ .Values.backend.readinessProbe.path }}
+              port: http
+            periodSeconds: {{ .Values.backend.readinessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.backend.readinessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.backend.readinessProbe.failureThreshold }}
+          livenessProbe:
+            httpGet:
+              path: {{ .Values.backend.livenessProbe.path }}
+              port: http
+            periodSeconds: {{ .Values.backend.livenessProbe.periodSeconds }}
+            timeoutSeconds: {{ .Values.backend.livenessProbe.timeoutSeconds }}
+            failureThreshold: {{ .Values.backend.livenessProbe.failureThreshold }}
+          # The pod leaves the Service first; a moment later it is told to stop, so no request is sent to it
+          # while it shuts down. It then finishes the requests that are running.
+          lifecycle:
+            preStop:
+              exec:
+                command: ['sleep', '5']
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            {{- if eq .Values.config.storage.type "local" }}
+            - name: uploads
+              mountPath: /data/uploads
+            {{- end }}
+            - name: backups
+              mountPath: /data/backups
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        {{- if eq .Values.config.storage.type "local" }}
+        - name: uploads
+          {{- if .Values.persistence.uploads.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ default (printf "%s-uploads" (include "saman.fullname" .)) .Values.persistence.uploads.existingClaim }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+        {{- end }}
+        - name: backups
+          {{- if .Values.persistence.backups.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ default (printf "%s-backups" (include "saman.fullname" .)) .Values.persistence.backups.existingClaim }}
+          {{- else }}
+          emptyDir: {}
+          {{- end }}
+      {{- include "saman.spread" (dict "ctx" . "component" "backend") | nindent 6 }}
+      {{- with .Values.backend.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.backend.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.backend.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

@@ -109,7 +109,7 @@ fn pinned_tenant(tenant: &str) -> bool {
 
 pub(super) fn sso_from_env(frontend_url: &str) -> Result<SsoConfig, ConfigError> {
     let mut oauth = Vec::new();
-    if let Some((client_id, client_secret)) = pair("WORK_SSO_GOOGLE") {
+    if let Some((client_id, client_secret)) = pair("SAMAN_SSO_GOOGLE") {
         oauth.push(OAuthProvider {
             name: "google",
             client_id,
@@ -123,7 +123,7 @@ pub(super) fn sso_from_env(frontend_url: &str) -> Result<SsoConfig, ConfigError>
             oidc: None,
         });
     }
-    if let Some((client_id, client_secret)) = pair("WORK_SSO_GITHUB") {
+    if let Some((client_id, client_secret)) = pair("SAMAN_SSO_GITHUB") {
         oauth.push(OAuthProvider {
             name: "github",
             client_id,
@@ -137,14 +137,14 @@ pub(super) fn sso_from_env(frontend_url: &str) -> Result<SsoConfig, ConfigError>
             oidc: None,
         });
     }
-    if let Some((client_id, client_secret)) = pair("WORK_SSO_MICROSOFT") {
+    if let Some((client_id, client_secret)) = pair("SAMAN_SSO_MICROSOFT") {
         // `common`/`organizations`/`consumers` accept accounts from any tenant, and a tenant admin
         // chooses the e-mail claim freely. The tenant must be pinned to one the operator trusts.
-        let tenant = env::var("WORK_SSO_MICROSOFT_TENANT").unwrap_or_default();
+        let tenant = env::var("SAMAN_SSO_MICROSOFT_TENANT").unwrap_or_default();
         let tenant = tenant.trim();
         if !pinned_tenant(tenant) {
             return Err(ConfigError::Invalid(
-                "WORK_SSO_MICROSOFT_TENANT must be your tenant id or domain (not common, organizations or consumers)".into(),
+                "SAMAN_SSO_MICROSOFT_TENANT must be your tenant id or domain (not common, organizations or consumers)".into(),
             ));
         }
         oauth.push(OAuthProvider {
@@ -160,7 +160,7 @@ pub(super) fn sso_from_env(frontend_url: &str) -> Result<SsoConfig, ConfigError>
             oidc: None,
         });
     }
-    if let Some((client_id, client_secret)) = pair("WORK_SSO_SLACK") {
+    if let Some((client_id, client_secret)) = pair("SAMAN_SSO_SLACK") {
         oauth.push(OAuthProvider {
             name: "slack",
             client_id,
@@ -174,19 +174,20 @@ pub(super) fn sso_from_env(frontend_url: &str) -> Result<SsoConfig, ConfigError>
             oidc: None,
         });
     }
-    let saml = match env::var("WORK_SAML_IDP_METADATA_FILE") {
+    let saml = match env::var("SAMAN_SAML_IDP_METADATA_FILE") {
         Ok(path) if !path.trim().is_empty() => {
             let idp_metadata_xml = std::fs::read_to_string(path.trim())
-                .map_err(|e| ConfigError::Invalid(format!("WORK_SAML_IDP_METADATA_FILE: {e}")))?;
-            let sp_key_pem = match env::var("WORK_SAML_SP_KEY_FILE") {
-                Ok(p) if !p.trim().is_empty() => Some(
-                    std::fs::read_to_string(p.trim())
-                        .map_err(|e| ConfigError::Invalid(format!("WORK_SAML_SP_KEY_FILE: {e}")))?,
-                ),
+                .map_err(|e| ConfigError::Invalid(format!("SAMAN_SAML_IDP_METADATA_FILE: {e}")))?;
+            let sp_key_pem = match env::var("SAMAN_SAML_SP_KEY_FILE") {
+                Ok(p) if !p.trim().is_empty() => {
+                    Some(std::fs::read_to_string(p.trim()).map_err(|e| {
+                        ConfigError::Invalid(format!("SAMAN_SAML_SP_KEY_FILE: {e}"))
+                    })?)
+                }
                 _ => None,
             };
             Some(SamlConfig {
-                entity_id: env::var("WORK_SAML_ENTITY_ID")
+                entity_id: env::var("SAMAN_SAML_ENTITY_ID")
                     .ok()
                     .filter(|v| !v.trim().is_empty())
                     .unwrap_or_else(|| format!("{frontend_url}/api/v1/auth/saml/metadata")),
@@ -197,33 +198,33 @@ pub(super) fn sso_from_env(frontend_url: &str) -> Result<SsoConfig, ConfigError>
         _ => None,
     };
     let oidc_pending = match (
-        env::var("WORK_SSO_OIDC_ISSUER").ok().map(|v| v.trim().trim_end_matches('/').to_owned()).filter(|v| !v.is_empty()),
-        pair("WORK_SSO_OIDC"),
+        env::var("SAMAN_SSO_OIDC_ISSUER").ok().map(|v| v.trim().trim_end_matches('/').to_owned()).filter(|v| !v.is_empty()),
+        pair("SAMAN_SSO_OIDC"),
     ) {
         (Some(issuer), Some((client_id, client_secret))) => {
-            let allow_http = flag("WORK_SSO_OIDC_ALLOW_HTTP");
+            let allow_http = flag("SAMAN_SSO_OIDC_ALLOW_HTTP");
             if !(issuer.starts_with("https://") || (allow_http && issuer.starts_with("http://"))) {
                 return Err(ConfigError::Invalid(
-                    "WORK_SSO_OIDC_ISSUER must be an https:// address (http:// needs WORK_SSO_OIDC_ALLOW_HTTP=true, for local testing)".into(),
+                    "SAMAN_SSO_OIDC_ISSUER must be an https:// address (http:// needs SAMAN_SSO_OIDC_ALLOW_HTTP=true, for local testing)".into(),
                 ));
             }
             Some(OidcSettings {
                 issuer,
                 client_id,
                 client_secret,
-                display_name: env::var("WORK_SSO_OIDC_NAME")
+                display_name: env::var("SAMAN_SSO_OIDC_NAME")
                     .ok()
                     .map(|v| v.trim().chars().take(40).collect::<String>())
                     .filter(|v| !v.is_empty())
                     .unwrap_or_else(|| "OpenID Connect".into()),
-                trusts_email: flag("WORK_SSO_OIDC_TRUST_EMAIL"),
+                trusts_email: flag("SAMAN_SSO_OIDC_TRUST_EMAIL"),
                 allow_http,
             })
         }
         (None, None) => None,
         _ => {
             return Err(ConfigError::Invalid(
-                "OpenID Connect needs WORK_SSO_OIDC_ISSUER, WORK_SSO_OIDC_CLIENT_ID and WORK_SSO_OIDC_CLIENT_SECRET together".into(),
+                "OpenID Connect needs SAMAN_SSO_OIDC_ISSUER, SAMAN_SSO_OIDC_CLIENT_ID and SAMAN_SSO_OIDC_CLIENT_SECRET together".into(),
             ))
         }
     };

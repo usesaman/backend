@@ -1,6 +1,6 @@
 //! Where backups are kept: a folder in the server's backup directory, an S3-compatible bucket
 //! (AWS, MinIO, Wasabi, Hetzner, Cloudflare R2, …) or an Azure Blob container. Access keys are
-//! stored encrypted with `WORK_ENCRYPTION_KEY`, bound to the target's id, and never sent back.
+//! stored encrypted with `SAMAN_ENCRYPTION_KEY`, bound to the target's id, and never sent back.
 
 use std::{path::Path as FsPath, sync::Arc};
 
@@ -41,7 +41,7 @@ pub fn seal(s: &AppState, id: Uuid, secret: &BackupSecret) -> Result<Vec<u8>, St
     let key = s
         .config
         .encryption_key
-        .ok_or("storing access keys needs WORK_ENCRYPTION_KEY")?;
+        .ok_or("storing access keys needs SAMAN_ENCRYPTION_KEY")?;
     let json = serde_json::to_vec(secret).map_err(|e| e.to_string())?;
     Ok(integrations::encrypt(&key, id.as_bytes(), &json))
 }
@@ -49,7 +49,7 @@ pub fn seal(s: &AppState, id: Uuid, secret: &BackupSecret) -> Result<Vec<u8>, St
 fn open(s: &AppState, t: &Target) -> Result<BackupSecret, String> {
     match (&t.secret, s.config.encryption_key) {
         (None, _) => Ok(BackupSecret::default()),
-        (Some(_), None) => Err("the target's keys need WORK_ENCRYPTION_KEY".into()),
+        (Some(_), None) => Err("the target's keys need SAMAN_ENCRYPTION_KEY".into()),
         (Some(data), Some(key)) => integrations::decrypt(&key, t.id.as_bytes(), data)
             .and_then(|p| serde_json::from_slice(&p).ok())
             .ok_or_else(|| "the stored keys cannot be read; enter them again".into()),
@@ -181,8 +181,9 @@ pub async fn download(s: &AppState, t: &Target, name: &str, to: &FsPath) -> Resu
 
 /// Only names this instance writes can be read or deleted through the API.
 pub fn valid_object(name: &str) -> bool {
-    name.starts_with("work-backup-")
-        && name.ends_with(".workbackup")
+    // Backups written before the rename keep their names and stay listed and restorable.
+    (name.starts_with("saman-backup-") && name.ends_with(".samanbackup")
+        || name.starts_with("work-backup-") && name.ends_with(".workbackup"))
         && name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '.'))
@@ -244,7 +245,7 @@ pub async fn delete(s: &AppState, t: &Target, name: &str) -> Result<(), String> 
 /// Writes and removes a small object, so a target is known to work before it is saved.
 pub async fn probe(s: &AppState, t: &Target) -> Result<(), String> {
     let store = store(s, t)?;
-    let path = Path::from(format!("work-backup-probe-{}", Uuid::new_v4()));
+    let path = Path::from(format!("saman-backup-probe-{}", Uuid::new_v4()));
     store
         .put(&path, bytes::Bytes::from_static(b"ok").into())
         .await
@@ -267,8 +268,8 @@ mod tests {
         for bad in ["", "..", "a/../b", "/etc", "a//b", "a b", "./x"] {
             assert!(!valid_folder(bad), "{bad}");
         }
-        assert!(valid_object("work-backup-20261211-020000.workbackup"));
-        assert!(!valid_object("../work-backup-x.workbackup"));
+        assert!(valid_object("saman-backup-20261211-020000.samanbackup"));
+        assert!(!valid_object("../saman-backup-x.samanbackup"));
         assert!(!valid_object("other.txt"));
     }
 }

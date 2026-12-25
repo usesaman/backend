@@ -1,7 +1,7 @@
 name: publish
 
 # Builds the container images (backend, frontend) and pushes them to Docker Hub
-# (docker.io/eversit/work-backend and work-frontend by default). No npm package
+# (ghcr.io/usesaman/backend and saman-frontend by default). No npm package
 # is published, this workspace only ships containers.
 #
 # Triggers: a manual dispatch, a published GitHub release and a nightly schedule. The release is
@@ -169,8 +169,8 @@ jobs:
           owner=$(echo "${IMAGE_NAMESPACE}" | tr '[:upper:]' '[:lower:]')
           base="${REGISTRY}/${owner}"
           {
-            echo "EVERSIT_WORK_BACKEND=${base}/work-backend"
-            echo "EVERSIT_WORK_FRONTEND=${base}/work-frontend"
+            echo "SAMAN_BACKEND=${base}/saman-backend"
+            echo "SAMAN_FRONTEND=${base}/saman-frontend"
           } >> "$GITHUB_ENV"
 
       # The version both images report: the release tag without its `v`, `nightly-<yyyymmdd>-<commit>`
@@ -191,7 +191,7 @@ jobs:
           case "$v" in
             ''|*[!0-9A-Za-z.+-]*) echo "::error::unexpected version '$v'"; exit 1 ;;
           esac
-          echo "WORK_VERSION=$v" >> "$GITHUB_ENV"
+          echo "SAMAN_VERSION=$v" >> "$GITHUB_ENV"
 
       - name: Set up QEMU (multi-arch emulation)
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0

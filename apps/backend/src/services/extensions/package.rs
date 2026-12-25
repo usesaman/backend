@@ -1,5 +1,5 @@
-//! A `.workext` package: a gzip-compressed tar archive with a `manifest.json` at its root
-//! (work-extension-sdk, docs/packaging.md). Reading one never writes to disk and never calls
+//! A `.samanext` package: a gzip-compressed tar archive with a `manifest.json` at its root
+//! (extension-sdk, docs/packaging.md). Reading one never writes to disk and never calls
 //! `Archive::unpack`: every entry is looked at, and only plain files and folders are accepted.
 
 use std::collections::BTreeMap;

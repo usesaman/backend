@@ -1,6 +1,6 @@
 name: bundles
 
-# Builds the release bundles for installing work without Docker (packages/deploy/native) and attaches
+# Builds the release bundles for installing saman without Docker (packages/deploy/native) and attaches
 # them to the GitHub release, each with a .sha256 file. The install scripts download these.
 #
 # One bundle per platform, built on that platform: the backend is native code and the frontend's image

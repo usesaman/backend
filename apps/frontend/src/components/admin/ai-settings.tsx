@@ -285,7 +285,7 @@ export function AiSettings() {
                   setName(v);
                   setResult(null);
                 }}
-                placeholder="work-assistant"
+                placeholder="saman-assistant"
                 maxLength={100}
               />
               <p className="text-xs text-muted">{t('ai.urlHint')}</p>

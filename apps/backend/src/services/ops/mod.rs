@@ -269,7 +269,7 @@ pub async fn page(
                     .await?;
             if let Some((email,)) = to {
                 let html = format!(
-                    "<p><strong>{}</strong></p><p><a href=\"{}\">Open in work</a></p>",
+                    "<p><strong>{}</strong></p><p><a href=\"{}\">Open in saman</a></p>",
                     escape_html(&message),
                     escape_html(url)
                 );

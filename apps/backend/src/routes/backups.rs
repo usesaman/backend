@@ -94,11 +94,11 @@ pub struct BackupsOut {
     pub next_run_at: Option<DateTime<Utc>>,
     pub targets: Vec<TargetOut>,
     pub runs: Vec<BackupRunOut>,
-    /// Archives are encrypted (`WORK_BACKUP_KEY` is set).
+    /// Archives are encrypted (`SAMAN_BACKUP_KEY` is set).
     pub encrypted: bool,
-    /// Access keys of targets can be stored (`WORK_ENCRYPTION_KEY` is set).
+    /// Access keys of targets can be stored (`SAMAN_ENCRYPTION_KEY` is set).
     pub secrets_available: bool,
-    /// The scheduler runs in this process (`WORK_SCHEDULER`).
+    /// The scheduler runs in this process (`SAMAN_SCHEDULER`).
     pub scheduler: bool,
     /// The server directory local targets live in.
     pub backup_dir: String,
@@ -571,7 +571,7 @@ async fn restore_stored(
         return Err(bad("invalid backup name"));
     }
     let t = target(&s, b.target_id).await?;
-    let path = backup::work_dir(&s)
+    let path = backup::saman_dir(&s)
         .map_err(bad)?
         .join(format!("{}.restore", Uuid::new_v4()));
     targets::download(&s, &t, &b.name, &path)
@@ -626,7 +626,7 @@ async fn restore_upload(
     if confirm != CONFIRM {
         return Err(bad("type RESTORE to confirm"));
     }
-    let path = backup::work_dir(&s)
+    let path = backup::saman_dir(&s)
         .map_err(bad)?
         .join(format!("{}.restore", Uuid::new_v4()));
     let written = async {

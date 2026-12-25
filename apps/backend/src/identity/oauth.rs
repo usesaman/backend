@@ -47,7 +47,7 @@ use crate::{
     state::AppState,
 };
 
-pub(crate) const BINDING_COOKIE: &str = "work_sso";
+pub(crate) const BINDING_COOKIE: &str = "saman_sso";
 const STATE_TTL_MINUTES: i64 = 10;
 
 pub fn router() -> OpenApiRouter<AppState> {
@@ -405,7 +405,7 @@ async fn fetch_identity(
             .get(url.to_owned())
             .bearer_auth(access)
             .header("accept", "application/json")
-            .header("user-agent", "work-sso")
+            .header("user-agent", "saman-sso")
             .send()
     };
     let info: Value = if id_claims.is_some() && p.userinfo_url.is_empty() {

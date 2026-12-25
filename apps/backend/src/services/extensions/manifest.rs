@@ -1,4 +1,4 @@
-//! `manifest.json` of a package (work-extension-sdk, schemas/manifest.schema.json, schema version 1).
+//! `manifest.json` of a package (extension-sdk, schemas/manifest.schema.json, schema version 1).
 //!
 //! Parsed into closed types: an unknown field is an error, so a typo or a field of a newer schema is
 //! never ignored silently. The rules the JSON Schema expresses with patterns are checked by hand here,
@@ -62,7 +62,9 @@ pub struct Author {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Compatibility {
-    pub work: String,
+    /// Packages built before the rename call it `work`.
+    #[serde(alias = "work")]
+    pub saman: String,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
@@ -150,7 +152,7 @@ pub enum Scope {
     UiContribute,
     #[serde(rename = "network:egress")]
     NetworkEgress,
-    /// Receive calls from outside work, forwarded to the app's server (`contributes.endpoints`).
+    /// Receive calls from outside saman, forwarded to the app's server (`contributes.endpoints`).
     #[serde(rename = "network:inbound")]
     NetworkInbound,
     /// Act, where no person is present (an event, a hook, a lifecycle call), as an account of the app's own that
@@ -218,7 +220,7 @@ pub struct AutomationAction {
     pub inputs: Option<Vec<AutomationInput>>,
 }
 
-/// An address on work that is forwarded to the app's server: `POST /api/v1/apps/<installation>/hooks/<name>`.
+/// An address on saman that is forwarded to the app's server: `POST /api/v1/apps/<installation>/hooks/<name>`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Endpoint {
@@ -254,7 +256,7 @@ pub struct Setting {
     pub help: Option<Text>,
 }
 
-/// A token work obtains for the app from a service and renews itself. A module names it in a header of
+/// A token saman obtains for the app from a service and renews itself. A module names it in a header of
 /// `fetch` as it names a secret setting (`secret.<key>`) and never sees the token.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
@@ -409,12 +411,12 @@ fn https_url(s: &str) -> bool {
     url::Url::parse(s).is_ok_and(|u| u.scheme() == "https" && u.host_str().is_some())
 }
 
-/// The semver range of work versions, written as npm does: comparators separated by spaces
+/// The semver range of saman versions, written as npm does: comparators separated by spaces
 /// (`>=0.1.0 <0.3.0`), each without a space inside. The `semver` crate wants commas.
 pub fn parse_range(range: &str) -> Result<semver::VersionReq, ExtError> {
     let tokens: Vec<&str> = range.split_whitespace().collect();
     if tokens.is_empty() || tokens.len() > 6 || range.len() > 60 {
-        return Err(invalid("compatibility.work is not a version range"));
+        return Err(invalid("compatibility.saman is not a version range"));
     }
     semver::VersionReq::parse(&tokens.join(", ")).map_err(|_| {
         invalid(format!(
@@ -683,7 +685,7 @@ impl Manifest {
             }
         }
         check_len(&self.license, 1, 60, "license")?;
-        parse_range(&self.compatibility.work)?;
+        parse_range(&self.compatibility.saman)?;
         if self.categories.as_ref().is_some_and(|c| c.len() > 5) {
             return Err(invalid("at most 5 categories"));
         }

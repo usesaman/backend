@@ -4,7 +4,7 @@
 //! lists what it wants in `runtime.wasm.lifecycle`. One that did not ask is not called.
 //!
 //! Rules that hold for every call:
-//! * Only an administrator's action starts one. Work switching an app off by itself (a server that does
+//! * Only an administrator's action starts one. Saman switching an app off by itself (a server that does
 //!   not take events, a repository that revoked a package) does not: the code of a package that was
 //!   revoked is never run, and an app that is failing is not asked to cooperate.
 //! * A call never blocks what the administrator wanted. `installed` is the one exception, because it is
@@ -93,8 +93,8 @@ pub async fn call(s: &AppState, installation: Uuid, which: Which) -> Outcome {
     send(s, installation, which, false).await
 }
 
-/// Tells the app it is about to be removed, and whether the administrator also deletes its data (in work's
-/// storage; an app that keeps data of its own, outside work, should do the same).
+/// Tells the app it is about to be removed, and whether the administrator also deletes its data (in saman's
+/// storage; an app that keeps data of its own, outside saman, should do the same).
 pub async fn uninstalled(s: &AppState, installation: Uuid, delete_data: bool) -> Outcome {
     send(s, installation, Which::Uninstalled, delete_data).await
 }

@@ -1,4 +1,4 @@
-//! What installed apps give to everybody who uses work (not only administrators): the list of pages
+//! What installed apps give to everybody who uses saman (not only administrators): the list of pages
 //! they contribute, the address a page is framed from, the page files themselves, and the app's own
 //! key-value storage behind the bridge's `storage.*`.
 //!
@@ -32,13 +32,13 @@ use crate::{
     state::AppState,
 };
 
-/// Put on a response that may be framed by work's own pages; `app.rs` then sends
+/// Put on a response that may be framed by saman's own pages; `app.rs` then sends
 /// `X-Frame-Options: SAMEORIGIN` instead of `DENY`.
 #[derive(Clone, Copy)]
 pub struct AllowFraming;
 
 /// The policy of an app's page: no network at all (the page uses the bridge), only its own files, and
-/// `sandbox` so that the page is cut off from work's origin even when it is opened outside a frame.
+/// `sandbox` so that the page is cut off from saman's origin even when it is opened outside a frame.
 const PAGE_CSP: &str = "sandbox allow-scripts; default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 
 const DEFAULT_QUOTA_KIB: i64 = 1024;
@@ -150,7 +150,7 @@ pub struct ContributionOut {
     pub version: String,
     /// What the administrator granted, so a host can offer the app only what it may use.
     pub scopes: Vec<String>,
-    /// `ui`, `http` or `wasm`: whether the app has a server work can ask (`app.call`).
+    /// `ui`, `http` or `wasm`: whether the app has a server saman can ask (`app.call`).
     pub runtime: String,
     pub pages: Vec<AppPageOut>,
     /// Issue actions that open a page of the app in a dialog.
@@ -657,14 +657,14 @@ async fn storage_list(
     }))
 }
 
-// ---- calls to work's own API, for a person ---------------------------------------------------------
+// ---- calls to saman's own API, for a person ---------------------------------------------------------
 
 #[derive(Deserialize, ToSchema)]
 pub struct AppApiIn {
     /// `GET`, `POST`, `PUT` or `PATCH`
     pub method: String,
     /// Relative to `/api/v1`, for example `/issues/WORK-12`. Only the operations that carry
-    /// `x-work-scope` in the API description are reachable.
+    /// `x-saman-scope` in the API description are reachable.
     pub path: String,
     #[schema(value_type = Object)]
     pub query: Option<BTreeMap<String, Value>>,
@@ -674,14 +674,14 @@ pub struct AppApiIn {
 
 #[derive(Serialize, ToSchema)]
 pub struct AppApiOut {
-    /// What work answered; an error of work arrives here as well, not as an error of this route.
+    /// What saman answered; an error of saman arrives here as well, not as an error of this route.
     pub status: u16,
     #[schema(value_type = Object)]
     pub body: Value,
 }
 
-/// Calls work's API as the signed-in person, narrowed to what the administrator granted the app. The
-/// operation must be listed (`x-work-scope`) and the app must hold every scope listed for it; the
+/// Calls saman's API as the signed-in person, narrowed to what the administrator granted the app. The
+/// operation must be listed (`x-saman-scope`) and the app must hold every scope listed for it; the
 /// operation itself then still applies the person's own rights.
 #[utoipa::path(post, operation_id = "appApiRequest", path = "/apps/{id}/api", tag = "extensions",
     params(("id" = Uuid, Path)), request_body = AppApiIn,

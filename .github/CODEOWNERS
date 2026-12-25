@@ -2,10 +2,10 @@
 # "Require review from Code Owners" switched on in the branch protection of main, their approval is
 # also required. The last matching line wins, and an owner needs write access to the repository.
 #
-# To add people, put them after the path (a user: @name, a team: @EversIT/team-name). Examples:
-#   /apps/backend/src/security/   @EversIT/security
-#   /apps/frontend/               @EversIT/frontend
-#   /apps/docs/                   @EversIT/docs
+# To add people, put them after the path (a user: @name, a team: @usesaman/team-name). Examples:
+#   /apps/backend/src/security/   @usesaman/security
+#   /apps/frontend/               @usesaman/frontend
+#   /apps/docs/                   @usesaman/docs
 
 # Everything, until more specific owners are named below.
 *                       @Optischa

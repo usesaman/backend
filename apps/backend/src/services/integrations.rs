@@ -312,7 +312,7 @@ pub async fn notify_slack(s: &AppState, user: Uuid, message: &str, url: &str) {
     let Some((token, slack_user)) = slack_token(s, user).await else {
         return;
     };
-    let text = format!("{message}\n<{url}|Open in work>");
+    let text = format!("{message}\n<{url}|Open in saman>");
     let client = slack_http();
     let mut targets: Vec<String> = vec![];
     if cfg["isDmEnabled"].as_bool().unwrap_or(false) && !slack_user.is_empty() {

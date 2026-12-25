@@ -30,7 +30,7 @@ async fn export_me(
 ) -> ApiResult<impl axum::response::IntoResponse> {
     user.require_session()?;
     let data = crate::domain::privacy::export(&s, user.id).await?;
-    let name = format!("work-my-data-{}.json", chrono::Utc::now().format("%Y%m%d"));
+    let name = format!("saman-my-data-{}.json", chrono::Utc::now().format("%Y%m%d"));
     Ok((
         [
             (

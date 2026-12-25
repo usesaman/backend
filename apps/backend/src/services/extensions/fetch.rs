@@ -35,7 +35,7 @@ pub async fn get(url: &str, max: usize, rules: Rules) -> Result<Vec<u8>, ExtErro
         let mut builder = reqwest::Client::builder()
             .redirect(Policy::none())
             .timeout(TIMEOUT)
-            .user_agent("work-extensions/1");
+            .user_agent("saman-extensions/1");
         if let Some(url::Host::Domain(host)) = url.host() {
             builder = builder.resolve(host, addr); // the connection goes to the address that was checked
         }

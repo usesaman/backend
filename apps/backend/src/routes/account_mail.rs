@@ -39,7 +39,7 @@ pub struct SystemInfo {
     /// Outgoing e-mail is configured (password reset, invitations, notifications by e-mail).
     pub mail_enabled: bool,
     pub slack_enabled: bool,
-    /// Two-factor authentication can be enabled (needs `WORK_ENCRYPTION_KEY`).
+    /// Two-factor authentication can be enabled (needs `SAMAN_ENCRYPTION_KEY`).
     pub mfa_available: bool,
     /// Sign-up needs a confirmed e-mail address.
     pub email_verification_required: bool,
@@ -130,12 +130,12 @@ async fn request_password_reset(
         tx.commit().await?;
         let link = format!("{}/reset-password?token={}", s.config.frontend_url, token);
         let html = format!(
-            "<p>Hello {},</p><p>Someone asked to reset the password of your work account. If that was you, choose a new password within {} minutes:</p><p><a href=\"{}\">Reset password</a></p><p>If it was not you, you can ignore this e-mail; your password stays unchanged.</p>",
+            "<p>Hello {},</p><p>Someone asked to reset the password of your saman account. If that was you, choose a new password within {} minutes:</p><p><a href=\"{}\">Reset password</a></p><p>If it was not you, you can ignore this e-mail; your password stays unchanged.</p>",
             mailer::escape_html(&first),
             RESET_TTL_MINUTES,
             mailer::escape_html(&link)
         );
-        mailer::send(&s, email, "Reset your work password".into(), html);
+        mailer::send(&s, email, "Reset your saman password".into(), html);
     }
     Ok(Json(OkOut { ok: true }))
 }
@@ -313,7 +313,7 @@ async fn send_invite(
     .await?;
     let link = format!("{}/invite?token={}", s.config.frontend_url, token);
     let html = format!(
-        "<p>{} invited you to join <b>{}</b> on work as {}.</p><p><a href=\"{}\">Accept the invitation</a></p><p>The link works once, for this e-mail address, and expires on {}.</p>",
+        "<p>{} invited you to join <b>{}</b> on saman as {}.</p><p><a href=\"{}\">Accept the invitation</a></p><p>The link works once, for this e-mail address, and expires on {}.</p>",
         mailer::escape_html(&inviter),
         mailer::escape_html(&target),
         role.as_str(),

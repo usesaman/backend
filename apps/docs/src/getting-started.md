@@ -1,11 +1,11 @@
 # Get started
 
 This page takes you from the sign-in screen to a first board with a few issues and a teammate working beside you.
-It needs about fifteen minutes. Administrators who still have to install work start at [Install](/install).
+It needs about fifteen minutes. Administrators who still have to install saman start at [Install](/install).
 
 ## Sign up or sign in
 
-Open the address of your work instance. You land on **Sign in**.
+Open the address of your saman instance. You land on **Sign in**.
 
 1. New here? Choose **No account yet? Register**.
 2. Enter your **First name**, **Last name** and **Email**. The password needs at least 12 characters, must not be a
@@ -13,7 +13,7 @@ Open the address of your work instance. You land on **Sign in**.
 3. Choose **Create account**.
 
 Depending on how your administrator set up the instance, one of two things happens next. Either you are signed in
-at once, or work says it sent a confirmation link to your address. In that case you choose your password on the page
+at once, or saman says it sent a confirmation link to your address. In that case you choose your password on the page
 the link opens and finish with **Create account**.
 
 If you were sent an invitation link, open it, sign in or register, and choose **Join** (see
@@ -40,7 +40,7 @@ A workspace is the home of a team. Skip this step if someone has already invited
 1. On the welcome card, enter a **Workspace name**.
 2. Choose **Create workspace**.
 
-work opens the workspace and derives its **key** from the name, for example `ACME` from _Acme Corp_. Every issue key
+saman opens the workspace and derives its **key** from the name, for example `ACME` from _Acme Corp_. Every issue key
 starts with it (`ACME-12`). The key cannot be changed afterwards. With several workspaces, use the app switcher in
 the top bar and choose **Create workspace**; only people allowed to create workspaces see it.
 
@@ -53,7 +53,7 @@ Your workspace is empty at first: **Create your first project**.
 3. Pick a **Template**: **Kanban (board)**, **Scrum (backlog and sprints)** or **Service desk (requests by portal and
    e-mail)**. The template is fixed once the project exists. If you are unsure, take Kanban.
 4. Optionally pick a **Space**, or switch on **Private list (only people you grant access to)**. Without any space,
-   work creates one called _General_.
+   saman creates one called _General_.
 5. Choose **Create**.
 
 Instead of starting empty you can choose **Import a board** and bring over a Trello JSON export, a Jira CSV, a

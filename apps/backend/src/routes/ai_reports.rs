@@ -626,7 +626,7 @@ pub struct CatchUp {
     pub mentioned: Vec<IssueTitle>,
 }
 
-/// "Since you were last here": the caller's open work, what got finished, new comments and mentions.
+/// "Since you were last here": the caller's open saman, what got finished, new comments and mentions.
 #[utoipa::path(get, operation_id = "catchUp", path = "/workspaces/{id}/ai/catch-up", tag = "ai",
     params(("id" = Uuid, Path), ("since" = Option<DateTime<Utc>>, Query)),
     responses((status = 200, body = CatchUp), (status = 404), (status = 429)),

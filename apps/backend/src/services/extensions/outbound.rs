@@ -1,7 +1,7 @@
-//! The one way work sends a request on behalf of an app: to the app's own server (`runtime.rs`) or, for a
+//! The one way saman sends a request on behalf of an app: to the app's own server (`runtime.rs`) or, for a
 //! module, to a host it was allowed to reach (`egress.rs`).
 //!
-//! Whatever the target: it passes the address checks everything else work fetches passes (https unless the
+//! Whatever the target: it passes the address checks everything else saman fetches passes (https unless the
 //! instance allows http, no credentials, no private address unless the instance allows it), the connection
 //! goes to the address that was checked (so a name cannot change its mind between check and use), redirects
 //! are never followed, and the answer is read in chunks up to a cap.

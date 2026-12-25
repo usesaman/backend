@@ -455,7 +455,7 @@ async fn internal_addresses_need_the_instance_to_allow_them(db: PgPool) {
 #[sqlx::test(migrations = "./migrations")]
 #[ignore = "needs DATABASE_URL"]
 async fn without_an_encryption_key_imports_are_unavailable(db: PgPool) {
-    let c = Client::new(db); // no WORK_ENCRYPTION_KEY
+    let c = Client::new(db); // no SAMAN_ENCRYPTION_KEY
     let (admin, _, _) = c.register("admin@example.test").await;
     let project = c.first_project(&admin).await;
     let (st, _) = c

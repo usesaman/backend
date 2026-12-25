@@ -39,10 +39,10 @@ RUN set -eu; \
 # The release this image belongs to (`0.2.0`), from the release tag; `dev` for other builds. The
 # app shows it and compares it with the newest release.
 ARG VERSION=dev
-ENV WORK_VERSION=${VERSION}
+ENV SAMAN_VERSION=${VERSION}
 
-ENV WORK_UPLOAD_DIR=/data/uploads
-ENV WORK_BACKUP_DIR=/data/backups
+ENV SAMAN_UPLOAD_DIR=/data/uploads
+ENV SAMAN_BACKUP_DIR=/data/backups
 VOLUME /data/uploads
 VOLUME /data/backups
 USER appuser

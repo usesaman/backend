@@ -16,7 +16,7 @@ fn png() -> Vec<u8> {
 }
 
 async fn upload(c: &Client, token: &str, project: &str) -> Value {
-    let b = "----work-test-boundary";
+    let b = "----saman-test-boundary";
     let mut body = format!("--{b}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"a.png\"\r\nContent-Type: image/png\r\n\r\n").into_bytes();
     body.extend_from_slice(&png());
     body.extend_from_slice(format!("\r\n--{b}--\r\n").as_bytes());
@@ -155,7 +155,7 @@ async fn a_restore_brings_back_exactly_what_was_backed_up(db: PgPool) {
 
     let dir = std::path::PathBuf::from(&c.state.config.backup_dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let path = dir.join("test.workbackup");
+    let path = dir.join("test.samanbackup");
     let summary = backup::create_archive(&c.state, &path).await.unwrap();
     assert!(summary.tables > 50, "{summary:?}");
     assert_eq!(summary.files, 1);
@@ -247,7 +247,7 @@ async fn a_restore_brings_back_exactly_what_was_backed_up(db: PgPool) {
     let e = backup::restore_archive(&other.state, &path)
         .await
         .unwrap_err();
-    assert!(e.contains("another WORK_BACKUP_KEY"), "{e}");
+    assert!(e.contains("another SAMAN_BACKUP_KEY"), "{e}");
     let none = Client::new_with(db.clone(), |cfg| cfg.backup_key = None);
     assert!(backup::restore_archive(&none.state, &path).await.is_err());
     sqlx::query("INSERT INTO _sqlx_migrations (version, description, success, checksum, execution_time) VALUES (99999, 'future', true, '\\x00', 0)")
@@ -261,7 +261,7 @@ async fn a_restore_brings_back_exactly_what_was_backed_up(db: PgPool) {
         .await
         .unwrap();
     // A cut-off file is refused before anything happens.
-    let cut = dir.join("cut.workbackup");
+    let cut = dir.join("cut.samanbackup");
     std::fs::write(&cut, &raw[..raw.len() / 2]).unwrap();
     card(&c, &w.admin, &w.list, "Survives a failed restore").await;
     assert!(backup::restore_archive(&c.state, &cut).await.is_err());
@@ -344,7 +344,7 @@ async fn admins_back_up_to_targets_and_restore_from_them(db: PgPool) {
         )
         .await;
     let name = stored[0]["name"].as_str().unwrap().to_owned();
-    assert!(name.starts_with("work-backup-"));
+    assert!(name.starts_with("saman-backup-"));
     let resp = c
         .raw(
             "GET",

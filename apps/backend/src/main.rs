@@ -1,4 +1,4 @@
-//! work backend: the HTTP API of the work-management server. See docs/ARCHITECTURE.md for the map.
+//! saman backend: the HTTP API of the work-management server. See docs/ARCHITECTURE.md for the map.
 
 mod app;
 mod cli;
@@ -61,8 +61,30 @@ async fn start() -> (AppState, services::events::EventReceiver) {
     AppState::new(config, db).unwrap_or_else(|e| exit_with(format!("configuration error: {e}")))
 }
 
+/// The server was called `work` before: a `WORK_*` variable still counts where no `SAMAN_*` one is set.
+fn adopt_old_variables() -> Vec<String> {
+    let mut adopted = Vec::new();
+    for (name, value) in std::env::vars_os() {
+        let Some(rest) = name.to_str().and_then(|n| n.strip_prefix("WORK_")) else {
+            continue;
+        };
+        let new = format!("SAMAN_{rest}");
+        if std::env::var_os(&new).is_none() {
+            std::env::set_var(&new, value);
+            adopted.push(new);
+        }
+    }
+    adopted
+}
+
+fn main() {
+    // Before the runtime starts its threads: changing the environment is only safe while there is one.
+    let adopted = adopt_old_variables();
+    serve(adopted);
+}
+
 #[tokio::main]
-async fn main() {
+async fn serve(adopted: Vec<String>) {
     let command = Command::from_args(std::env::args().skip(1));
     if let Command::Openapi = command {
         return cli::print_openapi();
@@ -71,6 +93,9 @@ async fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
+    if !adopted.is_empty() {
+        tracing::warn!(variables = ?adopted, "WORK_* variables are deprecated: rename them to SAMAN_*");
+    }
 
     let (state, events) = start().await;
     // One-off commands never start the event worker: they send no notifications and run no automations.
@@ -78,7 +103,7 @@ async fn main() {
         Command::Serve => {
             if state.config.trusted_proxy_hops == 0 {
                 tracing::warn!(
-                    "WORK_TRUSTED_PROXY_HOPS is 0: every request seems to come from the frontend \
+                    "SAMAN_TRUSTED_PROXY_HOPS is 0: every request seems to come from the frontend \
                      proxy, so rate limits and lock-outs are shared by all clients"
                 );
             }
