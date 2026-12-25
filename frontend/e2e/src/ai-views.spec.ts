@@ -36,7 +36,9 @@ test('describe a filter, ask in the search box, summarize the board, catch up on
   await builder.getByLabel('Describe the filter').fill('quantum entanglement');
   await builder.getByTestId('describe-filter').click();
   await expect(page.getByTestId('filters')).toContainText('(1)'); // "title contains"
-  await page.keyboard.press('Escape');
+  // "Apply" is disabled once it ran and drops the focus: press Escape inside the popover.
+  await builder.getByLabel('Describe the filter').press('Escape');
+  await expect(builder).toBeHidden();
 
   // The board summary counts the issues of the board.
   await page.getByTestId('summarize-board').click();

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   aiEnabled,
   createIssue,
@@ -10,6 +10,13 @@ import {
 // administration. It translates the sentence below the way a real model would.
 const SENTENCE = 'Login fails after the update.';
 const GERMAN = 'Die Anmeldung schlägt nach dem Update fehl.';
+
+/** "Write with AI" is a menu with the languages in a submenu. */
+async function translateToGerman(page: Page, editor: Locator) {
+  await editor.getByTestId('ai-writing').click();
+  await page.getByRole('menuitem', { name: 'Translate', exact: true }).hover();
+  await page.getByRole('menuitem', { name: /^(German|Deutsch)$/ }).click();
+}
 
 test('the assistant helps where people write: create dialog, comment box, editor', async ({
   page,
@@ -43,22 +50,21 @@ test('the assistant helps where people write: create dialog, comment box, editor
   await issue.getByRole('button', { name: 'Thanks, that helps!' }).click();
   await expect(box).toContainText('Thanks, that helps!');
 
-  // Editor: translate the selection; it is shown next to the original and only replaced on Accept.
+  // Editor: translate the selection. It is written into the text, to keep or to take back.
   await box.click();
   await page.keyboard.press('ControlOrMeta+a');
   await page.keyboard.type(SENTENCE);
   await page.keyboard.press('ControlOrMeta+a');
-  await editor.getByTestId('ai-writing').selectOption('translate:de');
-  const proposal = page.getByTestId('ai-writing-dialog');
-  await expect(proposal).toContainText(GERMAN);
-  await expect(box).toContainText(SENTENCE); // nothing replaced yet
-  await proposal.getByRole('button', { name: 'Discard' }).click();
+  await translateToGerman(page, editor);
+  await expect(box).toContainText(GERMAN);
+  await page.getByTestId('ai-undo').click();
   await expect(box).toContainText(SENTENCE);
+  await expect(box).not.toContainText(GERMAN);
 
   await box.click();
   await page.keyboard.press('ControlOrMeta+a');
-  await editor.getByTestId('ai-writing').selectOption('translate:de');
-  await page.getByTestId('ai-accept').click();
+  await translateToGerman(page, editor);
+  await page.getByTestId('ai-keep').click();
   await expect(box).toContainText(GERMAN);
   await expect(box).not.toContainText(SENTENCE);
 

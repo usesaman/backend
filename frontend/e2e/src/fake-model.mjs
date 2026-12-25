@@ -27,10 +27,20 @@ http
     req.on('data', (c) => (raw += c));
     req.on('end', () => {
       let system = '';
+      let stream = false;
       try {
-        system = JSON.parse(raw).messages?.[0]?.content ?? '';
+        const body = JSON.parse(raw);
+        system = body.messages?.[0]?.content ?? '';
+        stream = body.stream === true;
       } catch {
         // an unreadable request still gets a plain answer
+      }
+      if (stream) {
+        // Writing into the text asks for the answer piece by piece.
+        const piece = { choices: [{ delta: { content: answer(system) } }] };
+        res.writeHead(200, { 'content-type': 'text/event-stream' });
+        res.end(`data: ${JSON.stringify(piece)}\n\ndata: [DONE]\n\n`);
+        return;
       }
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(

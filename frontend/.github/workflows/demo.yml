@@ -27,19 +27,19 @@ jobs:
         run: |
           set -euo pipefail
           root=/frontend
-          mkdir -p pages
+          mkdir -p site
           for lang in en de; do
             sub=""
             [ "$lang" = en ] || sub="/$lang"
             STATIC_EXPORT=1 DEMO_MODE=true STATIC_LOCALE="$lang" NEXT_BASE_PATH="$root$sub" \
               NEXT_PUBLIC_DEMO_ROOT="$root" NEXT_DIST_DIR="dist/demo-$lang" npx next build
-            mkdir -p "pages$sub"
-            cp -R "dist/demo-$lang/." "pages$sub/"
+            mkdir -p "site$sub"
+            cp -R "dist/demo-$lang/." "site$sub/"
           done
-          touch pages/.nojekyll
+          touch site/.nojekyll
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: pages
+          path: site
   deploy:
     needs: build
     runs-on: ubuntu-latest

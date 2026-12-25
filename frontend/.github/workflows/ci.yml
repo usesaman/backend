@@ -58,12 +58,20 @@ jobs:
             echo "SAMAN_SMTP_FROM=saman@example.test"
             echo "SAMAN_SMTP_TLS=none"
           } > "$RUNNER_TEMP/stack.env"
-          docker compose -f .backend/deploy/docker-compose.yml --env-file "$RUNNER_TEMP/stack.env" --profile dev up -d --wait
+          docker compose -f .backend/deploy/docker-compose.yml -f e2e/compose.yml --env-file "$RUNNER_TEMP/stack.env" --profile dev up -d --wait
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
         env:
           E2E_BASE_URL: http://localhost:3000
           E2E_MAILPIT_API: http://127.0.0.1:8025
           E2E_SKIP_OUTGOING: '1'
+          E2E_AI_MODEL_URL: http://host.docker.internal:8089
       - if: failure()
         run: docker compose -f .backend/deploy/docker-compose.yml --env-file "$RUNNER_TEMP/stack.env" logs --tail 200
+      # Screenshots and traces of the failed tests.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-test-results
+          path: test-results
+          retention-days: 7

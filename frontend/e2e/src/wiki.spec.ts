@@ -404,7 +404,8 @@ test('a page properties report collects the facts of labelled pages and stays cu
     .first()
     .click();
   await page.keyboard.type('/report');
-  await page.keyboard.press('Enter');
+  // With a model set, the AI's "bug report" matches too and comes first: pick the entry by name.
+  await page.getByRole('option', { name: /Page properties report/ }).click();
   await page.getByTestId('properties-report-label').fill('service');
   await page.getByTestId('properties-report-label').press('Enter');
   const report = page.getByTestId('properties-report-service');
