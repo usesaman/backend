@@ -66,8 +66,8 @@ A Linux host with Docker (Compose plugin) and 2 GB of RAM:
 
 ```sh
 mkdir saman && cd saman
-curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/packages/deploy/docker-compose.yml
-curl -fsSL  https://raw.githubusercontent.com/usesaman/backend/main/packages/deploy/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/deploy/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/usesaman/backend/main/deploy/.env.example -o .env
 # fill in .env: image versions, POSTGRES_PASSWORD (openssl rand -hex 24), SAMAN_JWT_SECRET (openssl rand -base64 48)
 docker compose up -d
 ```
