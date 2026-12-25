@@ -15,14 +15,14 @@ Security fixes go into the latest release and the `main` branch.
 
 ## Scope
 
-In scope: the backend (`apps/backend`), the frontend (`apps/frontend`), the container images and the compose file
-in `packages/deploy/`. Out of scope: findings that need a hostile administrator (administrators are trusted), a
+In scope: this server, the web app ([usesaman/frontend](https://github.com/usesaman/frontend)), the container images
+and everything in `deploy/`. Out of scope: findings that need a hostile administrator (administrators are trusted), a
 compromised host or database, missing hardening of a deployment you control (TLS termination, firewalling),
 and denial of service by sheer volume.
 
 ## How the code protects itself
 
-[apps/docs/src/SECURITY-MODEL.md](apps/docs/src/SECURITY-MODEL.md) lists the design rules reviewers hold changes to, the
+[The security model](https://github.com/usesaman/docs/blob/main/src/SECURITY-MODEL.md) lists the design rules reviewers hold changes to, the
 protections feature by feature (with the tests that prove them), and the risks that remain. If you find a
 behaviour that contradicts it, that is a bug worth reporting.
 
