@@ -1,10 +1,3 @@
-# Whitelist: images only package prebuilt artifacts, so the build context stays tiny and no source,
-# .env file or git history can end up in an image.
 *
-!dist/apps/frontend/standalone
-!dist/apps/frontend/static
-!apps/frontend/public
-!dist/target/release/saman-backend
-!dist/target/e2e/saman-backend
-!dist/target/aarch64-unknown-linux-gnu/release/saman-backend
-!dist/target-linux/release/saman-backend
+!target/release/saman-backend
+!target/aarch64-unknown-linux-gnu/release/saman-backend

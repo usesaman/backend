@@ -2,115 +2,82 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
-      - '[0-9]+.[0-9]+.x'
+    branches: [main]
   pull_request:
-    branches:
-      - '**'
 
-# A newer push to the same branch makes the older run pointless.
+permissions:
+  contents: read
+
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  main:
+  lint:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
     steps:
-      # large-packages (the action's default) apt-removes a long list of
-      # preinstalled packages (Chrome, Firefox, PowerShell, Mono, Postgres,
-      # ...) - that apt-get remove/autoremove pass is the slow part of this
-      # step (~1-2min). The android/dotnet/haskell directory removals below
-      # stay on (default) since those alone free ~19GB via plain `rm -rf`
-      # in a few seconds, and ci.yml (no Docker image builds here, unlike
-      # publish.yml) doesn't need as much headroom as large-packages buys.
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
-        with:
-          tool-cache: false
-          docker-images: false
-          large-packages: false
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          filter: tree:0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy -- -D warnings
 
-      - name: Fetch Main
-        run: git fetch origin main:main
-        if: ${{ github.event_name == 'pull_request' }}
-
-      - name: Set SHAs
-        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
-        with:
-          main-branch-name: 'main'
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: npm
-
-      # Skip `npm ci` entirely when the lockfile (and Node major) are unchanged -
-      # the whole node_modules tree, native builds included, is restored as-is.
-      # `cache: npm` above stays as the fallback that speeds up the miss path.
-      - name: Cache node_modules
-        id: node-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}
-
-      - name: Install dependencies
-        if: steps.node-modules.outputs.cache-hit != 'true'
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      # Nx replays cached task results (lint/test/build) for projects whose inputs
-      # haven't changed. Content-addressed, so even a restore from an older run's
-      # key still hits for untouched projects. Keyed by run id so every run writes
-      # a fresh entry; restore-keys falls back to the latest previous one.
-      - name: Cache Nx
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .nx/cache
-          key: nx-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            nx-${{ runner.os }}-
-
-      # Nx's own cache only replays a task when its input hash matches
-      # exactly - any change to Cargo.lock/Cargo.toml/source forces a cold
-      # `cargo build --release`/`cargo test` for edge_shield, tunnel-server,
-      # and tunnel-client with zero reuse otherwise (no ~/.cargo registry,
-      # no incremental target dir carried over). Swatinem/rust-cache keys
-      # on Cargo.lock + rustc version and restores both, so only the crates
-      # that actually changed get recompiled instead of the whole
-      # dependency tree (pingora/BoringSSL, tokio, ...) every time.
-      - name: Cache Rust
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: '. -> dist/target'
-
-      - name: Run Checks/Lint/Test/Build
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ci
+          POSTGRES_DB: ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U ci" --health-interval 5s --health-timeout 3s --health-retries 10
+      mailpit:
+        image: axllent/mailpit:latest
+        ports: ['1025:1025', '8025:8025']
+    env:
+      DATABASE_URL: postgres://ci:${{ github.run_id }}-ci@localhost:5432/ci
+      TEST_SMTP_PORT: '1025'
+      TEST_MAILPIT_API: http://127.0.0.1:8025
+      TEST_S3_ENDPOINT: http://127.0.0.1:9090
+      TEST_S3_BUCKET: saman-test
+      TEST_AZURE_ENDPOINT: http://127.0.0.1:10000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start storage emulators (S3 and Azure Blob) with a throw-away key
         run: |
-          pids=()
+          AZURE_KEY="$(openssl rand -base64 32)"
+          echo "::add-mask::$AZURE_KEY"
+          echo "TEST_AZURE_ACCESS_KEY=$AZURE_KEY" >> "$GITHUB_ENV"
+          docker run -d -p 9090:9090 -e COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS=saman-test adobe/s3mock
+          docker run -d -p 10000:10000 -e "AZURITE_ACCOUNTS=saman:$AZURE_KEY" mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck
+          sleep 8
+      - run: rustup show
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test -- --include-ignored
+      # The committed API description must match the code; the frontend builds its client from it.
+      - run: cargo run -q -- openapi > openapi.json && git diff --exit-code openapi.json
 
-          npx nx format:check &
-          pids+=($!)
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the minimum supported Rust
+        run: |
+          msrv=$(sed -n 's/^rust-version = "\(.*\)"/\1/p' Cargo.toml)
+          rustup toolchain install "$msrv" --profile minimal
+          echo "MSRV=$msrv" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { key: msrv }
+      - run: cargo +"$MSRV" check --all-targets --locked
 
-          npx nx sync:check &
-          pids+=($!)
-
-          npm run check-lock-files &
-          pids+=($!)
-
-          npx nx affected --targets=lint,test,build &
-          pids+=($!)
-
-          for pid in "${pids[@]}"; do
-            wait "$pid"
-          done
-        timeout-minutes: 100
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: cargo-audit
+      - run: cargo audit

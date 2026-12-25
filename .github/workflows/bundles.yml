@@ -1,6 +1,6 @@
 name: bundles
 
-# Builds the release bundles for installing saman without Docker (packages/deploy/native) and attaches
+# Builds the release bundles for installing saman without Docker (deploy/native) and attaches
 # them to the GitHub release, each with a .sha256 file. The install scripts download these.
 #
 # One bundle per platform, built on that platform: the backend is native code and the frontend's image
@@ -44,24 +44,32 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.tag }}
 
+      # The web app of the same version.
+      - name: Checkout the frontend
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: usesaman/frontend
+          ref: ${{ env.TAG }}
+          path: .frontend
+
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
-          cache: npm
 
       - name: Cache Rust build
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
 
-      - name: Install dependencies
-        run: npm ci --prefer-offline --no-audit --no-fund
-
       - name: Build backend and frontend
-        run: npx nx run-many -t build -p backend frontend
+        run: |
+          cargo build --release
+          (cd .frontend && npm ci --prefer-offline --no-audit --no-fund && npm run build)
 
       - name: Pack the bundle
         shell: bash
-        run: node packages/deploy/native/build-bundle.mjs "${TAG#v}"
+        env:
+          FRONTEND_DIR: .frontend
+        run: node deploy/native/build-bundle.mjs "${TAG#v}"
 
       - name: Attach to the release
         shell: bash

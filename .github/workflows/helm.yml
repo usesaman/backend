@@ -1,17 +1,17 @@
 name: helm
 
-# Checks the Helm chart (packages/deploy/helm/saman): it must lint, render for a single replica, a highly available
+# Checks the Helm chart (deploy/helm/saman): it must lint, render for a single replica, a highly available
 # instance and one with a shared volume, pass the schemas of Kubernetes, and refuse the settings that cannot work.
 # No cluster is needed; secrets for the render are made up by the job.
 on:
   pull_request:
     paths:
-      - 'packages/deploy/helm/**'
+      - 'deploy/helm/**'
       - '.github/workflows/helm.yml'
   push:
     branches: [main]
     paths:
-      - 'packages/deploy/helm/**'
+      - 'deploy/helm/**'
       - '.github/workflows/helm.yml'
 
 permissions: {}
@@ -26,7 +26,7 @@ jobs:
     permissions:
       contents: read # to fetch code (actions/checkout)
     env:
-      CHART: packages/deploy/helm/saman
+      CHART: deploy/helm/saman
       KUBERNETES: '1.31.0'
       KUBECONFORM: v0.8.0
       KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883

@@ -1,227 +1,54 @@
 name: publish
 
-# Builds the container images (backend, frontend) and pushes them to Docker Hub
-# (ghcr.io/usesaman/backend and saman-frontend by default). No npm package
-# is published, this workspace only ships containers.
-#
-# Triggers: a manual dispatch, a published GitHub release and a nightly schedule. The release is
-# created from a maintainer's machine with `nx release` and their own token (a release created with
-# the built-in GITHUB_TOKEN would not fire the `release` event).
-#
-# A release, the nightly run (or a manual run with `build_all: true`) rebuilds every image so the
-# tag gets a complete, self-consistent set; a plain manual run only rebuilds what `nx affected`
-# marks as changed since the last successful run.
-#
-# Nightly: every night the current `main` is built and pushed as `nightly` and
-# `nightly-<yyyymmdd>` (the `type=schedule` tags of the `container` targets). It never moves
-# `latest`, which only a release sets.
+# Pushes ghcr.io/usesaman/backend: `edge` for main, the version and `latest` for a release.
 on:
-  workflow_dispatch:
-    inputs:
-      build_all:
-        description: 'Rebuild every image instead of only affected ones'
-        type: boolean
-        default: false
+  push:
+    branches: [main]
   release:
     types: [published]
-  schedule:
-    # 02:00 UTC. A schedule always runs on the default branch, so this is always `main`.
-    - cron: '0 2 * * *'
 
-run-name: ${{ github.event_name == 'workflow_dispatch' && 'Manual Image Build' || github.event_name == 'schedule' && 'Nightly Image Build' || format('Release Image Build for {0}', github.ref_name) }}
-
-# Two nightly runs (or a nightly and a manual run) must not push over each other.
-concurrency:
-  group: publish-${{ github.ref }}
-  cancel-in-progress: false
-
-env:
-  # Docker Hub by default; needs the DOCKERHUB_USERNAME / DOCKERHUB_TOKEN repository secrets
-  # (an access token with "Read & Write", not the account password). To publish elsewhere set the
-  # repository variables IMAGE_REGISTRY (e.g. ghcr.io) and IMAGE_NAMESPACE. No workflow edit needed.
-  REGISTRY: ${{ vars.IMAGE_REGISTRY || 'docker.io' }}
-  IMAGE_NAMESPACE: ${{ vars.IMAGE_NAMESPACE || 'eversit' }}
+permissions:
+  contents: read
+  packages: write
 
 jobs:
-  publish:
-    name: Build & push container images
+  image:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-      actions: read # nrwl/nx-set-shas reads previous workflow runs
     steps:
-      # ubuntu-latest ships with ~14GB free and this job builds up to 17
-      # multi-arch images sequentially with `cache-to=...,mode=max` (exports
-      # every layer, not just the final image) - that filled the disk and
-      # crashed the runner mid-build (System.IO.IOException: No
-      # space left on device). This reclaims ~25-30GB by removing preinstalled
-      # toolchains the build doesn't use (.NET, Android SDK, GHC, etc.).
-      - name: Free disk space
-        uses: jlumbroso/free-disk-space@ceedf095f4ec1a097402bc6bd80831f2e1a6fde6 # v2.0.0
-        with:
-          tool-cache: false
-          docker-images: false
-
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      # Rust apps' container images are multi-arch (see packages/docker/rust.Dockerfile),
-      # but that Dockerfile only copies an already-built binary - it never
-      # compiles anything itself (avoids recompiling the whole dependency
-      # tree a second time inside Docker on top of the `nx run <app>:build`
-      # step below). Without this, the arm64 image would silently ship the
-      # amd64 binary this same runner just built natively. Installed
-      # unconditionally (cheap, ~10s) rather than gating on "is a Rust app
-      # affected" to avoid duplicating nx's own affected-detection logic
-      # here.
-      - name: Install aarch64 cross-compilation toolchain (for Rust apps' multi-arch container builds)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install the aarch64 cross compiler
         run: |
           sudo apt-get update
-          # gcc-aarch64-linux-gnu alone only provides the compiler binary and
-          # its own built-in headers (limits.h etc.) - it does NOT include an
-          # aarch64 libc, so any crate with a C dependency (ring, used by
-          # rustls) fails with "bits/libc-header-start.h: No such file or
-          # directory" as soon as its build script includes a real libc
-          # header, falling back to the host's x86_64 /usr/include instead.
-          # libc6-dev-arm64-cross provides the actual aarch64 glibc headers
-          # (under /usr/aarch64-linux-gnu/include), which the cross-gcc uses
-          # automatically once installed.
-          # g++-aarch64-linux-gnu: edge_shield (pingora) links against
-          # BoringSSL, built from C++ source via its own cmake-driven build
-          # script (not plain cc-rs) - that needs a cross C++ compiler too,
-          # not just gcc.
-          sudo apt-get install -y --no-install-recommends \
-            gcc-aarch64-linux-gnu \
-            g++-aarch64-linux-gnu \
-            libc6-dev-arm64-cross
+          sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libc6-dev-arm64-cross
+          rustup show
           rustup target add aarch64-unknown-linux-gnu
-
-      # cc-rs (used by ring, and by BoringSSL's build script for edge_shield)
-      # picks its cross compiler from CC_<target>/CXX_<target>/AR_<target> -
-      # relying on its own guessing heuristics for less common host/target
-      # combinations isn't as reliable as just telling it directly. Exported
-      # via GITHUB_ENV so every later cargo/cmake invocation in this job
-      # (across all 3 Rust apps' build/build-arm64 targets) sees them.
-      - name: Configure aarch64 cross-compiler environment
-        run: |
           {
             echo "CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc"
             echo "CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++"
             echo "AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar"
           } >> "$GITHUB_ENV"
-
-      - name: Decide build scope
-        id: scope
-        # Event values reach the script as variables, never spliced into it.
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BUILD_ALL: ${{ inputs.build_all }}
-        run: |
-          if [ "$EVENT_NAME" = "release" ] || [ "$EVENT_NAME" = "schedule" ] || [ "$BUILD_ALL" = "true" ]; then
-            echo "all=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "all=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo build --release
+      - run: cargo build --release --target aarch64-unknown-linux-gnu
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
-          node-version: 26
-          cache: npm
-
-      - name: Cache node_modules
-        id: node-modules
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}
-
-      - name: Install dependencies
-        if: steps.node-modules.outputs.cache-hit != 'true'
-        run: npm ci --prefer-offline --no-audit --no-fund
-
-      # Shared with the CI workflow's cache - restores `build` outputs so only the
-      # `docker build` step actually runs for projects that haven't changed.
-      - name: Cache Nx
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .nx/cache
-          key: nx-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            nx-${{ runner.os }}-
-
-      # Sets NX_BASE to the SHA of the last successful run of this workflow and
-      # NX_HEAD to the current SHA, so `nx affected` diffs against the last
-      # published state. Falls back to HEAD~1 on the first run.
-      - name: Set SHAs for nx affected
-        if: steps.scope.outputs.all != 'true'
-        uses: nrwl/nx-set-shas@e602fada7ad5987b0f7b1905e7a99ea1c661514c # v5.1.0
-        with:
-          main-branch-name: 'main'
-
-      # Registries want a lowercase namespace. Resolve every image ref once, into $GITHUB_ENV, so
-      # the `container` targets (which read these EVERSIT_* vars) pick them up.
-      - name: Resolve image refs
-        run: |
-          owner=$(echo "${IMAGE_NAMESPACE}" | tr '[:upper:]' '[:lower:]')
-          base="${REGISTRY}/${owner}"
-          {
-            echo "SAMAN_BACKEND=${base}/saman-backend"
-            echo "SAMAN_FRONTEND=${base}/saman-frontend"
-          } >> "$GITHUB_ENV"
-
-      # The version both images report: the release tag without its `v`, `nightly-<yyyymmdd>-<commit>`
-      # for the nightly build, or `dev-<commit>` for other builds. None of the latter two parses as a
-      # release, so such a server is never told to update. Event values reach the script as
-      # variables, never spliced into it.
-      - name: Resolve version
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          TAG: ${{ github.event.release.tag_name }}
-          SHA: ${{ github.sha }}
-        run: |
-          case "$EVENT_NAME" in
-            release) v="${TAG#v}" ;;
-            schedule) v="nightly-$(date -u +%Y%m%d)-${SHA:0:7}" ;;
-            *) v="dev-${SHA:0:7}" ;;
-          esac
-          case "$v" in
-            ''|*[!0-9A-Za-z.+-]*) echo "::error::unexpected version '$v'"; exit 1 ;;
-          esac
-          echo "SAMAN_VERSION=$v" >> "$GITHUB_ENV"
-
-      - name: Set up QEMU (multi-arch emulation)
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: Log in to GHCR
-        if: env.REGISTRY == 'ghcr.io'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ${{ env.REGISTRY }}
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Log in to Docker Hub
-        if: env.REGISTRY == 'docker.io'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build & push all app images
-        if: steps.scope.outputs.all == 'true'
+      - name: Build and push
         env:
-          INPUT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx nx run-many -t container -- --push=true
-
-      - name: Build & push affected app images
-        if: steps.scope.outputs.all != 'true'
-        env:
-          INPUT_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx nx affected -t container -- --push=true
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          image=ghcr.io/usesaman/backend
+          if [ -n "$TAG" ]; then
+            version=${TAG#v}
+            tags=(-t "$image:$version" -t "$image:latest")
+          else
+            version="dev-${GITHUB_SHA:0:7}"
+            tags=(-t "$image:edge")
+          fi
+          docker buildx build --push --platform linux/amd64,linux/arm64 \
+            --build-arg APP_NAME=saman-backend --build-arg VERSION="$version" --build-arg GIT_HASH="$GITHUB_SHA" "${tags[@]}" .

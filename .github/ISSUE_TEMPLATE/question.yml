@@ -4,7 +4,7 @@ labels: [question]
 body:
   - type: markdown
     attributes:
-      value: Please look at the README and `apps/docs/src/` first; they answer most setup questions.
+      value: Please look at the README and the documentation first; they answer most setup questions.
   - type: textarea
     id: question
     attributes:

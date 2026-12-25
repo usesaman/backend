@@ -3,33 +3,9 @@ updates:
   - package-ecosystem: cargo
     directory: /
     schedule: { interval: weekly }
-    commit-message: { prefix: 'chore(deps)' }
     groups:
       rust-minor-and-patch:
         update-types: [minor, patch]
-  - package-ecosystem: npm
-    directory: /
-    schedule: { interval: weekly }
-    commit-message: { prefix: 'chore(deps)' }
-    groups:
-      npm-minor-and-patch:
-        update-types: [minor, patch]
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: monthly }
-    commit-message: { prefix: 'chore(repo)' }
-  # Base images of the Dockerfiles and the images of the compose stack. The path was /deploy,
-  # which does not exist, so these were never updated.
-  - package-ecosystem: docker
-    directories: [/packages/docker]
-    schedule: { interval: monthly }
-    commit-message: { prefix: 'chore(docker)' }
-  - package-ecosystem: docker-compose
-    directories: [/packages/deploy]
-    schedule: { interval: monthly }
-    commit-message: { prefix: 'chore(deploy)' }
-    ignore:
-      # A new Postgres major cannot open the existing data directory; it needs a dump/restore
-      # or pg_upgrade and upgrade notes, so it is done by hand.
-      - dependency-name: postgres
-        update-types: ['version-update:semver-major']
+    schedule: { interval: weekly }

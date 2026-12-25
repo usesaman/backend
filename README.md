@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/docs/src/public/logo.svg" alt="saman" width="72" height="72">
+<img src="https://raw.githubusercontent.com/usesaman/docs/main/src/public/logo.svg" alt="saman" width="72" height="72">
 
 # saman
 
@@ -11,11 +11,11 @@ one sign-in, one set of people, your data on your server.
 [![Release](https://img.shields.io/github/v/release/usesaman/backend?label=release)](https://github.com/usesaman/backend/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[**Install**](apps/docs/src/install.md) · [**Docs**](https://usesaman.github.io/docs/) · [**Demo**](https://usesaman.github.io/docs/demo/) · [**Configuration**](apps/docs/src/CONFIGURATION.md)
+[**Install**](https://github.com/usesaman/docs/blob/main/src/install.md) · [**Docs**](https://usesaman.github.io/docs/) · [**Demo**](https://usesaman.github.io/frontend/) · [**Configuration**](https://github.com/usesaman/docs/blob/main/src/CONFIGURATION.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="apps/docs/src/public/screenshots/board-dark.png">
-  <img src="apps/docs/src/public/screenshots/board.png" alt="A Scrum board with the sprint goal and issues in four columns" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/board-dark.png">
+  <img src="https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/board.png" alt="A Scrum board with the sprint goal and issues in four columns" width="900">
 </picture>
 
 </div>
@@ -43,18 +43,18 @@ Claude Code, **passkeys, authenticator codes and SSO** (Google, GitHub, Microsof
 
 | Issue with its workflow status                                                                                    | Backlog and sprints                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| ![An issue with its status and details](apps/docs/src/public/screenshots/issue.png)                               | ![The backlog with the active sprint](apps/docs/src/public/screenshots/backlog.png)                                               |
+| ![An issue with its status and details](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/issue.png)                               | ![The backlog with the active sprint](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/backlog.png)                                               |
 | **Service desk: the customer's view in the portal**                                                               | **Service desk: the agent's view**                                                                                                |
-| ![A request in the service portal with the conversation](apps/docs/src/public/screenshots/servicedesk-portal.png) | ![The request as an issue, with its reporter and replies to the customer](apps/docs/src/public/screenshots/servicedesk-agent.png) |
+| ![A request in the service portal with the conversation](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/servicedesk-portal.png) | ![The request as an issue, with its reporter and replies to the customer](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/servicedesk-agent.png) |
 | **Operations: alerts**                                                                                            | **Operations: who is on call**                                                                                                    |
-| ![Open alerts by priority](apps/docs/src/public/screenshots/ops-alerts.png)                                       | ![On-call schedules with the shifts of two weeks](apps/docs/src/public/screenshots/ops-oncall.png)                                |
+| ![Open alerts by priority](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/ops-alerts.png)                                       | ![On-call schedules with the shifts of two weeks](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/ops-oncall.png)                                |
 | **Operations: an incident**                                                                                       | **Backups of the whole instance**                                                                                                 |
-| ![An incident with its timeline, stakeholders and alerts](apps/docs/src/public/screenshots/ops-incident.png)      | ![The backup settings: schedule, targets, restore and history](apps/docs/src/public/screenshots/backups.png)                      |
+| ![An incident with its timeline, stakeholders and alerts](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/ops-incident.png)      | ![The backup settings: schedule, targets, restore and history](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/backups.png)                      |
 
 ## Try it
 
 The demo is the real frontend with made-up data in the browser; nothing is stored. Try it online at
-**[usesaman.github.io/docs/demo](https://usesaman.github.io/docs/demo/)** ([Deutsch](https://usesaman.github.io/docs/demo/de/)), or run it yourself:
+**[usesaman.github.io/docs/demo](https://usesaman.github.io/frontend/)** ([Deutsch](https://usesaman.github.io/frontend/de/)), or run it yourself:
 
 ```sh
 docker run --rm -p 3000:3000 -e DEMO_MODE=true ghcr.io/usesaman/frontend
@@ -75,22 +75,26 @@ docker compose up -d
 Open <http://127.0.0.1:3000> and register: **the first account is the instance administrator.** By default only
 administrators create workspaces; change that under **Administration → Permissions** or with
 `SAMAN_WORKSPACE_CREATION`. For anything beyond a trial put HTTPS in front and set `SAMAN_FRONTEND_URL`. Run backend
-and frontend at the same version. Details: [installation guide](apps/docs/src/install.md). No Docker? saman also installs natively on Linux, NixOS, macOS and Windows Server:
-[install without Docker](apps/docs/src/install-native.md).
+and frontend at the same version. Details: [installation guide](https://github.com/usesaman/docs/blob/main/src/install.md). No Docker? saman also installs natively on Linux, NixOS, macOS and Windows Server:
+[install without Docker](https://github.com/usesaman/docs/blob/main/src/install-native.md).
 
 ## Develop
 
-Node 24+, Rust (rustup), PostgreSQL 15+, Docker.
+This repository is the server: the Rust API, the database migrations, `deploy/` (Compose, Helm, native
+install) and `migrate/`. The web app is [usesaman/frontend](https://github.com/usesaman/frontend), the
+documentation [usesaman/docs](https://github.com/usesaman/docs).
+
+Rust (rustup), PostgreSQL 15+, Docker.
 
 ```sh
-npm ci
-cp packages/deploy/.env.example .env     # fill in the required values
-npx nx run backend:serve                 # Rust/Axum/SQLx API, runs its migrations at start
-npx nx run frontend:dev                  # Next.js with HeroUI
+cp deploy/.env.example .env     # fill in the required values, then load them into your shell
+cargo run                       # Rust/Axum/SQLx API, runs its migrations at start
 ```
 
-Tests, conventions and releases: [DEVELOPMENT.md](apps/docs/src/DEVELOPMENT.md). How the code is organised:
-[ARCHITECTURE.md](apps/docs/src/ARCHITECTURE.md). Security: [SECURITY-MODEL.md](apps/docs/src/SECURITY-MODEL.md) and
+Moving an installation of "work" here: [migrate/](migrate/README.md).
+
+Tests, conventions and releases: [DEVELOPMENT.md](https://github.com/usesaman/docs/blob/main/src/DEVELOPMENT.md). How the code is organised:
+[ARCHITECTURE.md](https://github.com/usesaman/docs/blob/main/src/ARCHITECTURE.md). Security: [SECURITY-MODEL.md](https://github.com/usesaman/docs/blob/main/src/SECURITY-MODEL.md) and
 [SECURITY.md](SECURITY.md).
 
 ## License
