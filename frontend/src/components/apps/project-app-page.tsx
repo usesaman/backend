@@ -38,7 +38,12 @@ function View() {
         page={page}
         kind="projectPage"
         place={{
-          project: { id: ws.project_id, key: ws.key_prefix, name: ws.name },
+          project: {
+            id: ws.project_id,
+            key: ws.key_prefix,
+            name: ws.name,
+            workspaceId: ws.id,
+          },
         }}
       />
     </main>

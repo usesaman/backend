@@ -146,7 +146,11 @@ export function apiRequestHandler(id: string, call: ApiCall): Handlers {
  * `app.call` of the bridge: saman asks the app's own server, signed, on behalf of the person. What
  * the server answers, error statuses included, comes back as `{status, body}`.
  */
-export function appCallHandler(id: string, call: ApiCall): Handlers {
+export function appCallHandler(
+  id: string,
+  call: ApiCall,
+  place: { card_id?: string; workspace_id?: string } = {},
+): Handlers {
   return {
     'app.call': (p) =>
       run(async () => {
@@ -156,6 +160,9 @@ export function appCallHandler(id: string, call: ApiCall): Handlers {
             path: p.path,
             query: Object.keys(p.query).length > 0 ? p.query : undefined,
             body: p.body,
+            // Where the page is shown, as the shell knows it, never as the page says. saman
+            // checks it against the person's rights before the app is told.
+            ...place,
           })
         ).data as { status: number; body: unknown };
         return { status: r.status, body: r.body };

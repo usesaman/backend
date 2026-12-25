@@ -83,6 +83,8 @@ export function AppPanel({
     retry: false,
     refetchOnWindowFocus: false,
   });
+  const cardId = place?.issue?.id;
+  const workspaceId = place?.project?.workspaceId as string | undefined;
   const handlers = useMemo(
     () => ({
       ...storageHandlers(app.installation_id, {
@@ -96,12 +98,14 @@ export function AppPanel({
       ),
       // Only an app that runs its own server has something to call.
       ...(app.runtime === 'http' || app.runtime === 'wasm'
-        ? appCallHandler(app.installation_id, (id, input) =>
-            appCall(id, input as never),
+        ? appCallHandler(
+            app.installation_id,
+            (id, input) => appCall(id, input as never),
+            { card_id: cardId, workspace_id: workspaceId },
           )
         : {}),
     }),
-    [app.installation_id, app.runtime],
+    [app.installation_id, app.runtime, cardId, workspaceId],
   );
 
   const src = address.data?.src;

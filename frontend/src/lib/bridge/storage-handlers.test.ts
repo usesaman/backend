@@ -163,6 +163,13 @@ describe('app.call handler', () => {
     });
   });
 
+  it('says where the shell shows the page, not the page', async () => {
+    const call = vi.fn<ApiCall>().mockReturnValue(ok({ status: 200, body: 1 }));
+    const h = appCallHandler('i1', call, { card_id: 'c1' });
+    await h['app.call']!({ method: 'GET', path: '/x', query: {} });
+    expect(call.mock.calls[0]![1]).toMatchObject({ card_id: 'c1' });
+  });
+
   it('turns a refusal into a bridge error', async () => {
     const h = appCallHandler(
       'i1',
