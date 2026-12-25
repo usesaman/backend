@@ -15,7 +15,6 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
-$raw = if ($env:SAMAN_RAW) { $env:SAMAN_RAW } else { 'https://raw.githubusercontent.com/usesaman/backend/main' }
 $first = [version]'0.6.0' # the first release under the name Saman
 $oldConf = Join-Path $env:ProgramData 'work'
 $conf = Join-Path $env:ProgramData 'saman'
@@ -33,11 +32,15 @@ if (-not $Version) {
 }
 if ([version]($Version -replace '-.*$', '') -lt $first) { throw "$Version is not a Saman release yet. Nothing was changed." }
 
+$raw = if ($env:SAMAN_RAW) { $env:SAMAN_RAW } else { "https://raw.githubusercontent.com/usesaman/backend/v$Version" }
+
 Say "Moving this installation to Saman $Version"
 if ($DryRun) { "Would: stop work, copy $oldConf to $conf with the new setting names and install Saman."; return }
 
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('saman-migrate-' + [guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null
+$stopped = $false
+$done = $false
 try {
   $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
   $name = "saman-$Version-windows-$arch.tar.gz"
@@ -46,6 +49,7 @@ try {
   Invoke-WebRequest "https://github.com/usesaman/backend/releases/download/v$Version/$name" -OutFile (Join-Path $tmp $name) -UseBasicParsing
 
   Say 'Stopping work'
+  $stopped = $true
   foreach ($t in 'work-backend', 'work-frontend', 'work-caddy') {
     if (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue) {
       Stop-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue
@@ -74,7 +78,22 @@ try {
   $install = @{ Url = $url; Bundle = (Join-Path $tmp $name) }
   if ($domain) { $install.Domain = $domain }
   & (Join-Path $tmp 'install.ps1') @install
+  $done = $true
   Say "Done. $oldConf is still there, and work's tasks are only disabled. Delete them once you are sure."
 } finally {
+  if ($stopped -and -not $done) {
+    Write-Warning 'The migration did not finish. Bringing work back...'
+    Remove-Item (Join-Path $conf 'saman.env') -Force -ErrorAction SilentlyContinue
+    foreach ($t in 'saman-backend', 'saman-frontend', 'saman-caddy') {
+      Stop-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue
+      Disable-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue | Out-Null
+    }
+    foreach ($t in 'work-backend', 'work-frontend', 'work-caddy') {
+      if (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue) {
+        Enable-ScheduledTask -TaskName $t | Out-Null
+        Start-ScheduledTask -TaskName $t
+      }
+    }
+  }
   Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 }

@@ -14,7 +14,6 @@
 # can go back; delete them yourself once you are sure.
 set -euo pipefail
 
-RAW="${SAMAN_RAW:-https://raw.githubusercontent.com/usesaman/backend/main}"
 RELEASES="https://api.github.com/repos/usesaman/backend/releases/latest"
 REGISTRY="${SAMAN_REGISTRY:-ghcr.io/usesaman}"
 FIRST=0.6.0 # the first release under the name Saman
@@ -41,6 +40,24 @@ if [ -z "$VERSION" ]; then
 fi
 [ "$(printf '%s\n%s\n' "$FIRST" "$VERSION" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "$FIRST" ] ||
   die "$VERSION is not a Saman release yet (Saman starts at $FIRST). Nothing was changed."
+
+# The files of exactly that release, not of whatever main holds today.
+RAW="${SAMAN_RAW:-https://raw.githubusercontent.com/usesaman/backend/v$VERSION}"
+
+# Runs when the script ends early: puts the old installation back into service.
+UNDO=""
+tmp=""
+finish() {
+  status=$?
+  if [ "$status" -ne 0 ] && [ -n "$UNDO" ]; then
+    echo "The migration did not finish. Bringing work back..." >&2
+    "$UNDO" || echo "Could not restart work by itself: see migrate/README.md, 'Going back'." >&2
+  fi
+  [ -z "$tmp" ] || rm -rf "${tmp:?}"
+}
+trap finish EXIT
+# A database left by an earlier attempt is set aside under another name, never dropped.
+aside="saman_set_aside_$(date +%Y%m%d%H%M%S)"
 
 # Writes a copy of an env file with the new names. Values are never touched.
 rename_settings() { sed -E 's/^([[:space:]]*(export[[:space:]]+)?)WORK_/\1SAMAN_/' "$1"; }
@@ -71,8 +88,8 @@ if [ -f docker-compose.yml ] && [ -f .env ] && grep -qE 'WORK_(BACKEND|FRONTEND)
     exit 0
   fi
 
-  new=$(mktemp -d)
-  trap 'rm -rf "${new:?}"' EXIT
+  tmp=$(mktemp -d)
+  new=$tmp
   say "Downloading Saman $VERSION"
   curl -fsSL "$RAW/deploy/docker-compose.yml" -o "$new/docker-compose.yml"
   docker pull -q "$REGISTRY/backend:$VERSION" >/dev/null || die "cannot pull the Saman backend image. Nothing was changed."
@@ -83,6 +100,10 @@ if [ -f docker-compose.yml ] && [ -f .env ] && grep -qE 'WORK_(BACKEND|FRONTEND)
   cp docker-compose.yml .env "$keep/"
   chmod 700 "$keep"
 
+  undo_compose() {
+    cp "$keep/docker-compose.yml" "$keep/.env" . && docker compose up -d
+  }
+  UNDO=undo_compose
   say "Stopping the app and saving the database"
   docker compose stop frontend backend
   docker compose up -d --wait db
@@ -101,8 +122,10 @@ if [ -f docker-compose.yml ] && [ -f .env ] && grep -qE 'WORK_(BACKEND|FRONTEND)
       printf "CREATE ROLE %s LOGIN SUPERUSER PASSWORD '%s';\n" "$newuser" "${pass//\'/\'\'}" | psql
     fi
     if [ "$newdb" != "$db" ]; then
-      [ -z "$(psql -c "SELECT 1 FROM pg_database WHERE datname='$newdb'")" ] ||
-        die "a database '$newdb' exists already (an earlier run?). Drop it or move .env over by hand; your data in '$db' is untouched."
+      if [ -n "$(psql -c "SELECT 1 FROM pg_database WHERE datname='$newdb'")" ]; then
+        echo "A database '$newdb' is left from an earlier attempt: it is renamed to '$aside'."
+        psql -c "ALTER DATABASE $newdb RENAME TO $aside"
+      fi
       psql -c "CREATE DATABASE $newdb OWNER $newuser"
       docker compose exec -T db pg_restore --exit-on-error --no-owner --role="$newuser" -U "$user" -d "$newdb" <"$keep/database.dump"
     fi
@@ -122,18 +145,18 @@ if [ -f docker-compose.yml ] && [ -f .env ] && grep -qE 'WORK_(BACKEND|FRONTEND)
   cp "$new/docker-compose.yml" docker-compose.yml
 
   say "Starting Saman"
-  back="To go back: cp $keep/docker-compose.yml $keep/.env . && docker compose up -d"
-  docker compose up -d || die "Saman did not start. Look at 'docker compose logs'. $back"
+  docker compose up -d || die "Saman did not start. Look at 'docker compose logs'."
   # A started container is not a working one: wait until the app answers.
   port=$(value_of .env SAMAN_PUBLISH_PORT)
   addr=$(value_of .env SAMAN_PUBLISH_ADDR)
   case "$addr" in "" | 0.0.0.0) addr=127.0.0.1 ;; esac
   ok=0
-  for _ in $(seq 60); do
+  for _ in $(seq "${SAMAN_WAIT:-60}"); do
     if curl -fsS "http://$addr:${port:-3000}/api/v1/health" >/dev/null 2>&1; then ok=1; break; fi
     sleep 2
   done
-  [ "$ok" = 1 ] || die "Saman does not answer. Look at 'docker compose logs'. $back"
+  [ "$ok" = 1 ] || { docker compose logs --tail 20 backend frontend >&2; die "Saman does not answer."; }
+  UNDO=""
   say "Done. The old settings and a database dump are in $keep/"
   echo "Changes you made to docker-compose.yml yourself are in $keep/docker-compose.yml: copy them over."
   exit 0
@@ -164,13 +187,23 @@ if [ "$DRY" = 1 ]; then
   exit 0
 fi
 tmp=$(mktemp -d)
-trap 'rm -rf "${tmp:?}"' EXIT
 curl -fsSL "$RAW/deploy/native/install.sh" -o "$tmp/install.sh"
 name="saman-$VERSION-$OS-$([ "$(uname -m)" = x86_64 ] && echo x64 || echo arm64).tar.gz"
 say "Downloading $name"
 curl -fsSL "https://github.com/usesaman/backend/releases/download/v$VERSION/$name" -o "$tmp/$name" ||
   die "release v$VERSION has no $name. Nothing was changed."
 
+undo_native() {
+  $SUDO rm -f "$CONF/saman.env"
+  if [ "$OS" = linux ]; then
+    systemctl disable --now saman-frontend saman-backend >/dev/null 2>&1 || true
+    systemctl enable --now work-backend work-frontend
+  else
+    for s in saman-frontend saman-backend; do $SUDO launchctl bootout "system/com.usesaman.$s" 2>/dev/null || true; done
+    for s in work-backend work-frontend; do $SUDO launchctl bootstrap system "/Library/LaunchDaemons/com.eversit.$s.plist"; done
+  fi
+}
+UNDO=undo_native
 say "Stopping work"
 if [ "$OS" = linux ]; then
   systemctl stop work-frontend work-backend 2>/dev/null || true
@@ -194,8 +227,10 @@ case "$url" in
       BIN="$(brew --prefix postgresql@17)/bin"
       pg() { local c=$1; shift; "$BIN/$c" -h 127.0.0.1 -U postgres "$@"; }
     fi
-    [ -z "$(pg psql -qtAc "SELECT 1 FROM pg_database WHERE datname='saman'")" ] ||
-      die "a database 'saman' exists already. Nothing was copied; start work again or drop it first."
+    if [ -n "$(pg psql -qtAc "SELECT 1 FROM pg_database WHERE datname='saman'")" ]; then
+      echo "A database 'saman' is left from an earlier attempt: it is renamed to '$aside'."
+      pg psql -v ON_ERROR_STOP=1 -qc "ALTER DATABASE saman RENAME TO $aside"
+    fi
     pg pg_dump -Fc work >"$tmp/database.dump"
     printf "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='saman') THEN CREATE ROLE saman LOGIN PASSWORD '%s'; END IF; END \$\$;\n" "$pass" | pg psql -v ON_ERROR_STOP=1 -q
     pg psql -v ON_ERROR_STOP=1 -qc "CREATE DATABASE saman OWNER saman"
@@ -214,13 +249,6 @@ done
 # On macOS the database files live below the data folder and keep running from there.
 $SUDO install -m 600 -o "$([ "$OS" = linux ] && echo root || id -un)" "$tmp/saman.env" "$CONF/saman.env"
 
-say "Removing the old services (files stay)"
-if [ "$OS" = linux ]; then
-  systemctl disable work-frontend work-backend >/dev/null 2>&1 || true
-else
-  for s in work-frontend work-backend; do $SUDO rm -f "/Library/LaunchDaemons/com.eversit.$s.plist"; done
-fi
-
 say "Installing Saman $VERSION"
 bash "$tmp/install.sh" --url "$(value_of "$tmp/saman.env" SAMAN_FRONTEND_URL)" --bundle "$tmp/$name"
 # The service account is new: it has to own what was copied.
@@ -228,4 +256,12 @@ if [ "$OS" = linux ]; then
   chown -R saman "$DATA"
   systemctl restart saman-backend saman-frontend
 fi
+UNDO=""
+say "Removing the old services (files stay)"
+if [ "$OS" = linux ]; then
+  systemctl disable work-frontend work-backend >/dev/null 2>&1 || true
+else
+  for s in work-frontend work-backend; do $SUDO rm -f "/Library/LaunchDaemons/com.eversit.$s.plist"; done
+fi
+
 say "Done. work's folders ($OLD_CONF, $OLD_DATA) and its database are still there; delete them once you are sure."

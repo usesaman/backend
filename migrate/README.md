@@ -44,6 +44,12 @@ The script does not change these. Take a backup first (Admin > Backups).
   uploads and backup volumes before you remove the old release.
 - **NixOS:** import the new module and rename `services.work` to `services.saman`.
 
+## Going back
+
+If the script stops with an error it restarts work by itself. To go back later with Compose, copy the
+two files from the `before-saman-…` folder over the new ones and run `docker compose up -d`. What you
+entered in Saman after the move stays in the database `saman` and is not in work.
+
 ## What else to know
 
 - Old `WORK_*` variables are still read, with a warning. Rename them when you get to it.
