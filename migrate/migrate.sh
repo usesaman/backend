@@ -117,7 +117,18 @@ if [ -f docker-compose.yml ] && [ -f .env ] && grep -qE 'WORK_(BACKEND|FRONTEND)
   cp "$new/docker-compose.yml" docker-compose.yml
 
   say "Starting Saman"
-  docker compose up -d --wait || die "Saman did not start. Look at 'docker compose logs'. To go back: cp $keep/docker-compose.yml $keep/.env . && docker compose up -d"
+  back="To go back: cp $keep/docker-compose.yml $keep/.env . && docker compose up -d"
+  docker compose up -d || die "Saman did not start. Look at 'docker compose logs'. $back"
+  # A started container is not a working one: wait until the app answers.
+  port=$(value_of .env SAMAN_PUBLISH_PORT)
+  addr=$(value_of .env SAMAN_PUBLISH_ADDR)
+  case "$addr" in "" | 0.0.0.0) addr=127.0.0.1 ;; esac
+  ok=0
+  for _ in $(seq 60); do
+    if curl -fsS "http://$addr:${port:-3000}/api/v1/health" >/dev/null 2>&1; then ok=1; break; fi
+    sleep 2
+  done
+  [ "$ok" = 1 ] || die "Saman does not answer. Look at 'docker compose logs'. $back"
   say "Done. The old settings and a database dump are in $keep/"
   echo "Changes you made to docker-compose.yml yourself are in $keep/docker-compose.yml: copy them over."
   exit 0
