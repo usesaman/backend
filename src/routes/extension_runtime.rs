@@ -652,7 +652,7 @@ async fn call_context(
         .await?;
         return Ok(Some(json!({
             "issue": {"id": card, "key": key},
-            "project": {"id": at.workspace_id, "key": prefix},
+            "workspace": {"id": at.workspace_id, "key": prefix},
             "can": {
                 "write": require_card_role(&s.db, user, card, Role::Member).await.is_ok(),
                 "admin": require_card_role(&s.db, user, card, Role::Admin).await.is_ok(),
@@ -668,7 +668,7 @@ async fn call_context(
                 .fetch_one(&s.db)
                 .await?;
         return Ok(Some(json!({
-            "project": {"id": workspace, "key": prefix},
+            "workspace": {"id": workspace, "key": prefix},
             "can": {"write": role >= Role::Member, "admin": role >= Role::Admin},
         })));
     }

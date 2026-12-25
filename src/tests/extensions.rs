@@ -6895,7 +6895,7 @@ async fn an_app_call_tells_the_server_only_about_places_the_person_may_see(db: P
         .await;
     let ctx = last()["context"].clone();
     assert_eq!(ctx["issue"]["key"], key.as_str());
-    assert_eq!(ctx["project"]["id"], workspace.to_string());
+    assert_eq!(ctx["workspace"]["id"], workspace.to_string());
     assert_eq!(ctx["can"], json!({"write": true, "admin": true}));
     c.ok(
         "POST",
@@ -6904,7 +6904,7 @@ async fn an_app_call_tells_the_server_only_about_places_the_person_may_see(db: P
         Some(call(json!({"workspace_id": workspace}))),
     )
     .await;
-    assert_eq!(last()["context"]["project"]["id"], workspace.to_string());
+    assert_eq!(last()["context"]["workspace"]["id"], workspace.to_string());
 
     // Somebody who may not see it cannot make saman say they may: the app is not even asked.
     for extra in [json!({"card_id": card}), json!({"workspace_id": workspace})] {
