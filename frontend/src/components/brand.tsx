@@ -2,7 +2,7 @@
 
 import { Avatar } from '@heroui/react';
 import { createContext, useContext } from 'react';
-import { DEFAULT_BRANDING, type Branding } from '../lib/branding';
+import { DEFAULT_BRANDING, logoSrc, type Branding } from '../lib/branding';
 
 const BrandingContext = createContext<Branding>(DEFAULT_BRANDING);
 
@@ -23,7 +23,7 @@ export function BrandingProvider({
 
 export const useBranding = () => useContext(BrandingContext);
 
-/** The instance's logo (its favicon, or the first letter of its title) and name. */
+/** The instance's logo and name. The letter shows only while the logo loads. */
 export function Brand({
   size = 'sm',
   hideNameOnMobile,
@@ -42,12 +42,7 @@ export function Brand({
         className={`${size === 'md' ? 'size-9 rounded-lg' : 'size-6 rounded-md'} bg-gradient-to-br from-(--brand) to-[color-mix(in_oklab,var(--brand)_65%,black)] text-white shadow-sm`}
         data-testid="brand-logo"
       >
-        {b.has_favicon && (
-          <Avatar.Image
-            alt=""
-            src={`/api/v1/branding/favicon?v=${b.version}`}
-          />
-        )}
+        <Avatar.Image alt="" src={logoSrc(b)} />
         <Avatar.Fallback className="rounded-[inherit] bg-transparent text-sm font-bold text-white">
           {b.title.slice(0, 1).toLowerCase()}
         </Avatar.Fallback>

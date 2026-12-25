@@ -48,3 +48,10 @@ export async function getBranding(): Promise<Branding> {
     return DEFAULT_BRANDING;
   }
 }
+
+/** The instance's logo: the uploaded favicon, or else Saman's own. */
+export function logoSrc(b: Branding): string {
+  return b.has_favicon
+    ? `/api/v1/branding/favicon?v=${b.version}`
+    : `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/icon.svg`;
+}

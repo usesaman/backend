@@ -1,5 +1,6 @@
 'use client';
 
+import { logoSrc } from '@/lib/branding';
 import { Button, Card, toast } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -123,11 +124,7 @@ export function Appearance() {
           <Card.Content className="flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={
-                branding.has_favicon
-                  ? `/api/v1/branding/favicon?v=${branding.version}`
-                  : '/icon.svg'
-              }
+              src={logoSrc(branding)}
               alt={t('appearance.currentFavicon')}
               width={48}
               height={48}

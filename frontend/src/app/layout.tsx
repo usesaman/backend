@@ -5,7 +5,7 @@ import { getLocale } from 'next-intl/server';
 import './global.css';
 import { BrandingProvider } from '../components/brand';
 import { headers } from 'next/headers';
-import { DEFAULT_BRANDING, getBranding } from '../lib/branding';
+import { logoSrc, DEFAULT_BRANDING, getBranding } from '../lib/branding';
 import { accentVars } from '../lib/theme';
 import { DemoFlag } from '../components/demo-flag';
 import { Providers } from './providers';
@@ -19,10 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: b.title,
     description: b.description,
     icons: {
-      icon: b.has_favicon
-        ? `/api/v1/branding/favicon?v=${b.version}`
-        : // Metadata links do not get the base path on their own.
-          `${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/icon.svg`,
+      icon: logoSrc(b),
     },
   };
 }
