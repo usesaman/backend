@@ -23997,6 +23997,14 @@
               "null"
             ]
           },
+          "card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The issue the page is shown on. saman checks that the person may see it and only then tells\nthe app about it, in `context` of the signed request."
+          },
           "method": {
             "type": "string",
             "description": "`GET`, `POST`, `PUT`, `PATCH` or `DELETE`: what the app's server (or module) is asked to do."
@@ -24010,6 +24018,14 @@
               "object",
               "null"
             ]
+          },
+          "workspace_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The board the page is shown on, when there is no issue. Checked like `card_id`."
           }
         }
       },

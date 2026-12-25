@@ -6846,3 +6846,70 @@ async fn an_app_acts_as_its_own_account_only_where_approved_and_only_in_projects
         .unwrap();
     assert!(gone && members == 0);
 }
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn an_app_call_tells_the_server_only_about_places_the_person_may_see(db: PgPool) {
+    let c = client_with_key(db).await;
+    let t = admin(&c).await;
+    let (outsider, _, _) = c.register("outsider@example.test").await;
+    let (st, app) = install_http(&c, &t, "com.example.context").await;
+    assert_eq!(st, StatusCode::OK, "{app}");
+    let id = app["id"].as_str().unwrap().to_owned();
+    let (base, seen) = app_server().await;
+    connect_to(&c, &t, &id, &base, &seen).await;
+    let (card, key) = a_card(&c, &t).await;
+    let workspace: uuid::Uuid = sqlx::query_scalar("SELECT workspace_id FROM cards WHERE id = $1")
+        .bind(uuid::Uuid::parse_str(&card).unwrap())
+        .fetch_one(&c.state.db)
+        .await
+        .unwrap();
+    let url = format!("/apps/{id}/call");
+    let call = |extra: Value| {
+        let mut b = json!({"method": "GET", "path": "/entries"});
+        b.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        b
+    };
+    let last = || {
+        let (_, _, body) = seen.lock().unwrap().pop().unwrap();
+        serde_json::from_slice::<Value>(&body).unwrap()
+    };
+    let grant = |scopes: &'static str| {
+        sqlx::query("UPDATE extension_installations SET granted_scopes = $1::jsonb")
+            .bind(scopes)
+            .execute(&c.state.db)
+    };
+
+    // Without the scope the app learns nothing about the place.
+    grant(r#"["ui:contribute"]"#).await.unwrap();
+    c.ok("POST", &url, &t, Some(call(json!({"card_id": card}))))
+        .await;
+    assert!(last().get("context").is_none());
+
+    grant(r#"["ui:contribute","read:issue","read:project"]"#)
+        .await
+        .unwrap();
+    c.ok("POST", &url, &t, Some(call(json!({"card_id": card}))))
+        .await;
+    let ctx = last()["context"].clone();
+    assert_eq!(ctx["issue"]["key"], key.as_str());
+    assert_eq!(ctx["workspace"]["id"], workspace.to_string());
+    assert_eq!(ctx["can"], json!({"write": true, "admin": true}));
+    c.ok(
+        "POST",
+        &url,
+        &t,
+        Some(call(json!({"workspace_id": workspace}))),
+    )
+    .await;
+    assert_eq!(last()["context"]["workspace"]["id"], workspace.to_string());
+
+    // Somebody who may not see it cannot make saman say they may: the app is not even asked.
+    for extra in [json!({"card_id": card}), json!({"workspace_id": workspace})] {
+        let (st, _) = c.api("POST", &url, &outsider, Some(call(extra))).await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+    }
+    assert!(seen.lock().unwrap().is_empty());
+}

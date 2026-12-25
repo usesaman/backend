@@ -24,7 +24,11 @@ use super::{
 };
 use crate::{
     error::{ApiError, ApiResult},
-    security::{auth::AuthUser, ssrf},
+    security::{
+        auth::AuthUser,
+        authz::{require_card_role, require_role, require_workspace_role, Role},
+        ssrf,
+    },
     services::extensions::{
         host_api::Person,
         lifecycle::{self, Outcome, Which},
@@ -506,6 +510,11 @@ pub struct AppCallIn {
     pub query: Option<BTreeMap<String, Value>>,
     #[schema(value_type = Option<Object>)]
     pub body: Option<Value>,
+    /// The issue the page is shown on. saman checks that the person may see it and only then tells
+    /// the app about it, in `context` of the signed request.
+    pub card_id: Option<Uuid>,
+    /// The board the page is shown on, when there is no issue. Checked like `card_id`.
+    pub workspace_id: Option<Uuid>,
 }
 
 #[derive(Serialize, ToSchema)]
@@ -573,6 +582,7 @@ async fn app_call(
     if scopes.iter().any(|g| g == "read:user") {
         who["email"] = json!(me.0);
     }
+    let context = call_context(&s, user.id, &scopes, input.card_id, input.workspace_id).await?;
     let mut envelope = json!({
         "event": "call",
         "method": method,
@@ -580,6 +590,9 @@ async fn app_call(
         "body": input.body,
         "user": who,
     });
+    if let Some(context) = context {
+        envelope["context"] = context;
+    }
     if wasm {
         // A module has no address to be called at: the path is part of what it is told.
         envelope["path"] = json!(input.path);
@@ -615,6 +628,51 @@ async fn app_call(
         status: answer.status,
         body,
     }))
+}
+
+/// What an app may rely on about where a call comes from. A page can send any id, so nothing is
+/// passed on unless the person may see it (otherwise: not found, as everywhere), and only with the
+/// scope that lets the app read it. `can.write` and `can.admin` are the person's rights there.
+async fn call_context(
+    s: &AppState,
+    user: Uuid,
+    scopes: &[String],
+    card: Option<Uuid>,
+    workspace: Option<Uuid>,
+) -> ApiResult<Option<Value>> {
+    let granted = |scope: &str| scopes.iter().any(|g| g == scope);
+    if let Some(card) = card.filter(|_| granted("read:issue")) {
+        let at = require_card_role(&s.db, user, card, Role::Viewer).await?;
+        let (key, prefix): (String, String) = sqlx::query_as(
+            "SELECT w.key_prefix || '-' || c.number, w.key_prefix
+               FROM cards c JOIN workspaces w ON w.id = c.workspace_id WHERE c.id = $1",
+        )
+        .bind(card)
+        .fetch_one(&s.db)
+        .await?;
+        return Ok(Some(json!({
+            "issue": {"id": card, "key": key},
+            "workspace": {"id": at.workspace_id, "key": prefix},
+            "can": {
+                "write": require_card_role(&s.db, user, card, Role::Member).await.is_ok(),
+                "admin": require_card_role(&s.db, user, card, Role::Admin).await.is_ok(),
+            },
+        })));
+    }
+    if let Some(workspace) = workspace.filter(|_| granted("read:project")) {
+        let project = require_workspace_role(&s.db, user, workspace, Role::Viewer).await?;
+        let role = require_role(&s.db, user, project, Role::Viewer).await?;
+        let (prefix,): (String,) =
+            sqlx::query_as("SELECT key_prefix FROM workspaces WHERE id = $1")
+                .bind(workspace)
+                .fetch_one(&s.db)
+                .await?;
+        return Ok(Some(json!({
+            "workspace": {"id": workspace, "key": prefix},
+            "can": {"write": role >= Role::Member, "admin": role >= Role::Admin},
+        })));
+    }
+    Ok(None)
 }
 
 /// Runs the module of an app for one call. What went wrong stays in the log: the caller learns only
