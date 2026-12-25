@@ -52,6 +52,11 @@ set_value() { # file name value
   rm -f "$1.tmp"
 }
 
+if [ -f docker-compose.yml ] && [ -f .env ] && grep -q '^SAMAN_BACKEND_IMAGE=' .env; then
+  echo "This installation was moved to Saman already. Nothing to do."
+  exit 0
+fi
+
 # ---------------------------------------------------------------- Docker Compose
 if [ -f docker-compose.yml ] && [ -f .env ] && grep -qE 'WORK_(BACKEND|FRONTEND)_IMAGE' .env; then
   have docker || die "docker is required"
