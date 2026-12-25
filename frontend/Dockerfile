@@ -1,4 +1,3 @@
-# Node 26, as in CI. The digest makes builds reproducible; Dependabot moves it forward.
 FROM docker.io/node:26-alpine3.24@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS runner
 
 RUN apk add --no-cache dumb-init
@@ -12,18 +11,9 @@ EXPOSE 3000
 
 WORKDIR /usr/src/app
 
-ARG APP_NAME
-ENV APP_NAME=${APP_NAME}
-# The build output folder under dist/apps.
-ARG DIST_NAME=${APP_NAME}
-
-COPY --chown=node:node dist/apps/${DIST_NAME}/standalone ./
-COPY --chown=node:node dist/apps/${DIST_NAME}/static ./dist/apps/${DIST_NAME}/static
-COPY --chown=node:node apps/${APP_NAME}/public ./apps/${APP_NAME}/public
-
-# sharp (next/image) ships its native code as per-platform packages, and the build above ran on
-# whatever machine built `dist`. Swap them for the ones of the platform this image is built for, so
-# the same Dockerfile gives a working linux/amd64 and linux/arm64 image.
+COPY --chown=node:node .next/standalone ./
+COPY --chown=node:node .next/static ./.next/static
+COPY --chown=node:node public ./public
 ARG TARGETARCH
 RUN if [ -d node_modules/sharp ]; then \
       set -e; \
@@ -46,4 +36,4 @@ ENV SAMAN_VERSION=${VERSION}
 USER node
 
 ENTRYPOINT ["dumb-init", "--"]
-CMD ["sh", "-c", "node apps/${APP_NAME}/server.js"]
+CMD ["node", "server.js"]

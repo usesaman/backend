@@ -5,7 +5,7 @@ import { defineConfig } from 'orval';
 // client is generated from that file, so request and response types never drift.
 export default defineConfig({
   api: {
-    input: { target: '../backend/openapi.json' },
+    input: { target: './openapi.json' },
     output: {
       mode: 'tags-split',
       target: 'src/api/generated/endpoints.ts',

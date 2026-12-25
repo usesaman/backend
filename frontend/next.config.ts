@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   },
   // Next generates an AGENTS.md next to the app on `next dev`; this repo manages its own agent docs.
   agentRules: false,
-  distDir: process.env.NEXT_DIST_DIR ?? '../../dist/apps/frontend',
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   output: staticExport ? 'export' : 'standalone',
   // Static hosts serve `page/index.html` for `page/`.
   trailingSlash: staticExport || undefined,

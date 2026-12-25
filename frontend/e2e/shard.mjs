@@ -1,6 +1,6 @@
 // Prints the spec files one shard of the browser tests runs, as Playwright file filters, one per line:
 //
-//   node apps/frontend-e2e/shard.mjs <shard, 1-based> <shards>
+//   node e2e/shard.mjs <shard, 1-based> <shards>
 //
 // Every shard runs on a stack of its own, and admin.spec.ts must run first on a fresh stack (the first
 // account of an instance is its administrator, and the AI features the later files use are switched on by

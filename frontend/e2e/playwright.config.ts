@@ -26,7 +26,7 @@ export default defineConfig({
     port: Number(process.env.E2E_FAKE_MODEL_PORT ?? 8089),
     reuseExistingServer: true,
   },
-  outputDir: '../../dist/e2e-results',
+  outputDir: '../test-results',
   projects: [
     // The first account of a fresh instance is its administrator and admin.spec.ts relies on being
     // that account, so it runs alone before everything else.
