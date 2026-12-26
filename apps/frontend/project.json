@@ -1,0 +1,70 @@
+{
+  "name": "frontend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/frontend",
+  "projectType": "application",
+  "targets": {
+    "orval": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "orval",
+        "cwd": "{projectRoot}"
+      },
+      "cache": true,
+      "inputs": [
+        "{workspaceRoot}/apps/backend/openapi.json",
+        "{projectRoot}/orval.config.ts",
+        "{projectRoot}/src/api/fetcher.ts"
+      ],
+      "outputs": ["{projectRoot}/src/api/generated"]
+    },
+    "build": {
+      "dependsOn": ["orval"]
+    },
+    "dev": {
+      "dependsOn": ["orval"]
+    },
+    "test": {
+      "dependsOn": ["orval"]
+    },
+    "test-ci": {
+      "dependsOn": ["orval"]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "next typegen && tsc --noEmit",
+        "cwd": "{projectRoot}"
+      },
+      "dependsOn": ["orval"]
+    },
+    "format": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prettier --write .",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "prettier --check .",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "api": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "nx run backend:openapi && nx run frontend:orval",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "e2e": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "playwright test --config=e2e/playwright.config.ts",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}

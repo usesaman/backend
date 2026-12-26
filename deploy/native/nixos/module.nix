@@ -16,7 +16,7 @@
 #   chmod 600, owned by root. The database needs no password: the backend uses the local socket as user `saman`.
 #
 # The hash of a release bundle:  nix-prefetch-url --type sha256 <url> | xargs nix hash to-sri --type sha256
-# (the url is https://github.com/usesaman/backend/releases/download/v<version>/work-<version>-linux-<x64|arm64>.tar.gz)
+# (the url is https://github.com/usesaman/saman/releases/download/v<version>/work-<version>-linux-<x64|arm64>.tar.gz)
 { config, lib, pkgs, ... }:
 
 let
@@ -28,7 +28,7 @@ let
     pname = "saman";
     version = cfg.bundle.version;
     src = pkgs.fetchurl {
-      url = "https://github.com/usesaman/backend/releases/download/v${cfg.bundle.version}/saman-${cfg.bundle.version}-linux-${arch}.tar.gz";
+      url = "https://github.com/usesaman/saman/releases/download/v${cfg.bundle.version}/saman-${cfg.bundle.version}-linux-${arch}.tar.gz";
       hash = cfg.bundle.hash;
     };
     nativeBuildInputs = [ pkgs.autoPatchelfHook ];

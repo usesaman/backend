@@ -1,6 +1,6 @@
 # Values of the saman chart. Everything here is a default for an instance that runs two replicas of each part.
 # Nothing in this file is a secret: passwords and keys come from a Secret (see `secrets`), never from here.
-# How to run it: https://usesaman.github.io/docs/kubernetes (docs/src/kubernetes.md in the repository).
+# How to run it: https://usesaman.github.io/saman/docs/kubernetes (docs/src/kubernetes.md in the repository).
 
 nameOverride: ''
 fullnameOverride: ''

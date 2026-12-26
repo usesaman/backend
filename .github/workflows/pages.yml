@@ -1,0 +1,57 @@
+name: pages
+
+# The website with the docs, and the demo below demo/, on GitHub Pages (scripts/build-pages.mjs).
+# One-time setup: Settings -> Pages -> Source: "GitHub Actions". With a domain of its own set the
+# repository variables PAGES_BASE to / and SITE_URL to its address.
+on:
+  push:
+    branches: [main]
+    paths: ['apps/website/**', 'apps/frontend/**', 'apps/backend/openapi.json', 'scripts/build-pages.mjs', 'package-lock.json', '.github/workflows/pages.yml']
+  # Pull requests only build the site, so a broken build shows before it reaches main.
+  pull_request:
+    paths: ['apps/website/**', 'apps/frontend/**', 'apps/backend/openapi.json', 'scripts/build-pages.mjs', 'package-lock.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      PAGES_BASE: ${{ vars.PAGES_BASE || format('/{0}/', github.event.repository.name) }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://usesaman.github.io' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 26, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npx nx run frontend:orval
+      - run: node scripts/build-pages.mjs
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/pages
+
+  # A job of its own, as in GitHub's Pages template: deploy-pages looks the artifact up through
+  # the API, which right after an upload in the same job sometimes does not list it yet
+  # ("No artifacts named github-pages were found"). After the build job has finished, it does.
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import '@heroui/styles';
+@import '@fontsource-variable/geist';
+@import '../components/film/player.css';
+
+/* Neutral surfaces and the blue of the app; the green stays in the logo. The docs use the same values. */
+:root {
+  --page: #ffffff;
+  --card: #ffffff;
+  --sunk: #f4f6fa;
+  --ink: #101828;
+  --soft: #566175;
+  --line: #e4e8f0;
+  --blue: #0c66e4;
+  --on-blue: #ffffff;
+  --code: #0f172a;
+  --glow: rgb(12 102 228 / 0.14);
+  color-scheme: light;
+}
+.dark {
+  --page: #0c0e13;
+  --card: #171a22;
+  --sunk: #13161d;
+  --ink: #e9edf4;
+  --soft: #9aa5b8;
+  --line: #272c38;
+  --blue: #6aa8ff;
+  --on-blue: #08101f;
+  --code: #13161d;
+  --glow: rgb(87 157 255 / 0.18);
+  color-scheme: dark;
+}
+/* HeroUI sets its own colours under these selectors, so ours must name both themes too. */
+:root, :root.dark {
+  --background: var(--page);
+  --foreground: var(--ink);
+  --surface: var(--card);
+  --surface-foreground: var(--ink);
+  --muted: var(--soft);
+  --border: var(--line);
+  --separator: var(--line);
+  --accent: var(--blue);
+  --accent-foreground: var(--on-blue);
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--page); color: var(--ink); font-family: 'Geist Variable', system-ui, sans-serif; font-size: 17px; line-height: 1.6; }
+h1 { font-size: clamp(3rem, 8vw, 6.2rem); line-height: 1.02; font-weight: 650; letter-spacing: -0.045em; text-wrap: balance; }
+h2 { font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.1; font-weight: 650; letter-spacing: -0.035em; margin-bottom: 1.5rem; text-align: center; text-wrap: balance; }
+.split h2 { text-align: left; }
+.split h3 { font-size: 1.35rem; font-weight: 650; margin: 3rem 0 0.5rem; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
+.wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
+section { padding-block: 8rem 0; scroll-margin-top: 5rem; }
+.lead { color: var(--soft); max-width: 56ch; margin: -0.5rem auto 2.5rem; text-align: center; font-size: 1.1rem; }
+
+/* The bar floats over the page. */
+.nav { position: sticky; top: 0.75rem; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.75rem; padding: 0.55rem 0.6rem 0.55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--card) 76%, transparent); backdrop-filter: blur(18px) saturate(1.6); box-shadow: 0 12px 32px -20px rgb(16 24 40 / 0.35); }
+.nav nav, .foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.nav nav a, .foot nav a { padding: 0.35rem 0.85rem; border-radius: 999px; color: var(--soft); }
+.nav nav a:hover, .foot nav a:hover { color: var(--ink); background: var(--sunk); }
+.nav-end { display: flex; align-items: center; gap: 0.9rem; font-size: 0.95rem; }
+.brand { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; font-weight: 700; }
+.brand img { border-radius: 10px; }
+.theme-toggle { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--sunk); cursor: pointer; }
+.to-light, .dark .to-dark { display: none; }
+.dark .to-light { display: block; }
+
+.hero { padding-top: 5rem; }
+.hero h1 { max-width: 16ch; font-size: clamp(2.6rem, 5.4vw, 4.4rem); }
+.hero p { margin-top: 1.25rem; font-size: 1.2rem; color: var(--soft); max-width: 52ch; }
+.hero .small { font-size: 0.9rem; margin-top: 0.9rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.showcase { margin-top: 3.5rem; }
+.showcase .f-screen { box-shadow: 0 0 90px -20px var(--glow), 0 40px 80px -50px rgb(16 24 40 / 0.55); }
+.tabs-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; width: fit-content; max-width: 100%; margin: 1.1rem auto 0; padding: 0.3rem; border: 1px solid var(--line); border-radius: 999px; }
+.tabs-bar button { display: inline-flex; align-items: center; min-height: 2.1rem; padding: 0.3rem 1rem; border-radius: 999px; font-size: 0.9rem; color: var(--soft); cursor: pointer; }
+.tabs-bar button[aria-pressed='true'] { background: var(--sunk); color: var(--ink); font-weight: 650; }
+.button { border-radius: 999px; }
+
+/* One part of the app after the other, the app always the larger half. */
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 3rem; align-items: center; padding-block: 4.5rem; border-top: 1px solid var(--line); }
+.feature:nth-of-type(even) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.feature:nth-of-type(even) > div:first-child { order: 2; }
+.feature h3 { font-size: 1.75rem; line-height: 1.15; font-weight: 650; letter-spacing: -0.025em; margin-bottom: 0.75rem; }
+.feature p { color: var(--soft); }
+.feature ul { margin-top: 1.25rem; font-size: 0.95rem; }
+.feature li { position: relative; padding: 0.25rem 0 0.25rem 1.1rem; }
+.feature li::before { content: ''; position: absolute; left: 0; top: 0.85rem; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+.more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 3rem; }
+.more dt { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 0.35rem; }
+.more dd { color: var(--soft); }
+
+.split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: center; }
+.split p { margin-bottom: 1.25rem; max-width: 46ch; color: var(--soft); }
+.link { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.terminal { position: relative; background: var(--code); color: #dbe7ff; border: 1px solid var(--line); border-radius: 28px; padding: 4rem 1.5rem 1.5rem; min-width: 0; }
+.terminal pre { overflow-x: auto; font-size: 0.85rem; line-height: 2; }
+.terminal-copy { position: absolute; top: 1rem; right: 1rem; }
+
+.facts { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; }
+.facts th, .facts td { padding: 1.05rem 1.5rem; vertical-align: top; }
+.facts tr + tr > * { border-top: 1px solid var(--line); }
+.facts th { width: 15rem; font-weight: 700; }
+.facts td { color: var(--soft); }
+
+.guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.guides a { display: block; height: 100%; padding: 1.75rem; border-radius: 28px; background: var(--sunk); }
+.guides a:hover { background: var(--glow); }
+.guides strong { display: block; font-size: 1.35rem; margin-bottom: 0.35rem; }
+.guides span { color: var(--soft); }
+
+.faq { padding-bottom: 7rem; }
+.faq .accordion { display: flex; flex-direction: column; gap: 0.6rem; max-width: 760px; margin-inline: auto; }
+.faq .accordion__item { border-radius: 22px; background: var(--sunk); padding-inline: 0.5rem; }
+.faq .accordion__item::after { display: none; }
+footer { background: var(--sunk); border-radius: 36px 36px 0 0; }
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; padding-block: 2.5rem; }
+
+.nav-docs, .nav-menu { display: none; }
+
+@media (max-width: 900px) {
+  .hero { padding-top: 3rem; }
+  .split, .guides, .more { grid-template-columns: minmax(0, 1fr); }
+  .feature, .feature:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 3rem; }
+  .feature:nth-of-type(even) > div:first-child { order: 0; }
+  .nav nav, .nav-lang { display: none; }
+  .nav-docs { display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: 1rem; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-weight: 650; text-decoration: none; }
+  .nav-menu { display: block; }
+  .nav-menu summary { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; list-style: none; cursor: pointer; }
+  .nav-menu summary::-webkit-details-marker { display: none; }
+  .nav-menu[open] summary { background: var(--sunk); }
+  .nav-menu > div { position: absolute; top: calc(100% + 0.5rem); left: 0; right: 0; display: grid; padding: 0.5rem; border: 1px solid var(--line); border-radius: 24px; background: var(--card); box-shadow: 0 24px 48px -24px rgb(16 24 40 / 0.45); }
+  .nav-menu > div a { padding: 0.75rem 1rem; border-radius: 16px; text-decoration: none; }
+  .nav-menu > div a:active { background: var(--sunk); }
+  .facts th { width: 8rem; }
+  .facts th, .facts td { padding: 0.9rem 1rem; }
+  section { padding-top: 5rem; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

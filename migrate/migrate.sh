@@ -14,7 +14,7 @@
 # can go back; delete them yourself once you are sure.
 set -euo pipefail
 
-RELEASES="https://api.github.com/repos/usesaman/backend/releases/latest"
+RELEASES="https://api.github.com/repos/usesaman/saman/releases/latest"
 REGISTRY="${SAMAN_REGISTRY:-ghcr.io/usesaman}"
 FIRST=0.6.0 # the first release under the name Saman
 VERSION="" DRY=0
@@ -42,7 +42,7 @@ fi
   die "$VERSION is not a Saman release yet (Saman starts at $FIRST). Nothing was changed."
 
 # The files of exactly that release, not of whatever main holds today.
-RAW="${SAMAN_RAW:-https://raw.githubusercontent.com/usesaman/backend/v$VERSION}"
+RAW="${SAMAN_RAW:-https://raw.githubusercontent.com/usesaman/saman/v$VERSION}"
 
 # Runs when the script ends early: puts the old installation back into service.
 UNDO=""
@@ -190,7 +190,7 @@ tmp=$(mktemp -d)
 curl -fsSL "$RAW/deploy/native/install.sh" -o "$tmp/install.sh"
 name="saman-$VERSION-$OS-$([ "$(uname -m)" = x86_64 ] && echo x64 || echo arm64).tar.gz"
 say "Downloading $name"
-curl -fsSL "https://github.com/usesaman/backend/releases/download/v$VERSION/$name" -o "$tmp/$name" ||
+curl -fsSL "https://github.com/usesaman/saman/releases/download/v$VERSION/$name" -o "$tmp/$name" ||
   die "release v$VERSION has no $name. Nothing was changed."
 
 undo_native() {

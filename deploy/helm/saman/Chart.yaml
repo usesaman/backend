@@ -7,7 +7,7 @@ version: 0.1.0
 # (`image.tag`), so that an upgrade is a decision.
 appVersion: '0.6.0'
 kubeVersion: '>=1.27.0-0'
-home: https://github.com/usesaman/backend
+home: https://github.com/usesaman/saman
 sources:
-  - https://github.com/usesaman/backend
+  - https://github.com/usesaman/saman
 keywords: [work-management, kanban, wiki, service-desk]

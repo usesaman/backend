@@ -1,0 +1,102 @@
+{
+  "name": "backend",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/backend/src",
+  "projectType": "application",
+  "tags": [
+    "rust"
+  ],
+  "targets": {
+    "build": {
+      "cache": true,
+      "outputs": [
+        "{workspaceRoot}/target/release/saman-backend"
+      ],
+      "executor": "@monodon/rust:build",
+      "options": {
+        "target-dir": "target",
+        "release": true
+      }
+    },
+    "build-arm64": {
+      "cache": true,
+      "outputs": [
+        "{workspaceRoot}/target/aarch64-unknown-linux-gnu/release/saman-backend"
+      ],
+      "executor": "@monodon/rust:build",
+      "options": {
+        "target-dir": "target",
+        "release": true,
+        "target": "aarch64-unknown-linux-gnu"
+      }
+    },
+    "build-e2e": {
+      "cache": true,
+      "outputs": [
+        "{workspaceRoot}/target/e2e/saman-backend"
+      ],
+      "executor": "@monodon/rust:build",
+      "options": {
+        "target-dir": "target",
+        "profile": "e2e"
+      }
+    },
+    "test": {
+      "executor": "@monodon/rust:test",
+      "options": {
+        "target-dir": "target"
+      }
+    },
+    "lint": {
+      "executor": "@monodon/rust:lint",
+      "options": {
+        "target-dir": "target",
+        "args": [
+          "-D",
+          "warnings"
+        ]
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@monodon/rust:run",
+      "options": {
+        "target-dir": "target"
+      }
+    },
+    "format-check": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo fmt --all -- --check",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "openapi": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo run -q -p backend -- openapi > apps/backend/openapi.json",
+        "cwd": "{workspaceRoot}"
+      },
+      "inputs": [
+        "rust"
+      ],
+      "outputs": [
+        "{projectRoot}/openapi.json"
+      ]
+    },
+    "audit": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo audit",
+        "cwd": "{workspaceRoot}"
+      }
+    },
+    "test-ci": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cargo test -p backend -- --include-ignored",
+        "cwd": "{workspaceRoot}"
+      }
+    }
+  }
+}

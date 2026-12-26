@@ -1,9 +1,9 @@
 # saman Helm chart
 
-Runs [saman](https://github.com/usesaman/backend) on Kubernetes with several replicas of the backend and the frontend.
+Runs [saman](https://github.com/usesaman/saman) on Kubernetes with several replicas of the backend and the frontend.
 
 **How to install it, what is highly available and how to run it afterwards:
-[Run on Kubernetes](../../../../https://github.com/usesaman/docs/blob/main/src/kubernetes.md)** (the same page is part of the documentation site).
+[Run on Kubernetes](../../../../https://github.com/usesaman/saman/blob/main/apps/website/content/docs/kubernetes.md)** (the same page is part of the documentation site).
 
 ```sh
 helm install saman ./deploy/helm/saman --namespace saman --create-namespace \

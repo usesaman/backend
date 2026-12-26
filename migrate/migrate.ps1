@@ -28,11 +28,11 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 if (-not (Test-Path $oldEnv)) { throw "$oldEnv not found: there is no installation of work here. Nothing was changed." }
 if (Test-Path (Join-Path $conf 'saman.env')) { throw 'This installation was migrated already. Upgrade it with install.ps1.' }
 if (-not $Version) {
-  $Version = (Invoke-RestMethod 'https://api.github.com/repos/usesaman/backend/releases/latest').tag_name -replace '^v', ''
+  $Version = (Invoke-RestMethod 'https://api.github.com/repos/usesaman/saman/releases/latest').tag_name -replace '^v', ''
 }
 if ([version]($Version -replace '-.*$', '') -lt $first) { throw "$Version is not a Saman release yet. Nothing was changed." }
 
-$raw = if ($env:SAMAN_RAW) { $env:SAMAN_RAW } else { "https://raw.githubusercontent.com/usesaman/backend/v$Version" }
+$raw = if ($env:SAMAN_RAW) { $env:SAMAN_RAW } else { "https://raw.githubusercontent.com/usesaman/saman/v$Version" }
 
 Say "Moving this installation to Saman $Version"
 if ($DryRun) { "Would: stop work, copy $oldConf to $conf with the new setting names and install Saman."; return }
@@ -46,7 +46,7 @@ try {
   $name = "saman-$Version-windows-$arch.tar.gz"
   Say "Downloading $name"
   Invoke-WebRequest "$raw/deploy/native/install.ps1" -OutFile (Join-Path $tmp 'install.ps1') -UseBasicParsing
-  Invoke-WebRequest "https://github.com/usesaman/backend/releases/download/v$Version/$name" -OutFile (Join-Path $tmp $name) -UseBasicParsing
+  Invoke-WebRequest "https://github.com/usesaman/saman/releases/download/v$Version/$name" -OutFile (Join-Path $tmp $name) -UseBasicParsing
 
   Say 'Stopping work'
   $stopped = $true

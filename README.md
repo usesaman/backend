@@ -7,11 +7,11 @@
 **Boards, service desks, operations, assets and a wiki you host yourself**:
 one sign-in, one set of people, your data on your server.
 
-[![CI](https://img.shields.io/github/actions/workflow/status/usesaman/backend/ci.yml?branch=main&label=CI)](https://github.com/usesaman/backend/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/usesaman/backend?label=release)](https://github.com/usesaman/backend/releases)
+[![CI](https://img.shields.io/github/actions/workflow/status/usesaman/saman/ci.yml?branch=main&label=CI)](https://github.com/usesaman/saman/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/usesaman/saman?label=release)](https://github.com/usesaman/saman/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[**Install**](https://github.com/usesaman/docs/blob/main/src/install.md) · [**Docs**](https://usesaman.github.io/docs/) · [**Demo**](https://usesaman.github.io/frontend/) · [**Configuration**](https://github.com/usesaman/docs/blob/main/src/CONFIGURATION.md)
+[**Install**](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/install.md) · [**Docs**](https://usesaman.github.io/saman/docs/) · [**Demo**](https://usesaman.github.io/saman/demo/) · [**Configuration**](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/CONFIGURATION.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/board-dark.png">
@@ -54,7 +54,7 @@ Claude Code, **passkeys, authenticator codes and SSO** (Google, GitHub, Microsof
 ## Try it
 
 The demo is the real frontend with made-up data in the browser; nothing is stored. Try it online at
-**[usesaman.github.io/docs/demo](https://usesaman.github.io/frontend/)** ([Deutsch](https://usesaman.github.io/frontend/de/)), or run it yourself:
+**[usesaman.github.io/saman/demo](https://usesaman.github.io/saman/demo/)** ([Deutsch](https://usesaman.github.io/saman/demo/de/)), or run it yourself:
 
 ```sh
 docker run --rm -p 3000:3000 -e DEMO_MODE=true ghcr.io/usesaman/frontend
@@ -66,8 +66,8 @@ A Linux host with Docker (Compose plugin) and 2 GB of RAM:
 
 ```sh
 mkdir saman && cd saman
-curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/deploy/docker-compose.yml
-curl -fsSL  https://raw.githubusercontent.com/usesaman/backend/main/deploy/.env.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/usesaman/saman/main/deploy/docker-compose.yml
+curl -fsSL  https://raw.githubusercontent.com/usesaman/saman/main/deploy/.env.example -o .env
 # fill in .env: image versions, POSTGRES_PASSWORD (openssl rand -hex 24), SAMAN_JWT_SECRET (openssl rand -base64 48)
 docker compose up -d
 ```
@@ -75,26 +75,28 @@ docker compose up -d
 Open <http://127.0.0.1:3000> and register: **the first account is the instance administrator.** By default only
 administrators create workspaces; change that under **Administration → Permissions** or with
 `SAMAN_WORKSPACE_CREATION`. For anything beyond a trial put HTTPS in front and set `SAMAN_FRONTEND_URL`. Run backend
-and frontend at the same version. Details: [installation guide](https://github.com/usesaman/docs/blob/main/src/install.md). No Docker? saman also installs natively on Linux, NixOS, macOS and Windows Server:
-[install without Docker](https://github.com/usesaman/docs/blob/main/src/install-native.md).
+and frontend at the same version. Details: [installation guide](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/install.md). No Docker? saman also installs natively on Linux, NixOS, macOS and Windows Server:
+[install without Docker](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/install-native.md).
 
 ## Develop
 
-This repository is the server: the Rust API, the database migrations, `deploy/` (Compose, Helm, native
-install) and `migrate/`. The web app is [usesaman/frontend](https://github.com/usesaman/frontend), the
+This repository holds the whole app: an Nx workspace with the server (Rust API and database migrations) and the web
+app in [`apps/frontend`](apps/frontend/README.md), the server in `apps/backend`,, `deploy/` (Compose, Helm, native install) and `migrate/`. The
 documentation [usesaman/docs](https://github.com/usesaman/docs).
 
-Rust (rustup), PostgreSQL 15+, Docker.
+Rust (rustup), Node 26, PostgreSQL 15+, Docker.
 
 ```sh
 cp deploy/.env.example .env     # fill in the required values, then load them into your shell
-cargo run                       # Rust/Axum/SQLx API, runs its migrations at start
+npm ci
+npx nx run backend:serve        # Rust/Axum/SQLx API, runs its migrations at start
+npx nx run frontend:dev         # web app on http://localhost:3000
 ```
 
 Moving an installation of "work" here: [migrate/](migrate/README.md).
 
-Tests, conventions and releases: [DEVELOPMENT.md](https://github.com/usesaman/docs/blob/main/src/DEVELOPMENT.md). How the code is organised:
-[ARCHITECTURE.md](https://github.com/usesaman/docs/blob/main/src/ARCHITECTURE.md). Security: [SECURITY-MODEL.md](https://github.com/usesaman/docs/blob/main/src/SECURITY-MODEL.md) and
+Tests, conventions and releases: [DEVELOPMENT.md](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/DEVELOPMENT.md). How the code is organised:
+[ARCHITECTURE.md](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/ARCHITECTURE.md). Security: [SECURITY-MODEL.md](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/SECURITY-MODEL.md) and
 [SECURITY.md](SECURITY.md).
 
 ## License
