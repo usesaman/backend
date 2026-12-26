@@ -110,3 +110,6 @@ conventional commits, tags `vX.Y.Z`, pushes the tag and creates the GitHub relea
 `GITHUB_TOKEN` or `GH_TOKEN` of your own; `npx nx release --dry-run` shows what it would do). Publishing the release
 builds `ghcr.io/usesaman/backend` and `ghcr.io/usesaman/frontend` as `X.Y.Z` and `latest`, and the install bundles.
 Every push to `main` publishes both images as `edge`.
+With the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` the same images also go to Docker Hub
+(`usesaman/backend` and `usesaman/frontend`; another namespace with the variable `DOCKERHUB_NAMESPACE`). The **publish**
+workflow can be run by hand to copy an earlier release there.
