@@ -3,7 +3,7 @@
 @import '@fontsource-variable/geist';
 @import '../components/film/player.css';
 
-/* Neutral surfaces and the blue of the app; the green stays in the logo. The docs use the same values. */
+/* Neutral surfaces, with the green of the logo as the accent. The docs use the same values. */
 :root {
   --page: #ffffff;
   --card: #ffffff;
@@ -11,10 +11,10 @@
   --ink: #101828;
   --soft: #566175;
   --line: #e4e8f0;
-  --blue: #0c66e4;
-  --on-blue: #ffffff;
+  --brand: #0b6b53;
+  --on-brand: #ffffff;
   --code: #0f172a;
-  --glow: rgb(12 102 228 / 0.14);
+  --glow: rgb(20 153 111 / 0.16);
   color-scheme: light;
 }
 .dark {
@@ -24,10 +24,10 @@
   --ink: #e9edf4;
   --soft: #9aa5b8;
   --line: #272c38;
-  --blue: #6aa8ff;
-  --on-blue: #08101f;
+  --brand: #4fd1a5;
+  --on-brand: #06231a;
   --code: #13161d;
-  --glow: rgb(87 157 255 / 0.18);
+  --glow: rgb(79 209 165 / 0.18);
   color-scheme: dark;
 }
 /* HeroUI sets its own colours under these selectors, so ours must name both themes too. */
@@ -39,8 +39,8 @@
   --muted: var(--soft);
   --border: var(--line);
   --separator: var(--line);
-  --accent: var(--blue);
-  --accent-foreground: var(--on-blue);
+  --accent: var(--brand);
+  --accent-foreground: var(--on-brand);
 }
 
 html { scroll-behavior: smooth; }
@@ -49,7 +49,7 @@ h1 { font-size: clamp(3rem, 8vw, 6.2rem); line-height: 1.02; font-weight: 650; l
 h2 { font-size: clamp(2.1rem, 4vw, 3.2rem); line-height: 1.1; font-weight: 650; letter-spacing: -0.035em; margin-bottom: 1.5rem; text-align: center; text-wrap: balance; }
 .split h2 { text-align: left; }
 .split h3 { font-size: 1.35rem; font-weight: 650; margin: 3rem 0 0.5rem; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
 
 .wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
 section { padding-block: 8rem 0; scroll-margin-top: 5rem; }
@@ -87,7 +87,7 @@ section { padding-block: 8rem 0; scroll-margin-top: 5rem; }
 .feature p { color: var(--soft); }
 .feature ul { margin-top: 1.25rem; font-size: 0.95rem; }
 .feature li { position: relative; padding: 0.25rem 0 0.25rem 1.1rem; }
-.feature li::before { content: ''; position: absolute; left: 0; top: 0.85rem; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.feature li::before { content: ''; position: absolute; left: 0; top: 0.85rem; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
 
 .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem 3rem; }
 .more dt { font-size: 1.15rem; font-weight: 650; letter-spacing: -0.01em; margin-bottom: 0.35rem; }
@@ -95,7 +95,7 @@ section { padding-block: 8rem 0; scroll-margin-top: 5rem; }
 
 .split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 3rem; align-items: center; }
 .split p { margin-bottom: 1.25rem; max-width: 46ch; color: var(--soft); }
-.link { color: var(--blue); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.link { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 .terminal { position: relative; background: var(--code); color: #dbe7ff; border: 1px solid var(--line); border-radius: 28px; padding: 4rem 1.5rem 1.5rem; min-width: 0; }
 .terminal pre { overflow-x: auto; font-size: 0.85rem; line-height: 2; }
 .terminal-copy { position: absolute; top: 1rem; right: 1rem; }
@@ -127,7 +127,7 @@ footer { background: var(--sunk); border-radius: 36px 36px 0 0; }
   .feature, .feature:nth-of-type(even) { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 3rem; }
   .feature:nth-of-type(even) > div:first-child { order: 0; }
   .nav nav, .nav-lang { display: none; }
-  .nav-docs { display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: 1rem; border-radius: 999px; background: var(--blue); color: var(--on-blue); font-weight: 650; text-decoration: none; }
+  .nav-docs { display: inline-flex; align-items: center; min-height: 2.25rem; padding-inline: 1rem; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 650; text-decoration: none; }
   .nav-menu { display: block; }
   .nav-menu summary { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 999px; list-style: none; cursor: pointer; }
   .nav-menu summary::-webkit-details-marker { display: none; }
