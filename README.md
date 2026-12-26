@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/usesaman/docs/main/src/public/logo.svg" alt="saman" width="72" height="72">
+<img src="docs/images/logo.svg" alt="saman" width="72" height="72">
 
 # saman
 
@@ -14,8 +14,8 @@ one sign-in, one set of people, your data on your server.
 [**Install**](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/install.md) · [**Docs**](https://usesaman.github.io/saman/docs/) · [**Demo**](https://usesaman.github.io/saman/demo/) · [**Configuration**](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/CONFIGURATION.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/board-dark.png">
-  <img src="https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/board.png" alt="A Scrum board with the sprint goal and issues in four columns" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/board-dark.png">
+  <img src="docs/images/board.png" alt="A Scrum board with the sprint goal and issues in four columns" width="900">
 </picture>
 
 </div>
@@ -43,13 +43,13 @@ Claude Code, **passkeys, authenticator codes and SSO** (Google, GitHub, Microsof
 
 | Issue with its workflow status                                                                                    | Backlog and sprints                                                                                                               |
 | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| ![An issue with its status and details](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/issue.png)                               | ![The backlog with the active sprint](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/backlog.png)                                               |
+| ![An issue with its status and details](docs/images/issue.png)                               | ![The backlog with the active sprint](docs/images/backlog.png)                                               |
 | **Service desk: the customer's view in the portal**                                                               | **Service desk: the agent's view**                                                                                                |
-| ![A request in the service portal with the conversation](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/servicedesk-portal.png) | ![The request as an issue, with its reporter and replies to the customer](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/servicedesk-agent.png) |
+| ![A request in the service portal with the conversation](docs/images/servicedesk-portal.png) | ![The request as an issue, with its reporter and replies to the customer](docs/images/servicedesk-agent.png) |
 | **Operations: alerts**                                                                                            | **Operations: who is on call**                                                                                                    |
-| ![Open alerts by priority](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/ops-alerts.png)                                       | ![On-call schedules with the shifts of two weeks](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/ops-oncall.png)                                |
+| ![Open alerts by priority](docs/images/ops-alerts.png)                                       | ![On-call schedules with the shifts of two weeks](docs/images/ops-oncall.png)                                |
 | **Operations: an incident**                                                                                       | **Backups of the whole instance**                                                                                                 |
-| ![An incident with its timeline, stakeholders and alerts](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/ops-incident.png)      | ![The backup settings: schedule, targets, restore and history](https://raw.githubusercontent.com/usesaman/docs/main/src/public/screenshots/backups.png)                      |
+| ![An incident with its timeline, stakeholders and alerts](docs/images/ops-incident.png)      | ![The backup settings: schedule, targets, restore and history](docs/images/backups.png)                      |
 
 ## Try it
 
@@ -81,8 +81,8 @@ and frontend at the same version. Details: [installation guide](https://github.c
 ## Develop
 
 This repository holds the whole app: an Nx workspace with the server (Rust API and database migrations) and the web
-app in [`apps/frontend`](apps/frontend/README.md), the server in `apps/backend`,, `deploy/` (Compose, Helm, native install) and `migrate/`. The
-documentation [usesaman/docs](https://github.com/usesaman/docs).
+app in [`apps/frontend`](apps/frontend/README.md) (server in `apps/backend`), `deploy/` (Compose, Helm, native install) and `migrate/`. The
+website and documentation are in [`apps/website`](apps/website/README.md).
 
 Rust (rustup), Node 26, PostgreSQL 15+, Docker.
 
