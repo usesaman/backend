@@ -11,9 +11,12 @@ EXPOSE 3000
 
 WORKDIR /usr/src/app
 
-COPY --chown=node:node .next/standalone ./
-COPY --chown=node:node .next/static ./.next/static
-COPY --chown=node:node public ./public
+# The build context is the repository root. Next mirrors the workspace in its standalone output
+# (dependencies at the top, the app in apps/frontend); inside the image both sit in one folder.
+COPY --chown=node:node apps/frontend/.next/standalone/node_modules ./node_modules
+COPY --chown=node:node apps/frontend/.next/standalone/apps/frontend ./
+COPY --chown=node:node apps/frontend/.next/static ./.next/static
+COPY --chown=node:node apps/frontend/public ./public
 ARG TARGETARCH
 RUN if [ -d node_modules/sharp ]; then \
       set -e; \

@@ -1,5 +1,9 @@
 /target
 /dist
+node_modules
+.nx/cache
+.nx/workspace-data
+.nx/self-healing
 .env
 .env.*
 !deploy/.env.example

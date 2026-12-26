@@ -80,16 +80,17 @@ and frontend at the same version. Details: [installation guide](https://github.c
 
 ## Develop
 
-This repository holds the whole app: the server (Rust API and database migrations at the root), the web
-app in [`frontend/`](frontend/README.md), `deploy/` (Compose, Helm, native install) and `migrate/`. The
+This repository holds the whole app: an Nx workspace with the server (Rust API and database migrations) and the web
+app in [`apps/frontend`](apps/frontend/README.md), the server in `apps/backend`,, `deploy/` (Compose, Helm, native install) and `migrate/`. The
 documentation [usesaman/docs](https://github.com/usesaman/docs).
 
-Rust (rustup), PostgreSQL 15+, Docker.
+Rust (rustup), Node 26, PostgreSQL 15+, Docker.
 
 ```sh
 cp deploy/.env.example .env     # fill in the required values, then load them into your shell
-cargo run                       # Rust/Axum/SQLx API, runs its migrations at start
-(cd frontend && npm ci && npm run dev)   # web app on http://localhost:3000
+npm ci
+npx nx run backend:serve        # Rust/Axum/SQLx API, runs its migrations at start
+npx nx run frontend:dev         # web app on http://localhost:3000
 ```
 
 Moving an installation of "work" here: [migrate/](migrate/README.md).

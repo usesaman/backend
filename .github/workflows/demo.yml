@@ -17,15 +17,16 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: apps/frontend
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 26, cache: npm, cache-dependency-path: frontend/package-lock.json }
+        with: { node-version: 26, cache: npm }
       - run: npm ci --ignore-scripts
-      - run: npm run api
+        working-directory: .
+      - run: npx nx run frontend:orval
       - name: Build both languages
         run: |
           set -euo pipefail
@@ -42,7 +43,7 @@ jobs:
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: frontend/site
+          path: apps/frontend/site
   deploy:
     needs: build
     runs-on: ubuntu-latest

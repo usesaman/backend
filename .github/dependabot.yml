@@ -10,7 +10,7 @@ updates:
     directory: /
     schedule: { interval: weekly }
   - package-ecosystem: npm
-    directory: /frontend
+    directory: /
     schedule: { interval: weekly }
     groups:
       web-minor-and-patch:

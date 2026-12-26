@@ -11,7 +11,7 @@ privately as described in [SECURITY.md](SECURITY.md), not as a public issue.
 - **Report a bug** or **suggest a feature** with the issue forms. Search first; add what you know (version,
   how to reproduce, what you expected).
 - **Improve the docs.** A confusing sentence is a bug.
-- **Translate.** Add a language by copying `frontend/messages/en.json` (keep every key).
+- **Translate.** Add a language by copying `apps/frontend/messages/en.json` (keep every key).
 - **Send code.** For anything larger than a fix, open an issue first so we can agree on the direction before
   you spend a weekend on it.
 
@@ -21,16 +21,16 @@ privately as described in [SECURITY.md](SECURITY.md), not as a public issue.
 2. Set up as described in [DEVELOPMENT.md](https://github.com/usesaman/docs/blob/main/src/DEVELOPMENT.md); read [ARCHITECTURE.md](https://github.com/usesaman/docs/blob/main/src/ARCHITECTURE.md)
    for where things live.
 3. Make the change **with tests**:
-   - a backend change: an end-to-end test in `src/tests/` that also covers who must be _refused_;
-   - a frontend helper (in `frontend/`): a unit test next to it (`*.test.ts`);
-   - something users see: extend or add a Playwright test in `frontend/e2e/`.
+   - a backend change: an end-to-end test in `apps/backend/src/tests/` that also covers who must be _refused_;
+   - a frontend helper (in `apps/frontend`): a unit test next to it (`*.test.ts`);
+   - something users see: extend or add a Playwright test in `apps/frontend/e2e/`.
 4. Run what CI runs:
    ```sh
-   cargo fmt --all -- --check
-   cargo clippy -- -D warnings
-   DATABASE_URL=postgres://… cargo test -- --include-ignored --test-threads=4
+   npm ci
+   npx nx run-many -t format-check lint typecheck build
+   DATABASE_URL=postgres://… npx nx run-many -t test -- --include-ignored --test-threads=4
    ```
-   After an API change also run `cargo run -- openapi > openapi.json` and commit it.
+   After an API change also run `npx nx run frontend:api` and commit it.
 5. Open the pull request. The **title** must follow `type(scope): subject` (for example
    `fix(backend): reject expired invites`). Fill in the
    template, and say how you tested it.

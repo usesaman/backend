@@ -15,7 +15,7 @@ Security fixes go into the latest release and the `main` branch.
 
 ## Scope
 
-In scope: this server, the web app (`frontend/`), the container images
+In scope: this server, the web app (`apps/frontend`), the container images
 and everything in `deploy/`. Out of scope: findings that need a hostile administrator (administrators are trusted), a
 compromised host or database, missing hardening of a deployment you control (TLS termination, firewalling),
 and denial of service by sheer volume.

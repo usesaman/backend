@@ -54,8 +54,8 @@ jobs:
 
       - name: Build backend and frontend
         run: |
-          cargo build --release
-          (cd frontend && npm ci --prefer-offline --no-audit --no-fund && npm run build)
+          npm ci --prefer-offline --no-audit --no-fund
+          npx nx run-many -t build -p backend,frontend
 
       - name: Pack the bundle
         shell: bash
