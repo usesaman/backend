@@ -40,6 +40,7 @@ pub fn router() -> OpenApiRouter<AppState> {
         .routes(routes!(update_repository, delete_repository))
         .routes(routes!(rotate_repository_secret))
         .routes(routes!(card_development))
+        .routes(routes!(import_issues))
         .merge(
             OpenApiRouter::new()
                 .routes(routes!(repository_hook))
@@ -48,7 +49,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 }
 
 #[derive(Serialize, ToSchema, sqlx::FromRow)]
-pub struct RepositoryOut {
+pub struct GitRepositoryOut {
     pub id: Uuid,
     pub list_id: Uuid,
     /// `github`, `azure_devops`, `gitlab`, `gitea` (also Forgejo) or `git` (any other).
@@ -61,6 +62,12 @@ pub struct RepositoryOut {
     /// Where it goes when that pull request is merged.
     pub merged_stage: Option<Uuid>,
     pub enabled: bool,
+    /// Whether an access token is stored (it is never sent back).
+    pub has_token: bool,
+    /// Issues (Azure DevOps: work items) and their comments are kept in step both ways.
+    pub sync_issues: bool,
+    /// Azure DevOps only: the work item type that stands for an issue.
+    pub issue_type: String,
     pub last_event_at: Option<DateTime<Utc>>,
     pub last_error: Option<String>,
     /// The address to enter as webhook at the repository.
@@ -68,39 +75,50 @@ pub struct RepositoryOut {
     pub webhook_url: String,
 }
 
-const COLS: &str = "id, list_id, provider, repo_url, branch_stage, review_stage, merged_stage, enabled, last_event_at, last_error";
+const COLS: &str = "id, list_id, provider, repo_url, branch_stage, review_stage, merged_stage, enabled, token_enc IS NOT NULL AS has_token, sync_issues, issue_type, last_event_at, last_error";
 
 #[derive(Serialize, ToSchema)]
-pub struct RepositoryList {
+pub struct GitRepositoryList {
     /// False while the server has no `SAMAN_ENCRYPTION_KEY`; repositories cannot be connected then.
     pub available: bool,
-    pub repositories: Vec<RepositoryOut>,
+    pub repositories: Vec<GitRepositoryOut>,
 }
 
 /// A connection with its secret, which is only ever shown when it is made.
 #[derive(Serialize, ToSchema)]
-pub struct RepositorySecretOut {
-    pub repository: RepositoryOut,
+pub struct GitRepositorySecretOut {
+    pub repository: GitRepositoryOut,
     pub secret: String,
 }
 
 #[derive(Deserialize, ToSchema)]
-pub struct RepositoryBody {
+pub struct GitRepositoryBody {
     pub provider: String,
     pub repo_url: String,
     pub branch_stage: Option<Uuid>,
     pub review_stage: Option<Uuid>,
     pub merged_stage: Option<Uuid>,
+    /// Needed for issue sync.
+    pub token: Option<String>,
+    #[serde(default)]
+    pub sync_issues: bool,
+    /// Azure DevOps only; `Issue` if left out.
+    pub issue_type: Option<String>,
 }
 
 /// Replaces the settings; the provider stays.
 #[derive(Deserialize, ToSchema)]
-pub struct RepositoryUpdate {
+pub struct GitRepositoryUpdate {
     pub repo_url: String,
     pub branch_stage: Option<Uuid>,
     pub review_stage: Option<Uuid>,
     pub merged_stage: Option<Uuid>,
     pub enabled: bool,
+    /// Left out: the stored token stays. Empty: it is removed.
+    pub token: Option<String>,
+    #[serde(default)]
+    pub sync_issues: bool,
+    pub issue_type: Option<String>,
 }
 
 fn bad(msg: &str) -> ApiError {
@@ -114,13 +132,13 @@ fn key(s: &AppState) -> ApiResult<&[u8; 32]> {
         .ok_or_else(|| bad("connecting repositories needs SAMAN_ENCRYPTION_KEY on the server"))
 }
 
-fn with_url(s: &AppState, mut r: RepositoryOut) -> RepositoryOut {
+fn with_url(s: &AppState, mut r: GitRepositoryOut) -> GitRepositoryOut {
     r.webhook_url = format!("{}/api/v1/repo-hooks/{}", s.config.frontend_url, r.id);
     r
 }
 
-async fn one(s: &AppState, id: Uuid) -> ApiResult<RepositoryOut> {
-    let r: RepositoryOut = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+async fn one(s: &AppState, id: Uuid) -> ApiResult<GitRepositoryOut> {
+    let r: GitRepositoryOut = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM repo_connections WHERE id = $1"
     )))
     .bind(id)
@@ -159,6 +177,48 @@ async fn check_stages(s: &AppState, list: Uuid, stages: [Option<Uuid>; 3]) -> Ap
     Ok(())
 }
 
+fn clean_token(raw: &str) -> ApiResult<&str> {
+    let t = raw.trim();
+    if t.len() > 500 || !t.chars().all(|c| c.is_ascii_graphic()) {
+        return Err(bad("this is not an access token"));
+    }
+    Ok(t)
+}
+
+fn clean_type(raw: Option<String>) -> ApiResult<String> {
+    let t = raw.unwrap_or_default().trim().to_owned();
+    if t.chars().count() > 100 || t.contains(['/', '?', '#', '%']) {
+        return Err(bad("this is not a work item type"));
+    }
+    Ok(t)
+}
+
+async fn check_sync(
+    s: &AppState,
+    list: Uuid,
+    id: Uuid,
+    provider: &str,
+    has_token: bool,
+) -> ApiResult<()> {
+    if Provider::parse(provider) == Some(Provider::Git) {
+        return Err(bad("a plain Git server has no issues to sync"));
+    }
+    if !has_token {
+        return Err(bad("issue sync needs an access token"));
+    }
+    let (taken,): (bool,) = sqlx::query_as(
+        "SELECT EXISTS (SELECT 1 FROM repo_connections WHERE list_id = $1 AND sync_issues AND id <> $2)",
+    )
+    .bind(list)
+    .bind(id)
+    .fetch_one(&s.db)
+    .await?;
+    if taken {
+        return Err(bad("another repository of this board already syncs issues"));
+    }
+    Ok(())
+}
+
 /// The board a connection belongs to, for a caller who may manage it.
 async fn managed(s: &AppState, user: &AuthUser, id: Uuid) -> ApiResult<Uuid> {
     let (list,): (Uuid,) = sqlx::query_as("SELECT list_id FROM repo_connections WHERE id = $1")
@@ -170,36 +230,36 @@ async fn managed(s: &AppState, user: &AuthUser, id: Uuid) -> ApiResult<Uuid> {
     Ok(list)
 }
 
-#[utoipa::path(get, operation_id = "listRepositories", path = "/lists/{id}/repositories", tag = "repositories",
+#[utoipa::path(get, operation_id = "listGitRepositories", path = "/lists/{id}/repositories", tag = "git-repositories",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = RepositoryList), (status = 403), (status = 404)), security(("bearer" = [])))]
+    responses((status = 200, body = GitRepositoryList), (status = 403), (status = 404)), security(("bearer" = [])))]
 async fn list_repositories(
     State(s): State<AppState>,
     user: AuthUser,
     Path(list): Path<Uuid>,
-) -> ApiResult<Json<RepositoryList>> {
+) -> ApiResult<Json<GitRepositoryList>> {
     require_list_role(&s.db, user.id, list, Role::Admin).await?;
-    let rows: Vec<RepositoryOut> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+    let rows: Vec<GitRepositoryOut> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "SELECT {COLS} FROM repo_connections WHERE list_id = $1 ORDER BY created_at, id"
     )))
     .bind(list)
     .fetch_all(&s.db)
     .await?;
-    Ok(Json(RepositoryList {
+    Ok(Json(GitRepositoryList {
         available: s.config.encryption_key.is_some(),
         repositories: rows.into_iter().map(|r| with_url(&s, r)).collect(),
     }))
 }
 
-#[utoipa::path(post, operation_id = "createRepository", path = "/lists/{id}/repositories", tag = "repositories",
-    params(("id" = Uuid, Path)), request_body = RepositoryBody,
-    responses((status = 200, body = RepositorySecretOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
+#[utoipa::path(post, operation_id = "createGitRepository", path = "/lists/{id}/repositories", tag = "git-repositories",
+    params(("id" = Uuid, Path)), request_body = GitRepositoryBody,
+    responses((status = 200, body = GitRepositorySecretOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
 async fn create_repository(
     State(s): State<AppState>,
     user: AuthUser,
     Path(list): Path<Uuid>,
-    Json(b): Json<RepositoryBody>,
-) -> ApiResult<Json<RepositorySecretOut>> {
+    Json(b): Json<GitRepositoryBody>,
+) -> ApiResult<Json<GitRepositorySecretOut>> {
     require_list_role(&s.db, user.id, list, Role::Admin).await?;
     let key = key(&s)?;
     Provider::parse(&b.provider).ok_or_else(|| bad("unknown provider"))?;
@@ -215,9 +275,14 @@ async fn create_repository(
     }
     let id = Uuid::new_v4();
     let secret = random_token();
+    let token = clean_token(b.token.as_deref().unwrap_or_default())?;
+    if b.sync_issues {
+        check_sync(&s, list, id, &b.provider, !token.is_empty()).await?;
+    }
+    let token = (!token.is_empty()).then(|| encrypt(key, &repos::token_aad(id), token.as_bytes()));
     sqlx::query(
-        "INSERT INTO repo_connections (id, list_id, provider, repo_url, secret_enc, branch_stage, review_stage, merged_stage, created_by)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        "INSERT INTO repo_connections (id, list_id, provider, repo_url, secret_enc, branch_stage, review_stage, merged_stage, created_by, token_enc, sync_issues, issue_type)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)",
     )
     .bind(id)
     .bind(list)
@@ -228,29 +293,49 @@ async fn create_repository(
     .bind(b.review_stage)
     .bind(b.merged_stage)
     .bind(user.id)
+    .bind(token)
+    .bind(b.sync_issues)
+    .bind(clean_type(b.issue_type)?)
     .execute(&s.db)
     .await?;
-    Ok(Json(RepositorySecretOut {
+    Ok(Json(GitRepositorySecretOut {
         repository: one(&s, id).await?,
         secret,
     }))
 }
 
-#[utoipa::path(put, operation_id = "updateRepository", path = "/repositories/{id}", tag = "repositories",
-    params(("id" = Uuid, Path)), request_body = RepositoryUpdate,
-    responses((status = 200, body = RepositoryOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
+#[utoipa::path(put, operation_id = "updateGitRepository", path = "/repositories/{id}", tag = "git-repositories",
+    params(("id" = Uuid, Path)), request_body = GitRepositoryUpdate,
+    responses((status = 200, body = GitRepositoryOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
 async fn update_repository(
     State(s): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
-    Json(b): Json<RepositoryUpdate>,
-) -> ApiResult<Json<RepositoryOut>> {
+    Json(b): Json<GitRepositoryUpdate>,
+) -> ApiResult<Json<GitRepositoryOut>> {
     let list = managed(&s, &user, id).await?;
     let url = clean_url(&b.repo_url)?;
     check_stages(&s, list, [b.branch_stage, b.review_stage, b.merged_stage]).await?;
+    let now = one(&s, id).await?;
+    let token = b.token.as_deref().map(clean_token).transpose()?;
+    if b.sync_issues {
+        let has = token.map_or(now.has_token, |t| !t.is_empty());
+        check_sync(&s, list, id, &now.provider, has).await?;
+    }
+    if let Some(t) = token {
+        let sealed = match t {
+            "" => None,
+            t => Some(encrypt(key(&s)?, &repos::token_aad(id), t.as_bytes())),
+        };
+        sqlx::query("UPDATE repo_connections SET token_enc = $2 WHERE id = $1")
+            .bind(id)
+            .bind(sealed)
+            .execute(&s.db)
+            .await?;
+    }
     sqlx::query(
         "UPDATE repo_connections SET repo_url = $2, branch_stage = $3, review_stage = $4, merged_stage = $5,
-                enabled = $6, last_error = NULL WHERE id = $1",
+                enabled = $6, sync_issues = $7, issue_type = $8, last_error = NULL WHERE id = $1",
     )
     .bind(id)
     .bind(url)
@@ -258,12 +343,14 @@ async fn update_repository(
     .bind(b.review_stage)
     .bind(b.merged_stage)
     .bind(b.enabled)
+    .bind(b.sync_issues)
+    .bind(clean_type(b.issue_type)?)
     .execute(&s.db)
     .await?;
     Ok(Json(one(&s, id).await?))
 }
 
-#[utoipa::path(delete, operation_id = "deleteRepository", path = "/repositories/{id}", tag = "repositories",
+#[utoipa::path(delete, operation_id = "deleteGitRepository", path = "/repositories/{id}", tag = "git-repositories",
     params(("id" = Uuid, Path)),
     responses((status = 200, body = OkOut), (status = 403), (status = 404)), security(("bearer" = [])))]
 async fn delete_repository(
@@ -279,14 +366,14 @@ async fn delete_repository(
     Ok(Json(OkOut { ok: true }))
 }
 
-#[utoipa::path(post, operation_id = "rotateRepositorySecret", path = "/repositories/{id}/secret", tag = "repositories",
+#[utoipa::path(post, operation_id = "rotateGitRepositorySecret", path = "/repositories/{id}/secret", tag = "git-repositories",
     params(("id" = Uuid, Path)),
-    responses((status = 200, body = RepositorySecretOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
+    responses((status = 200, body = GitRepositorySecretOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
 async fn rotate_repository_secret(
     State(s): State<AppState>,
     user: AuthUser,
     Path(id): Path<Uuid>,
-) -> ApiResult<Json<RepositorySecretOut>> {
+) -> ApiResult<Json<GitRepositorySecretOut>> {
     managed(&s, &user, id).await?;
     let secret = random_token();
     sqlx::query("UPDATE repo_connections SET secret_enc = $2 WHERE id = $1")
@@ -294,24 +381,43 @@ async fn rotate_repository_secret(
         .bind(encrypt(key(&s)?, id.as_bytes(), secret.as_bytes()))
         .execute(&s.db)
         .await?;
-    Ok(Json(RepositorySecretOut {
+    Ok(Json(GitRepositorySecretOut {
         repository: one(&s, id).await?,
         secret,
     }))
 }
 
-/// A branch, commit or pull request that names the issue.
+#[derive(Serialize, ToSchema)]
+pub struct GitImportOut {
+    /// Open issues of the repository that are new on the board.
+    pub imported: u32,
+}
+
+#[utoipa::path(post, operation_id = "importGitRepositoryIssues", path = "/repositories/{id}/import", tag = "git-repositories",
+    params(("id" = Uuid, Path)),
+    responses((status = 200, body = GitImportOut), (status = 400), (status = 403), (status = 404)), security(("bearer" = [])))]
+async fn import_issues(
+    State(s): State<AppState>,
+    user: AuthUser,
+    Path(id): Path<Uuid>,
+) -> ApiResult<Json<GitImportOut>> {
+    managed(&s, &user, id).await?;
+    let imported = repos::sync::import(&s, id).await?;
+    Ok(Json(GitImportOut { imported }))
+}
+
+/// A branch, commit, pull request or synced issue that belongs to the issue.
 #[derive(Serialize, ToSchema, sqlx::FromRow)]
 pub struct DevLinkOut {
     pub id: Uuid,
-    /// `branch`, `commit` or `pull_request`.
+    /// `branch`, `commit`, `pull_request` or `issue` (the synced counterpart).
     pub kind: String,
     /// The branch's name, the commit's hash or the pull request's number.
     pub external_id: String,
     pub title: String,
     /// Empty if the repository sent no address.
     pub url: String,
-    /// Pull requests only: `draft`, `open`, `merged` or `closed`.
+    /// Pull requests: `draft`, `open`, `merged` or `closed`. Issues: `open` or `closed`.
     pub state: Option<String>,
     pub author: String,
     pub provider: String,
@@ -319,7 +425,7 @@ pub struct DevLinkOut {
     pub updated_at: DateTime<Utc>,
 }
 
-#[utoipa::path(get, operation_id = "getCardDevelopment", path = "/cards/{id}/development", tag = "repositories",
+#[utoipa::path(get, operation_id = "getCardDevelopment", path = "/cards/{id}/development", tag = "git-repositories",
     params(("id" = Uuid, Path)),
     responses((status = 200, body = Vec<DevLinkOut>), (status = 404)), security(("bearer" = [])))]
 async fn card_development(
@@ -331,7 +437,13 @@ async fn card_development(
     let rows = sqlx::query_as(
         "SELECT d.id, d.kind, d.external_id, d.title, d.url, d.state, d.author, r.provider, r.repo_url, d.updated_at
            FROM card_dev_links d JOIN repo_connections r ON r.id = d.connection_id
-          WHERE d.card_id = $1 ORDER BY d.updated_at DESC, d.id LIMIT 200",
+          WHERE d.card_id = $1
+         UNION ALL
+         SELECT r.id, 'issue', i.remote_id, i.remote_title, i.url,
+                CASE WHEN i.closed THEN 'closed' ELSE 'open' END, '', r.provider, r.repo_url, i.updated_at
+           FROM card_issue_links i JOIN repo_connections r ON r.id = i.connection_id
+          WHERE i.card_id = $1
+         ORDER BY updated_at DESC, id LIMIT 200",
     )
     .bind(card)
     .fetch_all(&s.db)
@@ -341,7 +453,7 @@ async fn card_development(
 
 /// The webhook of a connected repository. No sign-in: every call is checked against the
 /// connection's secret before anything in it is read.
-#[utoipa::path(post, operation_id = "repositoryHook", path = "/repo-hooks/{id}", tag = "repositories",
+#[utoipa::path(post, operation_id = "gitRepositoryHook", path = "/repo-hooks/{id}", tag = "git-repositories",
     params(("id" = Uuid, Path)), request_body(content = String, content_type = "application/json"),
     responses((status = 200, body = OkOut), (status = 401), (status = 404), (status = 429)))]
 async fn repository_hook(
@@ -358,7 +470,8 @@ async fn repository_hook(
         return Err(ApiError::TooManyRequests);
     }
     let c: Connection = sqlx::query_as(
-        "SELECT r.id, r.list_id, r.provider, r.secret_enc, r.branch_stage, r.review_stage, r.merged_stage
+        "SELECT r.id, r.list_id, r.provider, r.repo_url, r.secret_enc, r.token_enc, r.sync_issues, r.issue_type,
+                r.branch_stage, r.review_stage, r.merged_stage
            FROM repo_connections r JOIN lists l ON l.id = r.list_id
           WHERE r.id = $1 AND r.enabled AND l.deleted_at IS NULL",
     )

@@ -1,5 +1,10 @@
 //! Connected Git repositories, end to end. They need a Postgres (`DATABASE_URL`).
 
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
+
 use axum::{body::Body, http::Request, http::StatusCode};
 use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{json, Value};
@@ -289,6 +294,237 @@ async fn a_repository_reaches_only_its_own_board_and_only_admins_manage_it(db: P
         )
         .await;
     assert!(!listed.to_string().contains(&secret));
+}
+
+/// A stand-in for GitHub's API: records what it is asked and answers like it.
+#[derive(Clone, Default)]
+struct Mock(Arc<Mutex<Vec<(String, String, Value)>>>);
+
+impl Mock {
+    async fn start() -> (Mock, String) {
+        let mock = Mock::default();
+        let seen = mock.clone();
+        let app = axum::Router::new().fallback(move |req: Request<Body>| {
+            let seen = seen.clone();
+            async move {
+                let method = req.method().to_string();
+                let path = req.uri().path().to_owned();
+                assert_eq!(req.headers()["authorization"], "Bearer tok3n");
+                let bytes = axum::body::to_bytes(req.into_body(), 1 << 20).await.unwrap();
+                let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+                seen.0.lock().unwrap().push((method.clone(), path.clone(), body.clone()));
+                let answer = match (method.as_str(), path.as_str()) {
+                    ("GET", p) if p.ends_with("/issues") => {
+                        let first = seen.count("GET", "/issues") == 1;
+                        json!(if first {
+                            vec![issue(3, "Imported", "from the list", "open"),
+                                 json!({"number": 4, "title": "a pull request", "state": "open", "pull_request": {}})]
+                        } else {
+                            vec![]
+                        })
+                    }
+                    ("POST", p) if p.ends_with("/comments") => json!({"id": 900}),
+                    (_, p) => {
+                        let number = p.rsplit('/').next().and_then(|n| n.parse().ok()).unwrap_or(1);
+                        issue(
+                            number,
+                            body["title"].as_str().unwrap_or("Login"),
+                            body["body"].as_str().unwrap_or(""),
+                            body["state"].as_str().unwrap_or("open"),
+                        )
+                    }
+                };
+                axum::Json(answer)
+            }
+        });
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let url = format!("http://{}/acme/app", listener.local_addr().unwrap());
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        (mock, url)
+    }
+
+    fn requests(&self) -> Vec<(String, String, Value)> {
+        self.0.lock().unwrap().clone()
+    }
+
+    fn count(&self, method: &str, suffix: &str) -> usize {
+        self.requests()
+            .iter()
+            .filter(|r| r.0 == method && r.1.ends_with(suffix))
+            .count()
+    }
+
+    /// Outgoing calls are made by the event worker: wait for the next one that matches.
+    async fn wait(&self, method: &str, suffix: &str, n: usize) -> Value {
+        for _ in 0..200 {
+            let hits: Vec<_> = self
+                .requests()
+                .into_iter()
+                .filter(|r| r.0 == method && r.1.ends_with(suffix))
+                .collect();
+            if hits.len() >= n {
+                return hits[n - 1].2.clone();
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
+        }
+        panic!("no {method} {suffix}: {:?}", self.requests());
+    }
+}
+
+fn issue(number: i64, title: &str, body: &str, state: &str) -> Value {
+    json!({"number": number, "title": title, "body": body, "state": state,
+        "html_url": format!("https://github.com/acme/app/issues/{number}")})
+}
+
+/// Lets the event worker finish what it may still be doing.
+async fn settle() {
+    tokio::time::sleep(Duration::from_millis(400)).await;
+}
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn issues_and_comments_go_both_ways_without_echoes(db: PgPool) {
+    let c = Client::new_with(db, |c| {
+        c.encryption_key = Some([7; 32]);
+        c.webhook_allow_private = true;
+        c.webhook_allow_http = true;
+    });
+    let w = world(&c).await;
+    let (mock, url) = Mock::start().await;
+    // The first card's event must be handled before there is a repository to send it to.
+    settle().await;
+    let made = c
+        .ok("POST", &format!("/lists/{}/repositories", w.list), &w.owner,
+            Some(json!({"provider": "github", "repo_url": url, "token": "tok3n", "sync_issues": true})))
+        .await;
+    let id = made["repository"]["id"].as_str().unwrap().to_owned();
+    let secret = made["secret"].as_str().unwrap().to_owned();
+    assert!(!made.to_string().contains("tok3n"));
+
+    // A new issue in Saman appears in the repository.
+    let card = c
+        .ok(
+            "POST",
+            &format!("/lists/{}/cards", w.list),
+            &w.owner,
+            Some(json!({"data": {"title": "Outgoing"}})),
+        )
+        .await["id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(mock.wait("POST", "/issues", 1).await["title"], "Outgoing");
+    settle().await;
+
+    // Its webhook comes back and changes nothing.
+    let echo = json!({"action": "opened", "issue": issue(1, "Outgoing", "", "open")});
+    assert_eq!(
+        github(&c, &id, &secret, "issues", echo).await,
+        StatusCode::OK
+    );
+    let (cards,): (i64,) = sqlx::query_as("SELECT count(*) FROM cards")
+        .fetch_one(&c.state.db)
+        .await
+        .unwrap();
+    assert_eq!(cards, 2, "the first card and the new one");
+
+    // Done in Saman closes it there.
+    let done = w.stages.last().unwrap();
+    c.ok(
+        "PUT",
+        &format!("/cards/{card}/lists/{}", w.list),
+        &w.owner,
+        Some(json!({"stage_id": done})),
+    )
+    .await;
+    assert_eq!(
+        mock.wait("PATCH", "/issues/1", 1).await,
+        json!({"state": "closed"})
+    );
+    settle().await;
+
+    // Reopened and renamed there arrives here, and is not sent back.
+    let edited =
+        json!({"action": "reopened", "issue": issue(1, "Renamed there", "new text", "open")});
+    assert_eq!(
+        github(&c, &id, &secret, "issues", edited).await,
+        StatusCode::OK
+    );
+    settle().await;
+    let now = c.ok("GET", &format!("/cards/{card}"), &w.owner, None).await;
+    assert_eq!(now["data"]["title"], "Renamed there");
+    assert_eq!(now["lists"][0]["list_stage_id"], w.stages[0].as_str());
+    assert_eq!(mock.count("PATCH", "/issues/1"), 1);
+
+    // Comments, both ways and once each.
+    c.ok(
+        "POST",
+        &format!("/cards/{card}/activities"),
+        &w.owner,
+        Some(json!({"type": "comment", "content": {"content": "from Saman"}})),
+    )
+    .await;
+    let sent = mock.wait("POST", "/issues/1/comments", 1).await;
+    assert!(
+        sent["body"].as_str().unwrap().contains("from Saman"),
+        "{sent}"
+    );
+    settle().await;
+    let comment = |cid: i64, text: &str| {
+        json!({"action": "created", "issue": {"number": 1},
+        "comment": {"id": cid, "body": text, "user": {"login": "octocat"}}})
+    };
+    for event in [
+        comment(900, "echo"),
+        comment(901, "from GitHub"),
+        comment(901, "from GitHub"),
+    ] {
+        assert_eq!(
+            github(&c, &id, &secret, "issue_comment", event).await,
+            StatusCode::OK
+        );
+    }
+    settle().await;
+    let activity = c
+        .ok("GET", &format!("/cards/{card}/activities"), &w.owner, None)
+        .await
+        .to_string();
+    assert_eq!(activity.matches("from GitHub").count(), 1, "{activity}");
+    assert!(!activity.contains("echo"));
+    assert_eq!(mock.count("POST", "/issues/1/comments"), 1);
+
+    // An issue opened there becomes a card here, without being created a second time.
+    let opened = json!({"action": "opened", "issue": issue(7, "Incoming", "hello", "open")});
+    assert_eq!(
+        github(&c, &id, &secret, "issues", opened).await,
+        StatusCode::OK
+    );
+    settle().await;
+    assert_eq!(mock.count("POST", "/issues"), 1);
+
+    // The import brings the open issues once, and no pull requests.
+    let first = c
+        .ok(
+            "POST",
+            &format!("/repositories/{id}/import"),
+            &w.owner,
+            None,
+        )
+        .await;
+    assert_eq!(first["imported"], 1);
+    let again = c
+        .ok(
+            "POST",
+            &format!("/repositories/{id}/import"),
+            &w.owner,
+            None,
+        )
+        .await;
+    assert_eq!(again["imported"], 0);
+    let links = c
+        .ok("GET", &format!("/cards/{card}/development"), &w.owner, None)
+        .await;
+    assert_eq!(links[0]["kind"], "issue");
 }
 
 #[sqlx::test(migrations = "./migrations")]

@@ -6,6 +6,8 @@
 //! issue only moves when something about it actually changed.
 
 pub mod events;
+mod remote;
+pub mod sync;
 
 use chrono::{DateTime, Utc};
 use uuid::Uuid;
@@ -23,10 +25,19 @@ pub struct Connection {
     pub id: Uuid,
     pub list_id: Uuid,
     pub provider: String,
+    pub repo_url: String,
     pub secret_enc: Vec<u8>,
+    pub token_enc: Option<Vec<u8>>,
+    pub sync_issues: bool,
+    pub issue_type: String,
     pub branch_stage: Option<Uuid>,
     pub review_stage: Option<Uuid>,
     pub merged_stage: Option<Uuid>,
+}
+
+/// What the token is bound to, so it cannot be swapped with the webhook secret.
+pub fn token_aad(id: Uuid) -> Vec<u8> {
+    [id.as_bytes().as_slice(), b"token"].concat()
 }
 
 /// An issue of the connection's board.
@@ -176,6 +187,8 @@ async fn move_to(s: &AppState, c: &Connection, scope: &Scope, card: &Target, sta
 
 pub async fn apply(s: &AppState, c: &Connection, event: RepoEvent) -> ApiResult<()> {
     match event {
+        RepoEvent::Issue(issue) => sync::issue_changed(s, c, issue).await?,
+        RepoEvent::Comment(comment) => sync::comment_added(s, c, comment).await?,
         RepoEvent::Push {
             branch,
             url,

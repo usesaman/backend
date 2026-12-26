@@ -7452,7 +7452,7 @@
     "/cards/{id}/development": {
       "get": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
         "operationId": "getCardDevelopment",
         "parameters": [
@@ -11045,9 +11045,9 @@
     "/lists/{id}/repositories": {
       "get": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
-        "operationId": "listRepositories",
+        "operationId": "listGitRepositories",
         "parameters": [
           {
             "name": "id",
@@ -11065,7 +11065,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RepositoryList"
+                  "$ref": "#/components/schemas/GitRepositoryList"
                 }
               }
             }
@@ -11085,9 +11085,9 @@
       },
       "post": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
-        "operationId": "createRepository",
+        "operationId": "createGitRepository",
         "parameters": [
           {
             "name": "id",
@@ -11103,7 +11103,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RepositoryBody"
+                "$ref": "#/components/schemas/GitRepositoryBody"
               }
             }
           },
@@ -11115,7 +11115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RepositorySecretOut"
+                  "$ref": "#/components/schemas/GitRepositorySecretOut"
                 }
               }
             }
@@ -18366,10 +18366,10 @@
     "/repo-hooks/{id}": {
       "post": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
         "summary": "The webhook of a connected repository. No sign-in: every call is checked against the\nconnection's secret before anything in it is read.",
-        "operationId": "repositoryHook",
+        "operationId": "gitRepositoryHook",
         "parameters": [
           {
             "name": "id",
@@ -18417,9 +18417,9 @@
     "/repositories/{id}": {
       "put": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
-        "operationId": "updateRepository",
+        "operationId": "updateGitRepository",
         "parameters": [
           {
             "name": "id",
@@ -18435,7 +18435,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RepositoryUpdate"
+                "$ref": "#/components/schemas/GitRepositoryUpdate"
               }
             }
           },
@@ -18447,7 +18447,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RepositoryOut"
+                  "$ref": "#/components/schemas/GitRepositoryOut"
                 }
               }
             }
@@ -18470,9 +18470,9 @@
       },
       "delete": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
-        "operationId": "deleteRepository",
+        "operationId": "deleteGitRepository",
         "parameters": [
           {
             "name": "id",
@@ -18509,12 +18509,12 @@
         ]
       }
     },
-    "/repositories/{id}/secret": {
+    "/repositories/{id}/import": {
       "post": {
         "tags": [
-          "repositories"
+          "git-repositories"
         ],
-        "operationId": "rotateRepositorySecret",
+        "operationId": "importGitRepositoryIssues",
         "parameters": [
           {
             "name": "id",
@@ -18532,7 +18532,52 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/RepositorySecretOut"
+                  "$ref": "#/components/schemas/GitImportOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/repositories/{id}/secret": {
+      "post": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "rotateGitRepositorySecret",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitRepositorySecretOut"
                 }
               }
             }
@@ -27723,7 +27768,7 @@
       },
       "DevLinkOut": {
         "type": "object",
-        "description": "A branch, commit or pull request that names the issue.",
+        "description": "A branch, commit, pull request or synced issue that belongs to the issue.",
         "required": [
           "id",
           "kind",
@@ -27749,7 +27794,7 @@
           },
           "kind": {
             "type": "string",
-            "description": "`branch`, `commit` or `pull_request`."
+            "description": "`branch`, `commit`, `pull_request` or `issue` (the synced counterpart)."
           },
           "provider": {
             "type": "string"
@@ -27762,7 +27807,7 @@
               "string",
               "null"
             ],
-            "description": "Pull requests only: `draft`, `open`, `merged` or `closed`."
+            "description": "Pull requests: `draft`, `open`, `merged` or `closed`. Issues: `open` or `closed`."
           },
           "title": {
             "type": "string"
@@ -28722,6 +28767,248 @@
               "$ref": "#/components/schemas/FormQuestion"
             },
             "description": "The title question first, then the questions of the form."
+          }
+        }
+      },
+      "GitImportOut": {
+        "type": "object",
+        "required": [
+          "imported"
+        ],
+        "properties": {
+          "imported": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Open issues of the repository that are new on the board.",
+            "minimum": 0
+          }
+        }
+      },
+      "GitRepositoryBody": {
+        "type": "object",
+        "required": [
+          "provider",
+          "repo_url"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "issue_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Azure DevOps only; `Issue` if left out."
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sync_issues": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed for issue sync."
+          }
+        }
+      },
+      "GitRepositoryList": {
+        "type": "object",
+        "required": [
+          "available",
+          "repositories"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False while the server has no `SAMAN_ENCRYPTION_KEY`; repositories cannot be connected then."
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GitRepositoryOut"
+            }
+          }
+        }
+      },
+      "GitRepositoryOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "list_id",
+          "provider",
+          "repo_url",
+          "enabled",
+          "has_token",
+          "sync_issues",
+          "issue_type",
+          "webhook_url"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where an issue goes when a branch or commit names it."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_token": {
+            "type": "boolean",
+            "description": "Whether an access token is stored (it is never sent back)."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issue_type": {
+            "type": "string",
+            "description": "Azure DevOps only: the work item type that stands for an issue."
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_event_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "list_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where it goes when that pull request is merged."
+          },
+          "provider": {
+            "type": "string",
+            "description": "`github`, `azure_devops`, `gitlab`, `gitea` (also Forgejo) or `git` (any other)."
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where it goes when a pull request for it is opened."
+          },
+          "sync_issues": {
+            "type": "boolean",
+            "description": "Issues (Azure DevOps: work items) and their comments are kept in step both ways."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "The address to enter as webhook at the repository."
+          }
+        }
+      },
+      "GitRepositorySecretOut": {
+        "type": "object",
+        "description": "A connection with its secret, which is only ever shown when it is made.",
+        "required": [
+          "repository",
+          "secret"
+        ],
+        "properties": {
+          "repository": {
+            "$ref": "#/components/schemas/GitRepositoryOut"
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      },
+      "GitRepositoryUpdate": {
+        "type": "object",
+        "description": "Replaces the settings; the provider stays.",
+        "required": [
+          "repo_url",
+          "enabled"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "issue_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sync_issues": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Left out: the stored token stays. Empty: it is removed."
           }
         }
       },
@@ -33859,61 +34146,6 @@
           }
         }
       },
-      "RepositoryBody": {
-        "type": "object",
-        "required": [
-          "provider",
-          "repo_url"
-        ],
-        "properties": {
-          "branch_stage": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "merged_stage": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "provider": {
-            "type": "string"
-          },
-          "repo_url": {
-            "type": "string"
-          },
-          "review_stage": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          }
-        }
-      },
-      "RepositoryList": {
-        "type": "object",
-        "required": [
-          "available",
-          "repositories"
-        ],
-        "properties": {
-          "available": {
-            "type": "boolean",
-            "description": "False while the server has no `SAMAN_ENCRYPTION_KEY`; repositories cannot be connected then."
-          },
-          "repositories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RepositoryOut"
-            }
-          }
-        }
-      },
       "RepositoryOut": {
         "type": "object",
         "required": [
@@ -33980,59 +34212,6 @@
           },
           "url": {
             "type": "string"
-          }
-        }
-      },
-      "RepositorySecretOut": {
-        "type": "object",
-        "description": "A connection with its secret, which is only ever shown when it is made.",
-        "required": [
-          "repository",
-          "secret"
-        ],
-        "properties": {
-          "repository": {
-            "$ref": "#/components/schemas/RepositoryOut"
-          },
-          "secret": {
-            "type": "string"
-          }
-        }
-      },
-      "RepositoryUpdate": {
-        "type": "object",
-        "description": "Replaces the settings; the provider stays.",
-        "required": [
-          "repo_url",
-          "enabled"
-        ],
-        "properties": {
-          "branch_stage": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "merged_stage": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
-          },
-          "repo_url": {
-            "type": "string"
-          },
-          "review_stage": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "uuid"
           }
         }
       },

@@ -59,8 +59,33 @@ pub struct Commit {
     pub author: String,
 }
 
+/// An issue (Azure DevOps: a work item) as the repository holds it now.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Issue {
+    pub id: String,
+    pub title: String,
+    pub body: String,
+    pub closed: bool,
+    pub url: String,
+    pub updated_at: Option<DateTime<Utc>>,
+    /// It was just created: only then does it become a new issue in Saman.
+    pub opened: bool,
+    /// Azure DevOps: the work item type; elsewhere empty.
+    pub kind: String,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct Comment {
+    pub issue_id: String,
+    pub id: String,
+    pub text: String,
+    pub author: String,
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum RepoEvent {
+    Issue(Issue),
+    Comment(Comment),
     Push {
         branch: String,
         url: String,
@@ -192,6 +217,8 @@ pub fn parse<'a>(
                 .unwrap_or_default();
             match kind {
                 "push" => github_push(body),
+                "issues" => github_issue(body),
+                "issue_comment" => github_comment(body),
                 // Gitea names a few changes of a pull request on their own.
                 k if k.starts_with("pull_request") => github_pull_request(body),
                 _ => None,
@@ -199,11 +226,15 @@ pub fn parse<'a>(
         }
         Provider::Gitlab => match text(body, "/object_kind") {
             "push" => gitlab_push(body),
+            "issue" => gitlab_issue(body),
+            "note" => gitlab_note(body),
             "merge_request" => gitlab_merge_request(body),
             _ => None,
         },
         Provider::AzureDevops => match text(body, "/eventType") {
             "git.push" => azure_push(body),
+            "workitem.created" | "workitem.updated" => azure_work_item(body),
+            "workitem.commented" => azure_comment(body),
             k if k.starts_with("git.pullrequest.") => azure_pull_request(body),
             _ => None,
         },
@@ -423,6 +454,189 @@ fn plain_pull_request(b: &Value) -> Option<RepoEvent> {
         state,
         updated_at: time(text(b, "/updated_at")),
     })
+}
+
+/// Line endings differ between the hosts; snapshots must not.
+pub fn normal(s: &str) -> String {
+    s.replace("\r\n", "\n").trim().to_owned()
+}
+
+/// A number or a text holding one, as text.
+pub fn id_at(v: &Value, path: &str) -> String {
+    let n = number(v, path);
+    if n.is_empty() {
+        clip(text(v, path), 100)
+    } else {
+        n
+    }
+}
+
+/// An issue of GitHub or Gitea, from a webhook or from their API (same shape).
+pub fn github_shaped(i: &Value) -> Issue {
+    Issue {
+        id: id_at(i, "/number"),
+        title: first_line(text(i, "/title")),
+        body: clip(&normal(text(i, "/body")), 100_000),
+        closed: text(i, "/state") == "closed",
+        url: web(text(i, "/html_url")),
+        updated_at: time(text(i, "/updated_at")),
+        opened: false,
+        kind: String::new(),
+    }
+}
+
+/// An issue of GitLab; the webhook and the API name the address differently.
+pub fn gitlab_shaped(i: &Value) -> Issue {
+    let url = web(text(i, "/url"));
+    Issue {
+        id: id_at(i, "/iid"),
+        title: first_line(text(i, "/title")),
+        body: clip(&normal(text(i, "/description")), 100_000),
+        closed: text(i, "/state") == "closed",
+        url: if url.is_empty() {
+            web(text(i, "/web_url"))
+        } else {
+            url
+        },
+        updated_at: time(text(i, "/updated_at")),
+        opened: false,
+        kind: String::new(),
+    }
+}
+
+/// Azure DevOps keeps rich text as HTML; this is its text.
+pub fn html_to_text(html: &str) -> String {
+    let mut out = String::new();
+    let mut rest = html;
+    while let Some(at) = rest.find('<') {
+        out.push_str(&rest[..at]);
+        let Some(end) = rest[at..].find('>') else {
+            rest = &rest[at..];
+            break;
+        };
+        let tag = rest[at + 1..at + end]
+            .trim_start_matches('/')
+            .to_ascii_lowercase();
+        let name: String = tag
+            .chars()
+            .take_while(char::is_ascii_alphanumeric)
+            .collect();
+        let closing = rest[at + 1..].starts_with('/');
+        match name.as_str() {
+            "br" => out.push('\n'),
+            "p" | "div" | "ul" | "ol" | "h1" | "h2" | "h3" | "pre" if closing => {
+                out.push_str("\n\n")
+            }
+            "li" if !closing => out.push_str("- "),
+            "li" => out.push('\n'),
+            _ => {}
+        }
+        rest = &rest[at + end + 1..];
+    }
+    out.push_str(rest);
+    let out = out
+        .replace("&nbsp;", " ")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+        .replace("&quot;", "\"")
+        .replace("&#39;", "'")
+        .replace("&amp;", "&");
+    normal(&out)
+}
+
+/// An Azure DevOps work item: its id and its fields.
+pub fn azure_shaped(id: String, fields: &Value, url: String) -> Issue {
+    let field = |name: &str| fields.get(name).and_then(Value::as_str).unwrap_or_default();
+    Issue {
+        id,
+        title: first_line(field("System.Title")),
+        body: clip(&html_to_text(field("System.Description")), 100_000),
+        closed: matches!(
+            field("System.State"),
+            "Done" | "Closed" | "Completed" | "Removed"
+        ),
+        url,
+        updated_at: time(field("System.ChangedDate")),
+        opened: false,
+        kind: field("System.WorkItemType").to_owned(),
+    }
+}
+
+fn github_issue(b: &Value) -> Option<RepoEvent> {
+    let action = text(b, "/action");
+    if !matches!(action, "opened" | "edited" | "closed" | "reopened") {
+        return None;
+    }
+    let mut issue = github_shaped(b.pointer("/issue")?);
+    issue.opened = action == "opened";
+    Some(RepoEvent::Issue(issue))
+}
+
+fn github_comment(b: &Value) -> Option<RepoEvent> {
+    // Comments on pull requests arrive as the same event.
+    let on_pull = b
+        .pointer("/issue/pull_request")
+        .is_some_and(|p| !p.is_null())
+        || b.pointer("/is_pull").and_then(Value::as_bool) == Some(true);
+    if text(b, "/action") != "created" || on_pull {
+        return None;
+    }
+    Some(RepoEvent::Comment(Comment {
+        issue_id: id_at(b, "/issue/number"),
+        id: id_at(b, "/comment/id"),
+        text: clip(&normal(text(b, "/comment/body")), 100_000),
+        author: clip(text(b, "/comment/user/login"), MAX_TITLE),
+    }))
+}
+
+fn gitlab_issue(b: &Value) -> Option<RepoEvent> {
+    let a = b.pointer("/object_attributes")?;
+    let mut issue = gitlab_shaped(a);
+    issue.opened = text(a, "/action") == "open";
+    Some(RepoEvent::Issue(issue))
+}
+
+fn gitlab_note(b: &Value) -> Option<RepoEvent> {
+    let a = b.pointer("/object_attributes")?;
+    let system = a.pointer("/system").and_then(Value::as_bool) == Some(true);
+    let edited = matches!(text(a, "/action"), "update");
+    if text(a, "/noteable_type") != "Issue" || system || edited {
+        return None;
+    }
+    Some(RepoEvent::Comment(Comment {
+        issue_id: id_at(b, "/issue/iid"),
+        id: id_at(a, "/id"),
+        text: clip(&normal(text(a, "/note")), 100_000),
+        author: clip(text(b, "/user/name"), MAX_TITLE),
+    }))
+}
+
+fn azure_work_item(b: &Value) -> Option<RepoEvent> {
+    let created = text(b, "/eventType") == "workitem.created";
+    let r = b.pointer("/resource")?;
+    // A creation carries the item itself, an update its new revision.
+    let (id, fields) = if created {
+        (id_at(r, "/id"), r.pointer("/fields")?)
+    } else {
+        (id_at(r, "/workItemId"), r.pointer("/revision/fields")?)
+    };
+    let mut issue = azure_shaped(id, fields, String::new());
+    issue.opened = created;
+    Some(RepoEvent::Issue(issue))
+}
+
+fn azure_comment(b: &Value) -> Option<RepoEvent> {
+    let r = b.pointer("/resource")?;
+    let fields = r.pointer("/fields")?;
+    let field = |name: &str| fields.get(name).and_then(Value::as_str).unwrap_or_default();
+    let by = field("System.ChangedBy");
+    Some(RepoEvent::Comment(Comment {
+        issue_id: id_at(r, "/id"),
+        id: format!("rev-{}-{}", id_at(r, "/id"), id_at(r, "/rev")),
+        text: clip(&html_to_text(field("System.History")), 100_000),
+        // "Ada Lovelace <ada@example.com>": the name only.
+        author: clip(by.split(" <").next().unwrap_or_default(), MAX_TITLE),
+    }))
 }
 
 /// The issue numbers named in `text` as `<prefix>-<number>`, in any case: `DPU-12`, `feature/dpu-12-x`.
