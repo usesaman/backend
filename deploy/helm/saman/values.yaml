@@ -79,6 +79,7 @@ config:
   # `postgres` shares the counters between the replicas. Required with more than one backend replica.
   rateLimitBackend: postgres
   maxUploadBytes: '' # empty: 5 MiB
+  defaultRepositories: true # the app repositories Saman brings; false on a server without internet access
   updateCheck: true # asks GitHub twice a day for a newer release; carries nothing about the instance
   webauthnRpId: '' # the domain passkeys are bound to, if it is not the one in externalUrl
   smtp:

@@ -91,6 +91,8 @@ spec:
               value: {{ .Values.config.authRateLimit | quote }}
             - name: SAMAN_RATE_LIMIT_BACKEND
               value: {{ .Values.config.rateLimitBackend | quote }}
+            - name: SAMAN_DEFAULT_REPOSITORIES
+              value: {{ .Values.config.defaultRepositories | quote }}
             - name: SAMAN_UPDATE_CHECK
               value: {{ .Values.config.updateCheck | quote }}
             {{- if .Values.config.requireEmailVerification }}

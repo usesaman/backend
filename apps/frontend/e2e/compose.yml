@@ -4,4 +4,7 @@
 services:
   backend:
     networks: [internal, edge]
+    # The tests expect a fresh instance without app repositories, and need nothing from GitHub.
+    environment:
+      SAMAN_DEFAULT_REPOSITORIES: 'false'
     extra_hosts: ['host.docker.internal:host-gateway']
