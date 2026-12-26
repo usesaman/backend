@@ -2,19 +2,34 @@ name: publish
 
 # Pushes ghcr.io/usesaman/backend and ghcr.io/usesaman/frontend: `edge` for main, the version and
 # `latest` for a release. Both always carry the same version.
+#
+# The same images go to Docker Hub when the repository has the secrets DOCKERHUB_USERNAME and DOCKERHUB_TOKEN
+# (an access token that may read and write). The namespace there is the variable DOCKERHUB_NAMESPACE, or
+# `usesaman`. "Run workflow" copies an already released version to Docker Hub.
 on:
   push:
     branches: [main]
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version to copy to Docker Hub, such as 0.6.1
+        required: true
 
 permissions:
   contents: read
   packages: write
 
+env:
+  HUB_NAMESPACE: ${{ vars.DOCKERHUB_NAMESPACE || 'usesaman' }}
+
 jobs:
   backend:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      HUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the aarch64 cross compiler
@@ -40,6 +55,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.HUB == 'true'
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Build and push
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -53,11 +73,19 @@ jobs:
             version="dev-${GITHUB_SHA:0:7}"
             tags=(-t "$image:edge")
           fi
+          if [ "$HUB" = true ]; then
+            for t in "${tags[@]}"; do
+              [ "$t" = -t ] || tags+=(-t "docker.io/$HUB_NAMESPACE/backend:${t##*:}")
+            done
+          fi
           docker buildx build --push --platform linux/amd64,linux/arm64 \
             --build-arg APP_NAME=saman-backend --build-arg VERSION="$version" --build-arg GIT_HASH="$GITHUB_SHA" "${tags[@]}" -f apps/backend/Dockerfile .
 
   frontend:
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
+    env:
+      HUB: ${{ secrets.DOCKERHUB_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -71,6 +99,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.HUB == 'true'
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Build and push
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -84,4 +117,27 @@ jobs:
             version="dev-${GITHUB_SHA:0:7}"
             tags=(-t "$image:edge")
           fi
+          if [ "$HUB" = true ]; then
+            for t in "${tags[@]}"; do
+              [ "$t" = -t ] || tags+=(-t "docker.io/$HUB_NAMESPACE/frontend:${t##*:}")
+            done
+          fi
           docker buildx build --push --platform linux/amd64,linux/arm64 --build-arg VERSION="$version" "${tags[@]}" -f apps/frontend/Dockerfile .
+
+  # Copies a release from GitHub's registry to Docker Hub, without building it again.
+  mirror:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          for image in backend frontend; do
+            docker buildx imagetools create -t "docker.io/$HUB_NAMESPACE/$image:$VERSION" "ghcr.io/usesaman/$image:$VERSION"
+          done
