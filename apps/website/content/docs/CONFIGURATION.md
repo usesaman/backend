@@ -109,6 +109,7 @@ the SMTP settings above.
 | `SAMAN_VERSION`                            | from the image | The release the image belongs to; set by the published images, not by you.                                                              |
 | `SAMAN_IMPORT_ALLOW_PRIVATE`               | `false`        | Let Jira/Confluence imports read from internal addresses (Data Center on your network).                                                 |
 | `SAMAN_IMPORT_ALLOW_HTTP`                  | `false`        | Let imports read from plain `http://` addresses.                                                                                        |
+| `SAMAN_DEFAULT_REPOSITORIES`               | `true`         | Add the app repositories Saman brings itself. They are read from GitHub; set `false` on a server without internet access.                |
 | `SAMAN_EXTENSIONS_ALLOW_PRIVATE`           | `false`        | Let app repositories be on internal addresses (a repository on your intranet).                                                          |
 | `SAMAN_EXTENSIONS_REFRESH_MINUTES`         | `60`           | How often the index of each app repository is read again (5 to 10080; `0` switches it off). A revocation takes effect at the next read. |
 | `SAMAN_EXTENSIONS_ALLOW_HTTP`              | `false`        | Let app repositories use plain `http://`; for trying things out only.                                                                   |

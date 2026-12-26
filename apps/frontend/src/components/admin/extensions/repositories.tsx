@@ -143,7 +143,14 @@ function RepositoryRow({ repo }: { repo: RepositoryOut }) {
     <li data-testid={`repo-${repo.id}`} className="px-5 py-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-foreground">{repo.name}</p>
+          <p className="flex items-center gap-2 text-sm font-medium text-foreground">
+            {repo.name}
+            {repo.builtin && (
+              <Chip size="sm" variant="soft" data-testid="repo-builtin">
+                <Chip.Label>{t('repos.builtin')}</Chip.Label>
+              </Chip>
+            )}
+          </p>
           <p className="break-all text-xs text-muted">{repo.url}</p>
           <p className="text-xs text-muted">
             {maintainer ? `${t('repos.by', { name: maintainer })} · ` : ''}
@@ -198,16 +205,18 @@ function RepositoryRow({ repo }: { repo: RepositoryOut }) {
           <KeyRound size={14} />
           {t('repos.keys')}
         </Button>
-        <Button
-          size="sm"
-          variant="danger-soft"
-          isDisabled={busy}
-          onPress={() => void remove()}
-          aria-label={t('repos.removeNamed', { name: repo.name })}
-          data-testid="repo-remove"
-        >
-          <Trash2 size={14} />
-        </Button>
+        {!repo.builtin && (
+          <Button
+            size="sm"
+            variant="danger-soft"
+            isDisabled={busy}
+            onPress={() => void remove()}
+            aria-label={t('repos.removeNamed', { name: repo.name })}
+            data-testid="repo-remove"
+          >
+            <Trash2 size={14} />
+          </Button>
+        )}
       </div>
 
       {status === 'error' && repo.last_error && (

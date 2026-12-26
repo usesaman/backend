@@ -52,6 +52,8 @@ pub struct Config {
     pub extensions_allow_private: bool,
     /// Extension repositories may use plain `http://` (`SAMAN_EXTENSIONS_ALLOW_HTTP`); for trying things out.
     pub extensions_allow_http: bool,
+    /// Add the repositories Saman brings itself (`services/extensions/defaults.json`).
+    pub extensions_default_repositories: bool,
     /// How often the index of each app repository is read again, in minutes
     /// (`SAMAN_EXTENSIONS_REFRESH_MINUTES`, 60; 0 switches the background job off). A revocation takes
     /// effect on the next read.
@@ -415,6 +417,13 @@ impl Config {
             },
             allow_external_email: flag("SAMAN_ALLOW_EXTERNAL_EMAIL"),
             version: version_from(env::var("SAMAN_VERSION").ok().as_deref()),
+            extensions_default_repositories: !matches!(
+                env::var("SAMAN_DEFAULT_REPOSITORIES")
+                    .ok()
+                    .as_deref()
+                    .map(str::trim),
+                Some("false" | "0" | "off" | "no")
+            ),
             update_check: !matches!(
                 env::var("SAMAN_UPDATE_CHECK")
                     .ok()
@@ -479,6 +488,7 @@ impl Config {
             import_allow_http: true,
             extensions_allow_private: true,
             extensions_allow_http: true,
+            extensions_default_repositories: false,
             extensions_refresh_minutes: 60,
             allow_external_email: false,
             version: "dev".into(),

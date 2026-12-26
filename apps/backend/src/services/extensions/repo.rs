@@ -56,9 +56,10 @@ pub struct RepoRow {
     pub index: Json<Index>,
     pub fetched_at: chrono::DateTime<chrono::Utc>,
     pub enabled: bool,
+    pub builtin: bool,
 }
 
-const REPO_BY_ID: &str = "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled FROM extension_repositories WHERE id = $1";
+const REPO_BY_ID: &str = "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled, builtin FROM extension_repositories WHERE id = $1";
 
 fn rules(s: &AppState) -> Rules {
     Rules {
@@ -127,6 +128,25 @@ pub async fn add(
     input: &str,
     confirmed: &[String],
 ) -> Result<RepoRow, ApiError> {
+    insert(s, Some(by), input, confirmed, false).await
+}
+
+/// Adds a repository Saman brings itself; `confirmed` are the fingerprints it was released with.
+pub async fn add_builtin(
+    s: &AppState,
+    input: &str,
+    confirmed: &[String],
+) -> Result<RepoRow, ApiError> {
+    insert(s, None, input, confirmed, true).await
+}
+
+async fn insert(
+    s: &AppState,
+    by: Option<Uuid>,
+    input: &str,
+    confirmed: &[String],
+    builtin: bool,
+) -> Result<RepoRow, ApiError> {
     let p = preview(s, input).await.map_err(api_error)?;
     if !same_fingerprints(&p.keys, confirmed) {
         return Err(ApiError::BadRequest(
@@ -137,8 +157,8 @@ pub async fn add(
     let maintainer =
         serde_json::to_value(&p.index.maintainer).map_err(|e| ApiError::Internal(Box::new(e)))?;
     sqlx::query(
-        "INSERT INTO extension_repositories (id, url, slug, name, description, maintainer, keys, index, added_by)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)",
+        "INSERT INTO extension_repositories (id, url, slug, name, description, maintainer, keys, index, added_by, builtin)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",
     )
     .bind(id)
     .bind(p.url.as_str())
@@ -149,6 +169,7 @@ pub async fn add(
     .bind(Json(&p.keys))
     .bind(Json(&p.index))
     .bind(by)
+    .bind(builtin)
     .execute(&s.db)
     .await?;
     store_revoked(s, id, &p.index).await?;

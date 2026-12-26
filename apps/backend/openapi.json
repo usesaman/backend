@@ -34159,12 +34159,17 @@
           "status",
           "fetched_at",
           "enabled",
+          "builtin",
           "app_count"
         ],
         "properties": {
           "app_count": {
             "type": "integer",
             "minimum": 0
+          },
+          "builtin": {
+            "type": "boolean",
+            "description": "One of the repositories Saman brings itself: it can be switched off, not removed."
           },
           "description": {
             "type": "string"

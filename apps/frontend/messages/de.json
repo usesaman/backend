@@ -1963,6 +1963,7 @@
       "connectHelpModule": "Beim Verbinden wird der Einrichtungsaufruf der App ausgeführt. Sie gilt als verbunden, sobald sie ihn beantwortet hat. Wiederhole es, wenn du die Einstellungen geändert hast."
     },
     "repos": {
+      "builtin": "Bei Saman dabei",
       "title": "Repositories",
       "help": "Woher Apps kommen. Eine App wird nur installiert, wenn ihr Paket mit einem Schlüssel signiert ist, den Sie hier bestätigt haben.",
       "add": "Repository hinzufügen",

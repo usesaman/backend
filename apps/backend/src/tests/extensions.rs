@@ -6913,3 +6913,64 @@ async fn an_app_call_tells_the_server_only_about_places_the_person_may_see(db: P
     }
     assert!(seen.lock().unwrap().is_empty());
 }
+
+#[sqlx::test(migrations = "./migrations")]
+#[ignore = "needs DATABASE_URL"]
+async fn default_repositories_are_there_and_stay(db: PgPool) {
+    use crate::services::extensions::defaults::{self, DefaultRepository};
+
+    let c = Client::new_with(db, |cfg| cfg.extensions_default_repositories = true);
+    let t = admin(&c).await;
+    let site = Site::start().await;
+    Built::new().publish(&site, "std", "com.example.std", "1.0.0", vec![]);
+    let url = site.index_url("std");
+    let preview = c
+        .ok(
+            "POST",
+            "/admin/extensions/repositories/preview",
+            &t,
+            Some(json!({"url": url})),
+        )
+        .await;
+    let print = preview["keys"][0]["fingerprint"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let entry = |print: &str| DefaultRepository {
+        url: url.clone(),
+        fingerprints: vec![print.to_owned()],
+    };
+    let list = || c.ok("GET", "/admin/extensions/repositories", &t, None);
+
+    // Other keys than the ones in the list are not trusted.
+    defaults::ensure(&c.state, &[entry(&"0".repeat(64))])
+        .await
+        .unwrap();
+    assert_eq!(list().await.as_array().unwrap().len(), 0);
+
+    defaults::ensure(&c.state, &[entry(&print)]).await.unwrap();
+    defaults::ensure(&c.state, &[entry(&print)]).await.unwrap();
+    let repos = list().await;
+    assert_eq!(repos.as_array().unwrap().len(), 1);
+    assert_eq!(repos[0]["builtin"], true);
+
+    let path = format!(
+        "/admin/extensions/repositories/{}",
+        repos[0]["id"].as_str().unwrap()
+    );
+    let (st, _) = c.api("DELETE", &path, &t, None).await;
+    assert_eq!(st, StatusCode::BAD_REQUEST);
+
+    // Taken off the list, it is an ordinary repository again.
+    defaults::ensure(&c.state, &[]).await.unwrap();
+    assert_eq!(list().await[0]["builtin"], false);
+    c.ok("DELETE", &path, &t, None).await;
+}
+
+#[test]
+fn the_list_of_default_repositories_is_readable() {
+    for d in crate::services::extensions::defaults::list() {
+        assert!(d.url.starts_with("https://"));
+        assert!(d.fingerprints.iter().all(|f| f.len() == 64));
+    }
+}
