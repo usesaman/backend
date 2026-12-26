@@ -100,12 +100,54 @@ jobs:
       - run: npx nx run website:typecheck
 
   # The browser tests against the backend and the web app of this very commit.
-  e2e:
+  # A pull request that only changes documentation or the website needs no browser tests. The decision is made
+  # here, so that the `e2e` job below still reports: a required check that never starts would hold the pull
+  # request forever. A push to main always runs them.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      code: ${{ steps.docs-only.outputs.code }}
+    steps:
+      - id: docs-only
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename')
+            echo "$files"
+            # A list that could not be read counts as code.
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '^(apps/website|docs)/|\.md$'; then
+              code=false
+            fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+  # The browser tests in three parts side by side, each on a stack of its own. Which files a part runs is
+  # decided by apps/frontend/e2e/shard.mjs.
+  e2e-shard:
+    name: e2e shard ${{ matrix.shard }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: rustup show
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        # One part saves it: the three would reserve the same key.
+        with:
+          save-if: ${{ matrix.shard == 1 }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 26, cache: npm }
       - run: npm ci --ignore-scripts
@@ -133,8 +175,13 @@ jobs:
           } > "$RUNNER_TEMP/stack.env"
           docker compose -f deploy/docker-compose.yml -f apps/frontend/e2e/compose.yml --env-file "$RUNNER_TEMP/stack.env" --profile dev up -d --wait
       - run: npx playwright install --with-deps chromium
-      - run: npx nx run frontend:e2e
+      - name: Run this part's tests
+        working-directory: apps/frontend
+        run: |
+          mapfile -t files < <(node e2e/shard.mjs "$SHARD" 3)
+          npx playwright test --config=e2e/playwright.config.ts "${files[@]}"
         env:
+          SHARD: ${{ matrix.shard }}
           E2E_BASE_URL: http://localhost:3000
           E2E_MAILPIT_API: http://127.0.0.1:8025
           E2E_SKIP_OUTGOING: '1'
@@ -145,6 +192,19 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: e2e-test-results
+          name: e2e-test-results-${{ matrix.shard }}
           path: apps/frontend/test-results
           retention-days: 7
+
+  # The required check: passes when every part passed, or when they were skipped on purpose.
+  e2e:
+    needs: [changes, e2e-shard]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          SHARDS: ${{ needs.e2e-shard.result }}
+        run: |
+          echo "changes: $CHANGES, parts: $SHARDS"
+          [ "$CHANGES" = success ] && { [ "$SHARDS" = success ] || [ "$SHARDS" = skipped ]; }
