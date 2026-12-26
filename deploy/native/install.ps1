@@ -28,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 
-$Repo = if ($env:SAMAN_REPO) { $env:SAMAN_REPO } else { 'usesaman/backend' }
+$Repo = if ($env:SAMAN_REPO) { $env:SAMAN_REPO } else { 'usesaman/saman' }
 $NodeMajor = 24
 $Prefix = Join-Path $env:ProgramFiles 'saman'
 $Conf = Join-Path $env:ProgramData 'saman'

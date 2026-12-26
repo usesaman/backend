@@ -2,7 +2,7 @@
 // Packs a release bundle that runs without Docker: the backend binary and the Next.js standalone
 // frontend, laid out exactly like the container images (see the Dockerfiles).
 //
-//   cargo build --release && (cd ../frontend && npm ci && npm run build)
+//   cargo build --release && (cd frontend && npm ci && npm run build)
 //   node deploy/native/build-bundle.mjs 0.6.0
 //
 // Result: dist/bundles/saman-<version>-<os>-<arch>.tar.gz and a matching .sha256 file. The bundle is
@@ -24,8 +24,8 @@ import { arch, platform } from 'node:os';
 
 const version = (process.argv[2] ?? 'dev').replace(/^v/, '');
 const root = resolve(import.meta.dirname, '../..');
-// A built checkout of usesaman/frontend (`npm run build`).
-const web = resolve(process.env.FRONTEND_DIR ?? join(root, '../frontend'));
+// The web app, built (`npm run build`).
+const web = resolve(process.env.FRONTEND_DIR ?? join(root, 'frontend'));
 const os = { win32: 'windows', darwin: 'macos', linux: 'linux' }[platform()];
 const cpu = { x64: 'x64', arm64: 'arm64' }[arch()];
 if (!os || !cpu)
@@ -38,7 +38,7 @@ const statics = join(web, '.next/static');
 for (const p of [backend, standalone, statics]) {
   if (!existsSync(p))
     throw new Error(
-      `${p} is missing: run \`cargo build --release\` here and \`npm run build\` in the frontend first`,
+      `${p} is missing: run \`cargo build --release\` and \`npm run build\` in frontend/ first`,
     );
 }
 

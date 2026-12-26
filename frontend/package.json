@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "api": "orval",
-    "update-openapi": "node scripts/update-openapi.mjs",
     "predev": "orval",
     "dev": "next dev",
     "prebuild": "orval",

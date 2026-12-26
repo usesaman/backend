@@ -11,7 +11,7 @@ privately as described in [SECURITY.md](SECURITY.md), not as a public issue.
 - **Report a bug** or **suggest a feature** with the issue forms. Search first; add what you know (version,
   how to reproduce, what you expected).
 - **Improve the docs.** A confusing sentence is a bug.
-- **Translate.** Add a language by copying `messages/en.json` in usesaman/frontend (keep every key).
+- **Translate.** Add a language by copying `frontend/messages/en.json` (keep every key).
 - **Send code.** For anything larger than a fix, open an issue first so we can agree on the direction before
   you spend a weekend on it.
 
@@ -22,8 +22,8 @@ privately as described in [SECURITY.md](SECURITY.md), not as a public issue.
    for where things live.
 3. Make the change **with tests**:
    - a backend change: an end-to-end test in `src/tests/` that also covers who must be _refused_;
-   - a frontend helper (in usesaman/frontend): a unit test next to it (`*.test.ts`);
-   - something users see: extend or add a Playwright test in the frontend's `e2e/`.
+   - a frontend helper (in `frontend/`): a unit test next to it (`*.test.ts`);
+   - something users see: extend or add a Playwright test in `frontend/e2e/`.
 4. Run what CI runs:
    ```sh
    cargo fmt --all -- --check

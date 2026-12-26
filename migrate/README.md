@@ -11,7 +11,7 @@ Secrets (`JWT`, encryption and backup keys, passwords) keep their values.
 In the folder that holds your `docker-compose.yml` and `.env`:
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/migrate/migrate.sh
+curl -fsSLO https://raw.githubusercontent.com/usesaman/saman/main/migrate/migrate.sh
 bash migrate.sh --dry-run
 bash migrate.sh
 ```
@@ -22,7 +22,7 @@ The script replaces `docker-compose.yml`. If you had changed it, copy your chang
 ## Linux and macOS without Docker
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/usesaman/backend/main/migrate/migrate.sh
+curl -fsSLO https://raw.githubusercontent.com/usesaman/saman/main/migrate/migrate.sh
 sudo bash migrate.sh   # macOS: without sudo
 ```
 
@@ -31,7 +31,7 @@ sudo bash migrate.sh   # macOS: without sudo
 In an elevated PowerShell:
 
 ```powershell
-Invoke-WebRequest https://raw.githubusercontent.com/usesaman/backend/main/migrate/migrate.ps1 -OutFile migrate.ps1
+Invoke-WebRequest https://raw.githubusercontent.com/usesaman/saman/main/migrate/migrate.ps1 -OutFile migrate.ps1
 .\migrate.ps1
 ```
 

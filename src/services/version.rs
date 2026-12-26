@@ -16,7 +16,7 @@ use utoipa::ToSchema;
 use crate::state::AppState;
 
 /// Where releases are published.
-pub const RELEASES: &str = "https://api.github.com/repos/usesaman/backend/releases/latest";
+pub const RELEASES: &str = "https://api.github.com/repos/usesaman/saman/releases/latest";
 const EVERY: Duration = Duration::from_secs(12 * 3600);
 
 #[derive(Clone, Serialize, ToSchema)]
@@ -138,7 +138,7 @@ mod tests {
 
     #[test]
     fn only_real_releases_are_offered() {
-        let good = json!({"tag_name": "v0.2.0", "html_url": "https://github.com/usesaman/backend/releases/tag/v0.2.0",
+        let good = json!({"tag_name": "v0.2.0", "html_url": "https://github.com/usesaman/saman/releases/tag/v0.2.0",
                           "published_at": "2026-12-10T10:00:00Z", "draft": false, "prerelease": false});
         let r = release_from(&good).unwrap();
         assert_eq!(r.version, "0.2.0");

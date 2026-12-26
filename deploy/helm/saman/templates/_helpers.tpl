@@ -39,7 +39,7 @@ app.kubernetes.io/component: {{ .component }}
 {{/* The image of a component. The tag is required: a production instance pins its version. */}}
 {{- define "saman.image" -}}
 {{- $img := index .ctx.Values.image .component -}}
-{{- $tag := required (printf "image.tag is required: set the release of work to run, for example --set image.tag=1.0.0 (see https://github.com/usesaman/backend/releases)") .ctx.Values.image.tag -}}
+{{- $tag := required (printf "image.tag is required: set the release of work to run, for example --set image.tag=1.0.0 (see https://github.com/usesaman/saman/releases)") .ctx.Values.image.tag -}}
 {{- if $img.digest -}}
 {{- printf "%s@%s" $img.repository $img.digest -}}
 {{- else -}}

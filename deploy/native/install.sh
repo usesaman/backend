@@ -10,7 +10,7 @@
 # On macOS run it as your normal user (Homebrew refuses root); it asks for sudo where it needs it.
 set -euo pipefail
 
-REPO="${SAMAN_REPO:-usesaman/backend}"
+REPO="${SAMAN_REPO:-usesaman/saman}"
 NODE_MAJOR=24
 ACTION=install URL="" DOMAIN="" VERSION="" BUNDLE="" PURGE=0
 
