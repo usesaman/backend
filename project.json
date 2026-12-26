@@ -6,5 +6,10 @@
   "tags": [
     "release"
   ],
-  "targets": {}
+  "targets": {},
+  "implicitDependencies": [
+    "backend",
+    "frontend",
+    "website"
+  ]
 }
