@@ -1528,7 +1528,18 @@
     "archived": "Issue archived.",
     "components": "Components",
     "runRule": "Run rule: {name}",
-    "ruleStarted": "The rule was started."
+    "ruleStarted": "The rule was started.",
+    "development": "Development",
+    "pull_request": "Pull request",
+    "branch": "Branch",
+    "commit": "Commit",
+    "devState": {
+      "open": "Open",
+      "merged": "Merged",
+      "closed": "Closed",
+      "draft": "Draft"
+    },
+    "issue": "Issue"
   },
   "nav": {
     "tools": "Project",
@@ -2469,7 +2480,8 @@
       "workflow": "Workflow",
       "fields": "Fields",
       "automations": "Automation",
-      "service-desk": "Service desk"
+      "service-desk": "Service desk",
+      "repositories": "Repositories"
     },
     "page": {
       "details": {
@@ -2495,6 +2507,10 @@
       "service-desk": {
         "title": "Service desk",
         "description": "Who can raise requests in the portal, how requests arrive by e-mail, and who holds the customer role."
+      },
+      "repositories": {
+        "title": "Repositories",
+        "description": "Connect GitHub, Azure DevOps, GitLab, Gitea or any Git server. Branches, commits and pull requests that name an issue key show up on the issue."
       }
     },
     "adminOnly": "You can look at these settings, but only board admins can change them.",
@@ -2571,7 +2587,49 @@
     "transitionsFrom": "From {status} on to",
     "anyStatus": "Any status",
     "logo": "Logo",
-    "logoHelp": "Your own picture, shown in the navigation, lists and search instead of the initials."
+    "logoHelp": "Your own picture, shown in the navigation, lists and search instead of the initials.",
+    "repositories": {
+      "unavailable": "Repositories cannot be connected yet: the server needs SAMAN_ENCRYPTION_KEY.",
+      "empty": "No repository is connected to this board yet.",
+      "add": "Add repository",
+      "provider": "Provider",
+      "url": "Repository address",
+      "connect": "Connect",
+      "cancel": "Cancel",
+      "branch_stage": "On a new branch or commit",
+      "review_stage": "On an opened pull request",
+      "merged_stage": "On a merged pull request",
+      "stay": "Do not move",
+      "webhookUrl": "Webhook URL",
+      "secret": "Secret",
+      "secretTitle": "Finish the setup in {provider}",
+      "secretOnce": "Copy the secret now. It is not shown again.",
+      "done": "Done",
+      "copy": "Copy",
+      "copied": "Copied",
+      "enabled": "Active",
+      "lastEvent": "Last event {time}",
+      "noEvent": "Nothing received yet",
+      "rotate": "New secret",
+      "confirmRotate": "Make a new secret? The webhook stops working until you enter it in the repository.",
+      "remove": "Disconnect",
+      "confirmRemove": "Disconnect this repository? Its links disappear from the issues.",
+      "setup": {
+        "github": "Repository → Settings → Webhooks → Add webhook\nPayload URL: the webhook URL. Content type: application/json. Secret: the secret.\nEvents: Pushes and Pull requests; for issue sync also Issues and Issue comments.",
+        "azure_devops": "Project settings → Service hooks → Web Hooks. Create one for each of: Code pushed, Pull request created, Pull request updated.\nURL: the webhook URL. Basic authentication username: saman. Password: the secret.\nFor issue sync also: Work item created, updated and commented on.",
+        "gitlab": "Project → Settings → Webhooks\nURL: the webhook URL. Secret token: the secret.\nTriggers: Push and Merge request events; for issue sync also Issues and Comments.",
+        "gitea": "Repository → Settings → Webhooks → Add webhook → Gitea\nTarget URL: the webhook URL. Content type: application/json. Secret: the secret.\nEvents: Push and Pull request; for issue sync also Issues and Issue comment.",
+        "git": "Send JSON to the webhook URL from a hook of your server, signed in the header X-Saman-Signature: sha256=HMAC-SHA256 of the body with the secret.\ndocs/git-integration.md in the backend repository has a ready post-receive script."
+      },
+      "sync": "Sync issues",
+      "syncHelp": "New issues, title, description, open or closed and comments go both ways. Needs an access token for the repository.",
+      "token": "Access token",
+      "newToken": "Replace access token",
+      "saveToken": "Save",
+      "issueType": "Work item type",
+      "import": "Import open issues",
+      "imported": "{count, plural, =0 {Nothing new to import} one {# issue imported} other {# issues imported}}"
+    }
   },
   "asettings": {
     "title": "Account settings",

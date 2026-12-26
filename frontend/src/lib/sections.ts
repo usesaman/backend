@@ -44,6 +44,7 @@ export const PROJECT_SECTIONS = [
   'workflow',
   'fields',
   'automations',
+  'repositories',
   'service-desk',
 ] as const;
 

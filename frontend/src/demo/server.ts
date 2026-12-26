@@ -55,6 +55,7 @@ import { extensionRoutes } from './extensions';
 import { adminRoutes } from './admin';
 import { aiRoutes } from './ai';
 import { deskRoutes } from './desk';
+import { repositoryRoutes } from './repositories';
 import { moreRoutes } from './more';
 import { opsRoutes } from './ops';
 import { starterWidgets } from '../lib/dashboards';
@@ -2463,6 +2464,7 @@ deskRoutes(on, {
   addActivity: (a) => db.activities.push(a),
   createCard,
 });
+repositoryRoutes(on);
 moreRoutes(on, {
   views: () => db.views,
   removeView: (id) => {

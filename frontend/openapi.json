@@ -7449,6 +7449,48 @@
         ]
       }
     },
+    "/cards/{id}/development": {
+      "get": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "getCardDevelopment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DevLinkOut"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/cards/{id}/links": {
       "get": {
         "tags": [
@@ -10988,6 +11030,101 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/lists/{id}/repositories": {
+      "get": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "listGitRepositories",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitRepositoryList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "createGitRepository",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitRepositoryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitRepositorySecretOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
           },
           "404": {
             "description": "Not Found"
@@ -18205,6 +18342,242 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReleaseOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/repo-hooks/{id}": {
+      "post": {
+        "tags": [
+          "git-repositories"
+        ],
+        "summary": "The webhook of a connected repository. No sign-in: every call is checked against the\nconnection's secret before anything in it is read.",
+        "operationId": "gitRepositoryHook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/repositories/{id}": {
+      "put": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "updateGitRepository",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GitRepositoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitRepositoryOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "deleteGitRepository",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/repositories/{id}/import": {
+      "post": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "importGitRepositoryIssues",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitImportOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/repositories/{id}/secret": {
+      "post": {
+        "tags": [
+          "git-repositories"
+        ],
+        "operationId": "rotateGitRepositorySecret",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GitRepositorySecretOut"
                 }
               }
             }
@@ -27393,6 +27766,62 @@
           }
         }
       },
+      "DevLinkOut": {
+        "type": "object",
+        "description": "A branch, commit, pull request or synced issue that belongs to the issue.",
+        "required": [
+          "id",
+          "kind",
+          "external_id",
+          "title",
+          "url",
+          "author",
+          "provider",
+          "repo_url",
+          "updated_at"
+        ],
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "external_id": {
+            "type": "string",
+            "description": "The branch's name, the commit's hash or the pull request's number."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`branch`, `commit`, `pull_request` or `issue` (the synced counterpart)."
+          },
+          "provider": {
+            "type": "string"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pull requests: `draft`, `open`, `merged` or `closed`. Issues: `open` or `closed`."
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "Empty if the repository sent no address."
+          }
+        }
+      },
       "Diagram": {
         "type": "object",
         "required": [
@@ -28338,6 +28767,248 @@
               "$ref": "#/components/schemas/FormQuestion"
             },
             "description": "The title question first, then the questions of the form."
+          }
+        }
+      },
+      "GitImportOut": {
+        "type": "object",
+        "required": [
+          "imported"
+        ],
+        "properties": {
+          "imported": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Open issues of the repository that are new on the board.",
+            "minimum": 0
+          }
+        }
+      },
+      "GitRepositoryBody": {
+        "type": "object",
+        "required": [
+          "provider",
+          "repo_url"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "issue_type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Azure DevOps only; `Issue` if left out."
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sync_issues": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Needed for issue sync."
+          }
+        }
+      },
+      "GitRepositoryList": {
+        "type": "object",
+        "required": [
+          "available",
+          "repositories"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False while the server has no `SAMAN_ENCRYPTION_KEY`; repositories cannot be connected then."
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GitRepositoryOut"
+            }
+          }
+        }
+      },
+      "GitRepositoryOut": {
+        "type": "object",
+        "required": [
+          "id",
+          "list_id",
+          "provider",
+          "repo_url",
+          "enabled",
+          "has_token",
+          "sync_issues",
+          "issue_type",
+          "webhook_url"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where an issue goes when a branch or commit names it."
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "has_token": {
+            "type": "boolean",
+            "description": "Whether an access token is stored (it is never sent back)."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "issue_type": {
+            "type": "string",
+            "description": "Azure DevOps only: the work item type that stands for an issue."
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_event_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "list_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where it goes when that pull request is merged."
+          },
+          "provider": {
+            "type": "string",
+            "description": "`github`, `azure_devops`, `gitlab`, `gitea` (also Forgejo) or `git` (any other)."
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Where it goes when a pull request for it is opened."
+          },
+          "sync_issues": {
+            "type": "boolean",
+            "description": "Issues (Azure DevOps: work items) and their comments are kept in step both ways."
+          },
+          "webhook_url": {
+            "type": "string",
+            "description": "The address to enter as webhook at the repository."
+          }
+        }
+      },
+      "GitRepositorySecretOut": {
+        "type": "object",
+        "description": "A connection with its secret, which is only ever shown when it is made.",
+        "required": [
+          "repository",
+          "secret"
+        ],
+        "properties": {
+          "repository": {
+            "$ref": "#/components/schemas/GitRepositoryOut"
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      },
+      "GitRepositoryUpdate": {
+        "type": "object",
+        "description": "Replaces the settings; the provider stays.",
+        "required": [
+          "repo_url",
+          "enabled"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "issue_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "sync_issues": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Left out: the stored token stays. Empty: it is removed."
           }
         }
       },

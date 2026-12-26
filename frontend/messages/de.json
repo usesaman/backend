@@ -1528,7 +1528,18 @@
     "archived": "Vorgang archiviert.",
     "components": "Komponenten",
     "runRule": "Regel ausführen: {name}",
-    "ruleStarted": "Die Regel wurde gestartet."
+    "ruleStarted": "Die Regel wurde gestartet.",
+    "development": "Entwicklung",
+    "pull_request": "Pull Request",
+    "branch": "Branch",
+    "commit": "Commit",
+    "devState": {
+      "open": "Offen",
+      "merged": "Gemergt",
+      "closed": "Geschlossen",
+      "draft": "Entwurf"
+    },
+    "issue": "Issue"
   },
   "nav": {
     "tools": "Projekt",
@@ -2469,7 +2480,8 @@
       "workflow": "Workflow",
       "fields": "Felder",
       "automations": "Automatisierung",
-      "service-desk": "Servicedesk"
+      "service-desk": "Servicedesk",
+      "repositories": "Repositories"
     },
     "page": {
       "details": {
@@ -2495,6 +2507,10 @@
       "service-desk": {
         "title": "Servicedesk",
         "description": "Wer im Portal Anfragen stellen kann, wie Anfragen per E-Mail ankommen und wer die Rolle Portal-Kunde hat."
+      },
+      "repositories": {
+        "title": "Repositories",
+        "description": "Verbinde GitHub, Azure DevOps, GitLab, Gitea oder einen anderen Git-Server. Branches, Commits und Pull Requests, die einen Vorgangsschlüssel nennen, erscheinen am Vorgang."
       }
     },
     "adminOnly": "Du kannst diese Einstellungen ansehen, ändern dürfen sie aber nur Board-Admins.",
@@ -2571,7 +2587,49 @@
     "transitionsFrom": "Von {status} weiter nach",
     "anyStatus": "Jeder Status",
     "logo": "Logo",
-    "logoHelp": "Ein eigenes Bild, das in Navigation, Listen und Suche statt der Initialen steht."
+    "logoHelp": "Ein eigenes Bild, das in Navigation, Listen und Suche statt der Initialen steht.",
+    "repositories": {
+      "unavailable": "Repositories lassen sich noch nicht verbinden: Dem Server fehlt SAMAN_ENCRYPTION_KEY.",
+      "empty": "Mit diesem Board ist noch kein Repository verbunden.",
+      "add": "Repository hinzufügen",
+      "provider": "Anbieter",
+      "url": "Adresse des Repositorys",
+      "connect": "Verbinden",
+      "cancel": "Abbrechen",
+      "branch_stage": "Bei neuem Branch oder Commit",
+      "review_stage": "Bei geöffnetem Pull Request",
+      "merged_stage": "Bei gemergtem Pull Request",
+      "stay": "Nicht verschieben",
+      "webhookUrl": "Webhook-URL",
+      "secret": "Secret",
+      "secretTitle": "Einrichtung in {provider} abschließen",
+      "secretOnce": "Kopiere das Secret jetzt. Es wird nicht noch einmal angezeigt.",
+      "done": "Fertig",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "enabled": "Aktiv",
+      "lastEvent": "Letztes Ereignis {time}",
+      "noEvent": "Noch nichts empfangen",
+      "rotate": "Neues Secret",
+      "confirmRotate": "Neues Secret erzeugen? Der Webhook funktioniert erst wieder, wenn du es im Repository einträgst.",
+      "remove": "Trennen",
+      "confirmRemove": "Dieses Repository trennen? Seine Verknüpfungen verschwinden von den Vorgängen.",
+      "setup": {
+        "github": "Repository → Settings → Webhooks → Add webhook\nPayload URL: die Webhook-URL. Content type: application/json. Secret: das Secret.\nEreignisse: Pushes und Pull requests; für den Issue-Sync auch Issues und Issue comments.",
+        "azure_devops": "Projekteinstellungen → Service hooks → Web Hooks. Lege je einen an für: Code pushed, Pull request created, Pull request updated.\nURL: die Webhook-URL. Basic authentication, Benutzername: saman, Passwort: das Secret.\nFür den Issue-Sync auch: Work item created, updated und commented on.",
+        "gitlab": "Projekt → Settings → Webhooks\nURL: die Webhook-URL. Secret token: das Secret.\nTrigger: Push und Merge request events; für den Issue-Sync auch Issues und Comments.",
+        "gitea": "Repository → Einstellungen → Webhooks → Webhook hinzufügen → Gitea\nZiel-URL: die Webhook-URL. Content type: application/json. Secret: das Secret.\nEreignisse: Push und Pull request; für den Issue-Sync auch Issues und Issue comment.",
+        "git": "Sende aus einem Hook deines Servers JSON an die Webhook-URL, signiert im Header X-Saman-Signature: sha256=HMAC-SHA256 des Inhalts mit dem Secret.\nEin fertiges post-receive-Skript steht im Backend-Repository unter docs/git-integration.md."
+      },
+      "sync": "Issues synchronisieren",
+      "syncHelp": "Neue Vorgänge, Titel, Beschreibung, offen oder geschlossen und Kommentare werden in beide Richtungen übertragen. Dafür ist ein Zugriffstoken für das Repository nötig.",
+      "token": "Zugriffstoken",
+      "newToken": "Zugriffstoken ersetzen",
+      "saveToken": "Speichern",
+      "issueType": "Work-Item-Typ",
+      "import": "Offene Issues importieren",
+      "imported": "{count, plural, =0 {Nichts Neues zu importieren} one {# Issue importiert} other {# Issues importiert}}"
+    }
   },
   "asettings": {
     "title": "Kontoeinstellungen",

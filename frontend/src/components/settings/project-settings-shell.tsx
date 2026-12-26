@@ -2,6 +2,7 @@
 
 import { routes } from '../../lib/routes';
 import {
+  GitBranch,
   Headset,
   Info,
   ListChecks,
@@ -19,6 +20,7 @@ import { AutomationList } from '../automations/automation-list';
 import { ProjectAccess } from './project-access';
 import { ProjectDetails } from './project-details';
 import { ProjectFields } from './project-fields';
+import { ProjectRepositories } from './project-repositories';
 import { ProjectWorkflow } from './project-workflow';
 import { ServiceDeskSettings } from './service-desk-settings';
 import { SettingsShell, type NavGroup } from './settings-shell';
@@ -40,6 +42,7 @@ const ICON = {
   workflow: ListChecks,
   fields: SlidersHorizontal,
   automations: Zap,
+  repositories: GitBranch,
   'service-desk': Headset,
 } as const;
 
@@ -49,6 +52,7 @@ const TEST_ID = {
   workflow: 'ptab-workflow',
   fields: 'ptab-fields',
   automations: 'ptab-automations',
+  repositories: 'ptab-repositories',
   'service-desk': 'ptab-service-desk',
 } as const;
 
@@ -83,6 +87,7 @@ export function ProjectSettingsShell({
     testId: TEST_ID[s],
   });
   const isDesk = list?.type === 'service_desk';
+  const isAdmin = list?.role === 'admin' || list?.role === 'owner';
   // The service desk section exists only on service desks; anywhere else its address is a 404.
   if (list && section === 'service-desk' && !isDesk) notFound();
   const groups: NavGroup[] = [
@@ -96,11 +101,16 @@ export function ProjectSettingsShell({
     },
     {
       label: t('group.work'),
-      items: [item('workflow'), item('fields'), item('automations')],
+      items: [
+        item('workflow'),
+        item('fields'),
+        item('automations'),
+        // Only admins may see where a board's code lives.
+        ...(isAdmin ? [item('repositories')] : []),
+      ],
     },
   ];
   const name = list?.name ?? brief?.name ?? '…';
-  const isAdmin = list?.role === 'admin' || list?.role === 'owner';
 
   return (
     <SettingsShell
@@ -152,6 +162,9 @@ export function ProjectSettingsShell({
       )}
       {list && isDesk && section === 'service-desk' && (
         <ServiceDeskSettings list={list} canEdit={isAdmin} />
+      )}
+      {list && isAdmin && section === 'repositories' && (
+        <ProjectRepositories list={list} />
       )}
       {list && section === 'automations' && (
         <AutomationList workspaceId={workspaceId} listId={list.id} />

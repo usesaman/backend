@@ -93,6 +93,7 @@ import {
 import { Approvals } from './approvals';
 import { InlineTitle } from './inline-title';
 import { LinkedIssues } from './linked-issues';
+import { Development } from './development';
 import { TimeTracking } from './time-tracking';
 import { confirmAction } from '../ui/confirm-bar';
 
@@ -471,6 +472,7 @@ export function IssueView({
             stages={list?.stages}
             listId={primary?.list_id}
           />
+          <Development cardId={card.id} />
           <IssueActivity
             key={card.id}
             cardId={card.id}
