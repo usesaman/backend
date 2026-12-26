@@ -154,6 +154,11 @@ pub struct Answer {
 
 /// Sends the request. Returns the HTTP status and the start of the answer.
 pub async fn deliver(d: Delivery<'_>) -> Result<Answer, WebhookError> {
+    deliver_sized(d, 64 * 1024).await
+}
+
+/// `deliver` for an API whose answers are larger: at most `max` bytes of the body are read.
+pub async fn deliver_sized(d: Delivery<'_>, max: usize) -> Result<Answer, WebhookError> {
     let url = validate_url(d.url, d.allow_http)?;
     let addr = resolve_checked(&url, d.allow_private).await?;
     let mut builder = reqwest::Client::builder()
@@ -190,13 +195,13 @@ pub async fn deliver(d: Delivery<'_>) -> Result<Answer, WebhookError> {
         .map_err(|e| WebhookError::Request(e.without_url().to_string()))?;
     let status = resp.status().as_u16();
     let mut bytes: Vec<u8> = Vec::new();
-    while bytes.len() < 64 * 1024 {
+    while bytes.len() < max {
         match resp.chunk().await {
             Ok(Some(c)) => bytes.extend_from_slice(&c),
             _ => break,
         }
     }
-    bytes.truncate(64 * 1024);
+    bytes.truncate(max);
     Ok(Answer {
         status,
         body: String::from_utf8_lossy(&bytes).into_owned(),

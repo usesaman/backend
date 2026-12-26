@@ -44,6 +44,7 @@ pub mod passkeys;
 pub mod projects;
 pub mod query;
 pub mod releases;
+pub mod repositories;
 pub mod service_desk;
 pub mod sessions;
 pub mod shape_libraries;

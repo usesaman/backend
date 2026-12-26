@@ -19,6 +19,7 @@ pub mod mailer;
 pub mod migrate;
 pub mod notify;
 pub mod ops;
+pub mod repos;
 pub mod scheduler;
 pub mod service_desk;
 pub mod storage;
