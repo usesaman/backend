@@ -1,7 +1,8 @@
 # Saman web app
 
 The web app of [Saman](https://github.com/usesaman): Next.js, React and HeroUI. The server is in
-`apps/backend`, the documentation in [usesaman/docs](https://github.com/usesaman/docs).
+`apps/backend`, the website and
+documentation in `apps/website`.
 
 Run everything from the repository root:
 

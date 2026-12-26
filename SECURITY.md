@@ -22,7 +22,7 @@ and denial of service by sheer volume.
 
 ## How the code protects itself
 
-[The security model](https://github.com/usesaman/docs/blob/main/src/SECURITY-MODEL.md) lists the design rules reviewers hold changes to, the
+[The security model](https://github.com/usesaman/saman/blob/main/apps/website/content/docs/SECURITY-MODEL.md) lists the design rules reviewers hold changes to, the
 protections feature by feature (with the tests that prove them), and the risks that remain. If you find a
 behaviour that contradicts it, that is a bug worth reporting.
 

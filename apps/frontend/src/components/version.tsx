@@ -36,7 +36,7 @@ export function useVersionInfo() {
 }
 
 /** Upgrade guide in the documentation. */
-export const UPGRADE_DOCS = 'https://usesaman.github.io/docs/operate';
+export const UPGRADE_DOCS = 'https://usesaman.github.io/saman/docs/operate';
 
 /**
  * Tells administrators that a newer release exists, until they close it for that version.

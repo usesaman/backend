@@ -1,0 +1,25 @@
+{
+  "name": "website",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/website",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "cache": false
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "next typegen && tsc --noEmit",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "capture": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/capture-app.mjs",
+        "cwd": "{projectRoot}"
+      }
+    }
+  }
+}
