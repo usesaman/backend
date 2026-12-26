@@ -14,6 +14,11 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: weekly }
+    ignore:
+      # platejs pins these exactly; a second copy of Slate breaks every editor. They move with platejs.
+      - dependency-name: 'slate'
+      - dependency-name: 'slate-dom'
+      - dependency-name: 'slate-react'
     commit-message: { prefix: 'chore(deps)' }
     groups:
       web-minor-and-patch:
