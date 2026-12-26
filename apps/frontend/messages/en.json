@@ -1963,6 +1963,7 @@
       "connectHelpModule": "Connecting runs the app's setup call. The app counts as connected once it has answered it. Do it again after you changed its settings."
     },
     "repos": {
+      "builtin": "Comes with Saman",
       "title": "Repositories",
       "help": "Where apps come from. An app is only installed if its package is signed with a key you confirmed here.",
       "add": "Add repository",

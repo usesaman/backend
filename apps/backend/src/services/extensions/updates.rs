@@ -6,27 +6,40 @@
 //! in one statement (`SKIP LOCKED`), so each repository is read by one instance at a time and an
 //! instance that dies after claiming costs one interval, not a stuck repository.
 
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::json;
 use uuid::Uuid;
 
-use super::repo;
+use super::{defaults, repo};
 use crate::state::AppState;
 
 const TICK: Duration = Duration::from_secs(60);
+const ENSURE_EVERY: Duration = Duration::from_secs(15 * 60);
 /// At most this many repositories are read per tick, so a long list cannot hold the loop for long.
 const PER_TICK: i64 = 10;
 
 pub async fn run(s: AppState) {
-    if s.config.extensions_refresh_minutes == 0 {
+    let defaults = s.config.extensions_default_repositories;
+    let refresh = s.config.extensions_refresh_minutes != 0;
+    if !defaults && !refresh {
         return;
     }
     // Let the server finish starting.
     tokio::time::sleep(Duration::from_secs(20)).await;
+    let mut ensure_at = Instant::now();
     loop {
-        if let Err(e) = tick(&s).await {
-            tracing::warn!(error = %e, "reading app repositories failed");
+        // Also the retry for one that could not be read at the start.
+        if defaults && Instant::now() >= ensure_at {
+            ensure_at = Instant::now() + ENSURE_EVERY;
+            if let Err(e) = defaults::ensure(&s, &defaults::list()).await {
+                tracing::warn!(error = %e, "adding the default app repositories failed");
+            }
+        }
+        if refresh {
+            if let Err(e) = tick(&s).await {
+                tracing::warn!(error = %e, "reading app repositories failed");
+            }
         }
         tokio::time::sleep(TICK).await;
     }

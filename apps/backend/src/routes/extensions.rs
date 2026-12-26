@@ -33,8 +33,8 @@ use crate::{
     state::AppState,
 };
 
-const REPO_LIST: &str = "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled FROM extension_repositories ORDER BY lower(name)";
-const REPO_AVAILABLE: &str = "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled FROM extension_repositories WHERE enabled AND status = 'ok' ORDER BY lower(name)";
+const REPO_LIST: &str = "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled, builtin FROM extension_repositories ORDER BY lower(name)";
+const REPO_AVAILABLE: &str = "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled, builtin FROM extension_repositories WHERE enabled AND status = 'ok' ORDER BY lower(name)";
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -89,6 +89,8 @@ pub struct RepositoryOut {
     pub last_error: Option<String>,
     pub fetched_at: DateTime<Utc>,
     pub enabled: bool,
+    /// One of the repositories Saman brings itself: it can be switched off, not removed.
+    pub builtin: bool,
     pub app_count: usize,
 }
 
@@ -111,6 +113,7 @@ impl From<RepoRow> for RepositoryOut {
             last_error: r.last_error,
             fetched_at: r.fetched_at,
             enabled: r.enabled,
+            builtin: r.builtin,
             app_count: r.index.extensions.len(),
         }
     }
@@ -230,6 +233,11 @@ async fn delete_repository(
 ) -> ApiResult<Json<OkOut>> {
     require_admin(&s, &user).await?;
     let row = repo::load(&s, id).await?;
+    if row.builtin && s.config.extensions_default_repositories {
+        return Err(ApiError::BadRequest(
+            "this repository comes with Saman; switch it off instead".into(),
+        ));
+    }
     // Installed apps keep running; they just have no source to update from.
     sqlx::query("DELETE FROM extension_repositories WHERE id = $1")
         .bind(id)

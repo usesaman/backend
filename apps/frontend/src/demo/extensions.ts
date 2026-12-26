@@ -16,6 +16,7 @@ const notFound = (): Result => ({ status: 404, data: { error: 'not found' } });
 const bad = (error: string): Result => ({ status: 400, data: { error } });
 
 const REPO = uid(9000);
+const BUILTIN = uid(9001);
 const KEY = {
   id: 'example-demo-2026',
   fingerprint:
@@ -123,6 +124,7 @@ const installed: Installed[] = [
 ];
 let repoEnabled = true;
 let repoPresent = true;
+let builtinEnabled = true;
 const prepared = new Map<string, Release>();
 
 const repository = () => ({
@@ -138,6 +140,20 @@ const repository = () => ({
   app_count: releases.length,
   keys: [KEY],
   pending_keys: [],
+  builtin: false,
+});
+
+/** The repository every installation brings along. */
+const builtin = () => ({
+  ...repository(),
+  id: BUILTIN,
+  url: 'https://raw.githubusercontent.com/usesaman/app-timetracking/main/repository.json',
+  name: 'Saman apps',
+  description: 'Apps by the Saman project.',
+  maintainer: { name: 'Saman' },
+  enabled: builtinEnabled,
+  app_count: 1,
+  builtin: true,
 });
 
 const scopesOut = (r: Release) =>
@@ -147,7 +163,7 @@ export function extensionRoutes(on: On) {
   // The pages of apps need the server that serves their files; the demo has none, so it offers none.
   on('GET', '/apps/contributions', () => ok([]));
   on('GET', '/admin/extensions/repositories', () =>
-    ok(repoPresent ? [repository()] : []),
+    ok(repoPresent ? [builtin(), repository()] : [builtin()]),
   );
   on('POST', '/admin/extensions/repositories/preview', () =>
     ok({
@@ -178,8 +194,9 @@ export function extensionRoutes(on: On) {
   on('POST', '/admin/extensions/repositories/{id}/keys', () =>
     ok(repository()),
   );
-  on('PUT', '/admin/extensions/repositories/{id}/enabled', ({ b }) => {
-    repoEnabled = b.enabled === true;
+  on('PUT', '/admin/extensions/repositories/{id}/enabled', ({ p, b }) => {
+    if (p[0] === BUILTIN) builtinEnabled = b.enabled === true;
+    else repoEnabled = b.enabled === true;
     return done();
   });
 

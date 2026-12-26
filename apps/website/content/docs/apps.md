@@ -37,6 +37,12 @@ Apps do not get trust from where they come from. saman enforces the same rules f
 A signature says who published a package, not that it is harmless. The permission list is what protects your
 instance. The [Security model](/SECURITY-MODEL) has the detailed table.
 
+## Repositories that come with Saman
+
+Every installation lists the app repository of the Saman project (time tracking), with its key already confirmed. Nothing
+is installed from it until you do it. You can switch it off with the **Use** switch, but not remove it. A server without
+internet access leaves it out with `SAMAN_DEFAULT_REPOSITORIES=false`.
+
 ## Add a repository
 
 A repository is a list of apps published at a web address. Nobody runs a server for it: it is static files.

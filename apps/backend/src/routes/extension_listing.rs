@@ -132,7 +132,7 @@ fn image(bytes: Bytes) -> ApiResult<Response<Body>> {
 
 async fn available(s: &AppState, id: Uuid) -> ApiResult<RepoRow> {
     sqlx::query_as(
-        "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled
+        "SELECT id, url, name, description, maintainer, keys, pending_keys, status, last_error, index, fetched_at, enabled, builtin
            FROM extension_repositories WHERE id = $1 AND enabled AND status = 'ok'",
     )
     .bind(id)
