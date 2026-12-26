@@ -7449,6 +7449,48 @@
         ]
       }
     },
+    "/cards/{id}/development": {
+      "get": {
+        "tags": [
+          "repositories"
+        ],
+        "operationId": "getCardDevelopment",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DevLinkOut"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/cards/{id}/links": {
       "get": {
         "tags": [
@@ -10988,6 +11030,101 @@
                 }
               }
             }
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/lists/{id}/repositories": {
+      "get": {
+        "tags": [
+          "repositories"
+        ],
+        "operationId": "listRepositories",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryList"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "operationId": "createRepository",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepositoryBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositorySecretOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
           },
           "404": {
             "description": "Not Found"
@@ -18205,6 +18342,197 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReleaseOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/repo-hooks/{id}": {
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "summary": "The webhook of a connected repository. No sign-in: every call is checked against the\nconnection's secret before anything in it is read.",
+        "operationId": "repositoryHook",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "Not Found"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          }
+        }
+      }
+    },
+    "/repositories/{id}": {
+      "put": {
+        "tags": [
+          "repositories"
+        ],
+        "operationId": "updateRepository",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepositoryUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositoryOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "repositories"
+        ],
+        "operationId": "deleteRepository",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OkOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden"
+          },
+          "404": {
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/repositories/{id}/secret": {
+      "post": {
+        "tags": [
+          "repositories"
+        ],
+        "operationId": "rotateRepositorySecret",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepositorySecretOut"
                 }
               }
             }
@@ -27393,6 +27721,62 @@
           }
         }
       },
+      "DevLinkOut": {
+        "type": "object",
+        "description": "A branch, commit or pull request that names the issue.",
+        "required": [
+          "id",
+          "kind",
+          "external_id",
+          "title",
+          "url",
+          "author",
+          "provider",
+          "repo_url",
+          "updated_at"
+        ],
+        "properties": {
+          "author": {
+            "type": "string"
+          },
+          "external_id": {
+            "type": "string",
+            "description": "The branch's name, the commit's hash or the pull request's number."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`branch`, `commit` or `pull_request`."
+          },
+          "provider": {
+            "type": "string"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pull requests only: `draft`, `open`, `merged` or `closed`."
+          },
+          "title": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "url": {
+            "type": "string",
+            "description": "Empty if the repository sent no address."
+          }
+        }
+      },
       "Diagram": {
         "type": "object",
         "required": [
@@ -33475,6 +33859,61 @@
           }
         }
       },
+      "RepositoryBody": {
+        "type": "object",
+        "required": [
+          "provider",
+          "repo_url"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "RepositoryList": {
+        "type": "object",
+        "required": [
+          "available",
+          "repositories"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "False while the server has no `SAMAN_ENCRYPTION_KEY`; repositories cannot be connected then."
+          },
+          "repositories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepositoryOut"
+            }
+          }
+        }
+      },
       "RepositoryOut": {
         "type": "object",
         "required": [
@@ -33541,6 +33980,59 @@
           },
           "url": {
             "type": "string"
+          }
+        }
+      },
+      "RepositorySecretOut": {
+        "type": "object",
+        "description": "A connection with its secret, which is only ever shown when it is made.",
+        "required": [
+          "repository",
+          "secret"
+        ],
+        "properties": {
+          "repository": {
+            "$ref": "#/components/schemas/RepositoryOut"
+          },
+          "secret": {
+            "type": "string"
+          }
+        }
+      },
+      "RepositoryUpdate": {
+        "type": "object",
+        "description": "Replaces the settings; the provider stays.",
+        "required": [
+          "repo_url",
+          "enabled"
+        ],
+        "properties": {
+          "branch_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "merged_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "repo_url": {
+            "type": "string"
+          },
+          "review_stage": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         }
       },
