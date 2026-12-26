@@ -1,0 +1,7 @@
+# Added on top of the backend's compose file for the browser tests only. There the backend sits on a
+# network without a way out; the tests run a stand-in for the language model on the host, which it
+# has to reach.
+services:
+  backend:
+    networks: [internal, edge]
+    extra_hosts: ['host.docker.internal:host-gateway']

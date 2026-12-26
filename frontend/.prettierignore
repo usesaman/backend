@@ -1,0 +1,5 @@
+.next
+dist
+openapi.json
+src/api/generated
+package-lock.json
