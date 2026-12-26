@@ -81,8 +81,8 @@ and frontend at the same version. Details: [installation guide](https://github.c
 ## Develop
 
 This repository holds the whole app: an Nx workspace with the server (Rust API and database migrations) and the web
-app in [`apps/frontend`](apps/frontend/README.md), the server in `apps/backend`,, `deploy/` (Compose, Helm, native install) and `migrate/`. The
-documentation in [`apps/website`](apps/website/README.md).
+app in [`apps/frontend`](apps/frontend/README.md) (server in `apps/backend`), `deploy/` (Compose, Helm, native install) and `migrate/`. The
+website and documentation are in [`apps/website`](apps/website/README.md).
 
 Rust (rustup), Node 26, PostgreSQL 15+, Docker.
 
